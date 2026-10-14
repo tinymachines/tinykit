@@ -11,7 +11,7 @@
     "check": "scripts/check.sh"
   },
   "dependencies": {
-    "@tinymachines/kit": "git+ssh://git@github.com/tinymachines/kit.git#v0.1.7",
+    "@tinymachines/kit": "git+ssh://git@github.com/tinymachines/kit.git#v0.1.8",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "zustand": "^5.0.0"
