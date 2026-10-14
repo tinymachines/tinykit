@@ -52,5 +52,5 @@ const generated = new Date().toISOString().replace(/\.\d+Z$/, "Z");
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, "activity.json"), JSON.stringify({ generated, what: "commits a day in the kit and the apps built on it, from their git logs",
   days: days.map((t) => ({ t, v: per[t] })), repos }, null, 1) + "\n");
-writeFileSync(join(OUT, "apps.json"), JSON.stringify({ generated, kit: repos.kit.tag, apps: apps.filter((a) => a.show).map(({ show: _, ...a }) => a) }, null, 1) + "\n");
+writeFileSync(join(OUT, "apps.json"), JSON.stringify({ generated, kit: repos.kit.tag, apps: apps.filter((a) => a.show).map((a) => ({ ...a, show: undefined })) }, null, 1) + "\n");
 console.log(`wrote public/data: ${Object.values(per).reduce((a, b) => a + b, 0)} commits over 60 days across ${counted.size} checkouts; ${apps.filter((a) => a.show).length} of ${apps.length} apps shown`);
