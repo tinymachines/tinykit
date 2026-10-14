@@ -21,6 +21,34 @@ page can read. Use it to see a piece before you use it, and as the reference app
 The ticker, the scrubber and the per-day bars carry real data: commits a day in the kit and its apps over the last 60
 days, read from their git logs when the site is built (`scripts/data.sh`, to `public/data/activity.json`).
 
+## The apps on the kit
+
+Each app built on the kit has a manifest, `apps/<id>.yaml`, and that folder is the only list of them. A manifest holds
+what a person decides; the rest is read from the app's checkout at build time (`scripts/data.ts`, to
+`public/data/apps.json`): its commits in the last 60 days (only those touching its folder), the kit tag it pins, its
+last commit.
+
+```yaml
+id: hotbits                          # the file name
+name: hotbits                        # as the app writes it
+site: https://hotbits.tinymachines.ai
+path: ~/projects/hotbits             # the checkout: the folder with its package.json
+what: "Random from radioactive decay: ..."   # the line Home shows
+show: true                           # listed on Home
+order: 30                            # place on Home, low first
+```
+
+```bash
+bun run scripts/apps.ts list
+bun run scripts/apps.ts show hotbits
+bun run scripts/apps.ts add ~/projects/newapp [what=...]   # name, site, what start from its src/app.config.ts
+bun run scripts/apps.ts set hotbits order=15 show=false
+bun run scripts/apps.ts rm hotbits
+```
+
+The CLI refuses a manifest with a missing or unknown field, a site that is not `https://host`, an em dash, or a path
+with no `package.json`; the data step refuses the same, so a bad hand edit fails the check.
+
 ## Run it
 
 ```bash
@@ -52,10 +80,11 @@ src/app.config.ts     who the app is: pages, Menu doors, shortcuts (plain data; 
 src/App.tsx           the router between the kit's header and footer
 src/pages/            Home, Zoo, Widgets, Start, NotHere (the kit's own pages are imported from the kit)
 src/components/       Specimen: one zoo entry, live, with its markup (from tinychase's zoo)
-src/activity.ts       reads public/data/activity.json
+src/activity.ts       reads public/data/activity.json and apps.json
+apps/                 one manifest per app on the kit (scripts/apps.ts keeps them)
 src/styles/           globals.css (the kit's sheets, in order) and tinykit.css (this app's own rules, tokens only)
 src/sw.ts             the kit's service worker; /api and /data pass straight through
-scripts/              data.sh, check.sh, check-site.ts, serve.ts, site-deploy.sh
+scripts/              apps.ts, data.sh (runs data.ts), check.sh, check-site.ts, serve.ts, site-deploy.sh
 deploy/               the nginx site and the account-service unit
 ```
 

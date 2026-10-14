@@ -1,0 +1,7 @@
+id: astrostack
+name: AstroStack
+site: https://astro.tinychase.com
+path: ~/projects/astrostack/site
+what: "Stacks night photographs on your own phone, in WebAssembly. Nothing is uploaded."
+show: true
+order: 20

@@ -3,19 +3,13 @@ import { onLink } from "@tinymachines/kit/lib/router";
 import { ShareButton } from "@tinymachines/kit/components/ShareButton";
 import { current, isDark, useTheme } from "@tinymachines/kit/lib/theme";
 import { app } from "@tinymachines/kit/app";
-import { useActivity } from "../activity";
-
-const APPS = [
-  { name: "tinychase", href: "https://tinychase.com", what: "Storm chasing on measured data: the dexes, the kiosks, the mesh. The kit was carved out of it." },
-  { name: "AstroStack", href: "https://astro.tinychase.com", what: "Stacks night photographs on your own phone, in WebAssembly. Nothing is uploaded." },
-  { name: "hotbits", href: "https://hotbits.tinymachines.ai", what: "Random from radioactive decay: the instrument live, its bytes drawn, six games on real decay." },
-  { name: "TinyKit", href: "/", what: "This site: the kit itself, every piece working." },
-];
+import { useApps } from "../activity";
 
 export default function Home() {
   useTheme();
   const mark = isDark(current()) && app().logoDark ? app().logoDark : app().logo;
-  const act = useActivity();
+  const list = useApps();
+  const here = app().site;
   return (
     <article className="tk-home">
       <p className="kicker">TinyKit · <b>the app kit, shown working</b></p>
@@ -49,13 +43,16 @@ export default function Home() {
       <section className="panel tk-sec">
         <h2>Built on it</h2>
         <div className="tk-apps">
-          {APPS.map((a) => (
-            <a key={a.name} className="tk-app" href={a.href} onClick={a.href.startsWith("/") ? onLink : undefined}>
-              <b>{a.name}</b>
-              <span>{a.what}</span>
-              {act?.repos[a.name.toLowerCase()] ? <small>{act.repos[a.name.toLowerCase()].commits60} commits in the last 60 days</small> : null}
-            </a>
-          ))}
+          {list?.apps.map((a) => {
+            const href = a.site === here ? "/" : a.site;
+            return (
+              <a key={a.id} className="tk-app" href={href} onClick={href === "/" ? onLink : undefined}>
+                <b>{a.name}</b>
+                <span>{a.what}</span>
+                <small>{a.commits60} commits in the last 60 days{a.kit ? ` · kit ${a.kit}` : ""}</small>
+              </a>
+            );
+          })}
         </div>
       </section>
 
@@ -65,7 +62,7 @@ export default function Home() {
         <pre className="tk-code">cd ~/projects/kit && ./scripts/new-app.sh myapp ~/projects/myapp https://myapp.example.com</pre>
       </section>
 
-      <p className="src">The kit is <code>@tinymachines/kit</code> (tinymachines/kit, private), TypeScript source for a Vite and React app with no build step of its own. {act ? <>This build carries the kit at {act.repos.kit?.tag ?? "its newest tag"}.</> : null} The commit counts are read from each repository's git log when this site is built.</p>
+      <p className="src">The kit is <code>@tinymachines/kit</code> (tinymachines/kit, private), TypeScript source for a Vite and React app with no build step of its own. {list?.kit ? <>Its newest tag is {list.kit}.</> : null} The commit counts and the tag each app pins are read from its checkout when this site is built.</p>
     </article>
   );
 }

@@ -23,8 +23,10 @@ repo (`tinymachines/kit`, `~/projects/kit`); this app is its showcase and the re
 - **The kit's rules:** bun only, no CDN at runtime, large type and high contrast, themes checked for contrast, colours
   from the tokens only, `defineApp()` first (`src/app.ts`), `app.config.ts` is plain data. A fix that belongs to every
   app goes in the kit, checked and tagged there, then the tag is bumped here. Never patch the kit inside this app.
-- **Real data only.** The numbers on the site (commits a day, the kit's tag) come from git logs at build time
-  (`scripts/data.sh`). Nothing is typed in or made up for the demo.
+- **Real data only.** The numbers on the site (commits a day, the kit's tag, the tag each app pins) come from git logs
+  and checkouts at build time (`scripts/data.sh`). Nothing is typed in or made up for the demo.
+- **The apps on the kit are `apps/*.yaml`**, kept with `bun run scripts/apps.ts` (list, show, add, set, rm). A new app
+  on the kit gets a manifest there; nothing else lists them.
 - **No em dashes in shipped text.** Plain English in commits; stage explicit paths; end commit messages with the
   trailer lines the harness gives you.
 - **Deploy scripts are approved** to run after the check passes (Brad, 2026-10-14). Verify on the live site afterwards

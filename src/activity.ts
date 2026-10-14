@@ -17,3 +17,16 @@ export function useActivity(): Activity | null {
   useEffect(() => { let dead = false; void load().then((x) => { if (!dead) setA(x); }); return () => { dead = true; }; }, []);
   return a;
 }
+
+// public/data/apps.json (scripts/data.sh): the apps on the kit, from apps/*.yaml and their checkouts.
+export interface KitApp { id: string; name: string; site: string; what: string; kit: string | null; commits60: number; last: string | null }
+export interface Apps { generated: string; kit: string | null; apps: KitApp[] }
+
+let pendingApps: Promise<Apps | null> | null = null;
+const loadApps = () => (pendingApps ??= fetch("/data/apps.json", { cache: "no-cache" }).then((r) => (r.ok ? (r.json() as Promise<Apps>) : null)).catch(() => null));
+
+export function useApps(): Apps | null {
+  const [a, setA] = useState<Apps | null>(null);
+  useEffect(() => { let dead = false; void loadApps().then((x) => { if (!dead) setA(x); }); return () => { dead = true; }; }, []);
+  return a;
+}

@@ -1,8 +1,9 @@
 // The done-check, in headless Chrome, against a built dist/ (scripts/serve.ts) or the live site: every page opens with
-// no error and the frame carries the name and the mark; the Menu lists the doors; the zoo renders every specimen with
-// its markup read back; the busy portal covers and settles; every widget on the bench is a defined custom element and
-// the scrubber has the real data; the sensors page has its tiles; the account service answers and offers passkeys;
-// a theme pick survives a reload; the app opens offline. Ends in ALL OK or a failure.
+// no error and the frame carries the name and the mark; the Menu lists the doors; Home lists every app in apps.json
+// (apps/*.yaml) with its commits and kit tag; the zoo renders every specimen with its markup read back; the busy portal
+// covers and settles; every widget on the bench is a defined custom element and the scrubber has the real data; the
+// sensors page has its tiles; the account service answers and offers passkeys; a theme pick survives a reload; the app
+// opens offline. Ends in ALL OK or a failure.
 //   bun run scripts/check-site.ts [origin]      default http://127.0.0.1:4441
 import puppeteer, { type Page } from "puppeteer-core";
 
@@ -34,7 +35,11 @@ await page.goto(`${origin}/`, { waitUntil: "networkidle0" });
 await page.click("header .menu-btn"); await sleep(300);
 const doors = await page.evaluate(() => [...(document.getElementById("tc-menu")?.shadowRoot?.querySelectorAll("button, a") ?? [])].map((b) => b.textContent?.trim() ?? "").filter(Boolean));
 ok(doors.some((d) => d.startsWith("The kit")) && doors.some((d) => d.startsWith("You")), `the Menu lists the doors: ${doors.slice(0, 4).join(" | ")}`);
-ok(/commits in the last 60 days/.test(await text(".tk-apps")), "the apps on the kit carry their commit counts");
+const listed = (await (await fetch(`${origin}/data/apps.json`)).json()) as { apps: { name: string }[] };
+const cards = await page.$$eval(".tk-app", (els) => els.map((e) => e.textContent ?? ""));
+ok(listed.apps.length > 0 && cards.length === listed.apps.length && listed.apps.every((a, i) => cards[i].startsWith(a.name)),
+  `Home lists every app in apps.json, in order: ${listed.apps.map((a) => a.name).join(", ")}`);
+ok(cards.every((c) => /\d+ commits in the last 60 days · kit v[\d.]+/.test(c)), "every app carries its commit count and the kit tag it pins");
 
 // 2. the zoo
 await page.goto(`${origin}/zoo`, { waitUntil: "networkidle0" }); await sleep(500);

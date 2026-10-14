@@ -1,0 +1,7 @@
+id: bradleyio
+name: bradley.io
+site: https://beta.bradley.io
+path: ~/projects/bradleyio/beta
+what: "Production software in days, from ready-made parts."
+show: true
+order: 40

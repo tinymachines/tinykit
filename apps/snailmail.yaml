@@ -1,0 +1,7 @@
+id: snailmail
+name: snailmail
+site: https://snailmail.ai
+path: ~/projects/snailmail/web
+what: "Who is waiting on you, what to approve."
+show: true
+order: 50

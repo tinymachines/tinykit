@@ -1,0 +1,7 @@
+id: tinykit
+name: TinyKit
+site: https://tinykit.tinymachines.ai
+path: ~/projects/tinykit
+what: "This site: the kit itself, every piece working."
+show: true
+order: 60
