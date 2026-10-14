@@ -42,11 +42,17 @@ const specs = await page.$$eval(".zoo-spec", (els) => els.map((e) => ({ id: e.id
 ok(specs.length >= 20 && specs.every((s) => s.code > 10), `the zoo renders ${specs.length} specimens, every one with its markup read back`);
 ok((await page.$$eval("#bars .bars i", (b) => b.length)) === 60, "the per-day bars carry 60 real days");
 await clickText("button", "Hold the view for 3 seconds"); await sleep(600);
-// only the busy portal's specimen: the busy face beside it is meant to stay covered
+// nothing on the zoo may hold a cover once the page has loaded: the cover is fixed across the whole pane
+ok(!(await page.evaluate(() => !!document.querySelector(".busy-cover"))), "nothing covers the zoo once it has loaded");
 const covered = await page.evaluate(() => !!document.querySelector("#busy .busy-cover"));
 await sleep(3200);
-const settled = await page.evaluate(() => !document.querySelector("#busy .busy-cover"));
+const settled = await page.evaluate(() => !document.querySelector(".busy-cover"));
 ok(covered && settled, `the busy portal covers the view (${covered}) and settles by itself (${settled})`);
+await clickText("button", "Show a first load for 3 seconds"); await sleep(600);
+const faceOn = await page.evaluate(() => !!document.querySelector(".busy-cover"));
+await sleep(3200);
+const faceOff = await page.evaluate(() => !document.querySelector(".busy-cover"));
+ok(faceOn && faceOff, `the busy face shows on demand (${faceOn}) and clears by itself (${faceOff})`);
 
 // 3. the widget bench
 await page.goto(`${origin}/zoo/widgets`, { waitUntil: "networkidle0" }); await sleep(800);

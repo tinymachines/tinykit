@@ -31,6 +31,19 @@ function BusyDemo() {
   );
 }
 
+/** The busy face covers the whole content pane (the kit's .busy-cover is position: fixed), so it is shown on demand
+ *  for three seconds and then removed, as a real first load would settle. Shown for good, it blocked the page. */
+function BusyFaceDemo() {
+  const [on, setOn] = useState(false);
+  useEffect(() => { if (!on) return; const t = setTimeout(() => setOn(false), 3000); return () => clearTimeout(t); }, [on]);
+  return (
+    <>
+      <p><button type="button" className="btn quiet" onClick={() => setOn(true)} disabled={on}>Show a first load for 3 seconds</button></p>
+      {on ? <BusyFace label="Reading for the first time…" /> : null}
+    </>
+  );
+}
+
 function SegDemo() {
   const [v, setV] = useState("30");
   return (
@@ -139,8 +152,8 @@ export default function Zoo() {
           <BusyDemo />
         </Specimen>
         <Specimen id="busy-face" title="Busy face" status="shipped" used="tinychase's first loads"
-          note="The same card when there is nothing on screen yet: it stands over the pane alone.">
-          <div style={{ position: "relative", minHeight: 120 }}><BusyFace label="Reading for the first time…" /></div>
+          note="The same card when there is nothing on screen yet: it stands over the pane alone until the first load settles.">
+          <BusyFaceDemo />
         </Specimen>
         <Specimen id="notice" title="Notices" status="shipped" used="tinychase (offline, the lab banner)"
           note="At most one per page. The offline notice says the view is from memory; the lab banner goes, word for word, on every page that shows a model's output.">
