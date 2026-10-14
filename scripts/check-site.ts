@@ -41,9 +41,9 @@ await page.goto(`${origin}/zoo`, { waitUntil: "networkidle0" }); await sleep(500
 const specs = await page.$$eval(".zoo-spec", (els) => els.map((e) => ({ id: e.id, code: (e.querySelector(".zoo-code code")?.textContent ?? "").length })));
 ok(specs.length >= 20 && specs.every((s) => s.code > 10), `the zoo renders ${specs.length} specimens, every one with its markup read back`);
 ok((await page.$$eval("#bars .bars i", (b) => b.length)) === 60, "the per-day bars carry 60 real days");
-await clickText("button", "Hold the view for 3 seconds"); await sleep(600);
 // nothing on the zoo may hold a cover once the page has loaded: the cover is fixed across the whole pane
 ok(!(await page.evaluate(() => !!document.querySelector(".busy-cover"))), "nothing covers the zoo once it has loaded");
+await clickText("button", "Hold the view for 3 seconds"); await sleep(600);
 const covered = await page.evaluate(() => !!document.querySelector("#busy .busy-cover"));
 await sleep(3200);
 const settled = await page.evaluate(() => !document.querySelector(".busy-cover"));
