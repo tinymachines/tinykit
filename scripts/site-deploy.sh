@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the app and publish it to the root nginx serves for hotbits.tinymachines.ai. Refuses when the tree is dirty
+# Build the app and publish it to the root nginx serves for tinykit.tinymachines.ai. Refuses when the tree is dirty
 # or ./scripts/check.sh has not ended ALL OK on this commit (out/check-ok). A failed build leaves the live site
 # untouched: rsync runs only after vite succeeds. Then it fetches the live sw.js and compares it with dist/.
 #   ./scripts/site-deploy.sh            build + sync
@@ -12,7 +12,7 @@ HOST=tinykit.tinymachines.ai
 ROOT=/var/www/$HOST
 RSYNC=()
 for a in "$@"; do case $a in --force) export VITE_FORCE_UPDATE=1 ;; *) RSYNC+=("$a") ;; esac; done
-[[ -d "$ROOT" ]] || { echo "refusing: $ROOT does not exist; run ./scripts/site-setup.sh first (sudo; Brad's go)"; exit 1; }
+[[ -d "$ROOT" ]] || { echo "refusing: $ROOT does not exist; make it first (sudo; see README, How it is hosted)"; exit 1; }
 [[ -z "$(git status --porcelain)" ]] || { echo "refusing: the tree is dirty; commit first"; exit 1; }
 head=$(git rev-parse --short HEAD)
 [[ -f out/check-ok && "$(cat out/check-ok)" == "$head" ]] || { echo "refusing: ./scripts/check.sh has not ended ALL OK on $head (out/check-ok says '$(cat out/check-ok 2>/dev/null || echo nothing)')"; exit 1; }
