@@ -4,9 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --port 4410",
+    "dev": "vite --port 4440",
     "build": "tsc -b && vite build",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "lint": "eslint . --max-warnings 0",
+    "check": "scripts/check.sh"
   },
   "dependencies": {
     "@tinymachines/kit": "git+ssh://git@github.com/tinymachines/kit.git#v0.1.7",
