@@ -12,6 +12,7 @@ export const APP: AppConfig = {
   tagline: "the app kit every tinymachines app is built on, shown working",
   site: "https://tinykit.tinymachines.ai",
   prefix: "tinykit",
+  yourFiles: "/files",
   logo: "/logo.svg",
   logoDark: "/logo-dark.svg",
   protocol: "web+tinykit",

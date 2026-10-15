@@ -93,6 +93,22 @@ ok(rows.some((r) => /^hello\.txt \| On this device/.test(r)), `your files: a pic
 await clickText(".kfiles .open", "hello.txt");
 await page.waitForSelector(".kfile-view pre", { timeout: 4000 }).catch(() => null);
 ok((await text(".kfile-view pre")).startsWith("hello from tinykit's check"), "your files: opening it shows what it holds");
+// a file shared to TinyKit from another app (the Share menu's multipart POST, taken by the service worker) lands there
+await page.goto(`${origin}/app`, { waitUntil: "networkidle0" });
+await page.evaluate(() => navigator.serviceWorker.ready);
+const landed = await page.evaluate(async () => {
+  const form = new FormData();
+  form.append("files", new File(["shared from another app\n"], "shared note.txt", { type: "text/plain" }));
+  const r = await fetch("/share", { method: "POST", body: form });
+  return new URL(r.url).pathname + new URL(r.url).search;
+});
+await page.goto(`${origin}${landed}`, { waitUntil: "networkidle0" });
+await page.waitForFunction(() => /Open it in Your files/.test(document.querySelector("main")?.textContent ?? ""), { timeout: 8000 }).catch(() => null);
+ok(/Open it in Your files/.test(await text("main")), `share: the share page says the file went to Your files (${landed})`);
+await page.goto(`${origin}/files`, { waitUntil: "networkidle0" });
+rows = [];
+for (let i = 0; i < 40 && !rows.some((r) => r.startsWith("shared note.txt")); i++) { await sleep(250); rows = await page.evaluate(() => [...document.querySelectorAll(".kfiles li .open")].map((b) => b.textContent ?? "")); }
+ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join("; ")})`);
 await page.goto(`${origin}/theme`, { waitUntil: "networkidle0" });
 ok(await clickText(".theme-pick", "Night"), "the theme page offers Night"); await sleep(200);
 await page.goto(`${origin}/zoo`, { waitUntil: "domcontentloaded" });
