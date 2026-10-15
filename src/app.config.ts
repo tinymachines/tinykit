@@ -33,12 +33,14 @@ export const APP: AppConfig = {
     { path: "/app", title: "This app", card: "plain", index: true, kicker: "app",
       description: "Install TinyKit on your phone or computer. It works offline." },
     { path: "/account", title: "Your account", card: "plain", index: false, kicker: "account", description: "Sign in to the TinyKit demo with a passkey." },
+    { path: "/files", title: "Your files", card: "plain", index: true, kicker: "files",
+      description: "Your files, kept on this device and, signed in, in your account, so every device you sign in on has them." },
     { path: "/share", title: "Shared with TinyKit", card: "plain", index: false, kicker: "share",
       description: "What you have shared to TinyKit from other apps. It stays on your device." },
   ],
   outside: /^\/(api|data)\//,
-  notHere: "the widget zoo, the widget bench, the sensors, themes and sign-in, all working.",
-  account: { mail: "This is a demo: the account exists to show passkey sign-in working, and holds nothing but your name and your preferences." },
+  notHere: "the widget zoo, the widget bench, the sensors, themes, sign-in and your files, all working.",
+  account: { mail: "This is a demo: the account exists to show passkey sign-in working, and holds nothing but your name, your preferences and any files you add." },
   doors: [
     { id: "kit", title: "The kit", hint: "What it is, and every piece working.", pages: [
       { href: "/", title: "About", hint: "What the kit is and who uses it." },
@@ -49,6 +51,7 @@ export const APP: AppConfig = {
     ] },
     { id: "you", title: "You", hint: "Your account, how the app looks, this device.", pages: [
       { href: "/account", title: "Your account", hint: "A passkey.", me: true },
+      { href: "/files", title: "Your files", hint: "Kept here and in your account." },
       { href: "/theme", title: "Themes", hint: "Colours, text size, the reading font." },
       { href: "/share", title: "Shared with TinyKit", hint: "What other apps sent here." },
       { href: "/app", title: "This app", hint: "Install it, and it works offline." },

@@ -35,7 +35,8 @@ export default function Home() {
           <dt>Themes</dt><dd>Four built in and any number made by the reader, every one checked for contrast (text 7:1, quiet text 4.5:1) before it can be kept or shared. <a href="/theme" onClick={onLink}>Try one.</a></dd>
           <dt>Install and offline</dt><dd>A service worker keeps every built file and waits for your Reload before updating. <a href="/app" onClick={onLink}>This app</a> reads what this device actually holds.</dd>
           <dt>Sharing</dt><dd>The phone's own Share menu, copy, save, every place a link can go, and a QR code written from the standard with no library.</dd>
-          <dt>Sign-in</dt><dd>Passkeys, by hand (WebAuthn, no library), against an account service. <a href="/account" onClick={onLink}>Make one here</a>; it holds your name and preferences and nothing else.</dd>
+          <dt>Sign-in</dt><dd>Passkeys, by hand (WebAuthn, no library), against an account service. <a href="/account" onClick={onLink}>Make one here</a>; it holds your name, your preferences and any files you add.</dd>
+          <dt>Your files</dt><dd>Kept on the device and mirrored to the account, so every device you sign in on has them; a change made on two devices before they sync keeps both. A picker for choosing, dropping or pasting files. <a href="/files" onClick={onLink}>Add one.</a></dd>
           <dt>Sensors and widgets</dt><dd>Plain web components with no framework: compass, level, gyroscope, accelerometer, GPS, sound, light, battery, network, a ticker, a dial, a hold-to-confirm. <a href="/sensors" onClick={onLink}>Sensors</a>, <a href="/zoo/widgets" onClick={onLink}>the bench</a>.</dd>
         </dl>
       </section>
