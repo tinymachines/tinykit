@@ -1,5 +1,5 @@
 // The site's real data, read from local git logs and checkouts at build time; never typed by hand. Run by
-// scripts/data.sh (check.sh and site-deploy.sh call it before the build).
+// scripts/data.sh (the kit's kit check and kit deploy run it before the build).
 //   public/data/activity.json  commits a day over the last 60 days in the kit and every app on it (the bench's
 //                              scrubber and ticker, the zoo's bars), and each repo's count and newest tag
 //   public/data/apps.json      the apps Home lists: apps/*.yaml joined with what each checkout says (the kit tag it

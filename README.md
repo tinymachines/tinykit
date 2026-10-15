@@ -54,12 +54,12 @@ with no `package.json`; the data step refuses the same, so a bad hand edit fails
 ```bash
 bun install                 # needs ssh access to github.com/tinymachines/kit (private)
 bun run dev                 # http://localhost:4440
-./scripts/check.sh          # data, typecheck, lint, build, then headless Chrome; ends ALL OK
-./scripts/site-deploy.sh    # on the server, after the check passes on a clean tree
+bun run check               # the kit's kit check: data, typecheck, lint, build, then headless Chrome; ends ALL OK
+bun run deploy              # the kit's kit deploy: on the server, after the check passes on a clean tree
 ```
 
-bun only (no npm, npx, yarn or pnpm). The check needs `/usr/bin/google-chrome` and the account service running on
-`127.0.0.1:8114` (below); `scripts/serve.ts` serves `dist/` the way nginx does for it.
+bun only (no npm, npx, yarn or pnpm). The check needs `/usr/bin/google-chrome` and the kit's account service on
+`127.0.0.1:8120` (below); `kit check` serves `dist/` the way nginx does for it.
 
 ## How it is hosted
 
@@ -67,10 +67,10 @@ On the house server (impera), all of it local:
 
 - **Static files** in `/var/www/tinykit.tinymachines.ai`, served by nginx (`deploy/tinykit.tinymachines.ai.nginx`,
   installed in `/etc/nginx/sites-enabled/`; certbot added the HTTPS lines).
-- **Sign-in** is a separate copy of tinychase's account service (FastAPI, from `~/projects/tinychase/api`), run as
-  `tinykit-api.service` (`deploy/tinykit-api.service`) on `127.0.0.1:8114` with its own database in
-  `/var/lib/tinykit-api` and bound to this site. Nothing is shared with tinychase.com's accounts. nginx sends `/api/` to
-  it. Passkeys only; the phone's passkey dialog says "tinychase", because that name is fixed in tinychase's code.
+- **Sign-in** is the kit's shared account service (tinymachines/kit `server/`, `kit-accounts` on `127.0.0.1:8120`,
+  accounts.tinymachines.ai; kit `docs/accounts.md`), since 2026-10-14: one account and one passkey for every
+  tinymachines app. nginx sends `/api/` to it. Passkeys only here; the phone's passkey dialog says "tinymachines".
+  The demo's old `tinykit-api.service` is stopped and disabled (its database stays in `/var/lib/tinykit-api`).
 - **DNS:** `tinykit` A records in both views of the self-hosted BIND zone for tinymachines.ai.
 
 ## Where things are
@@ -79,17 +79,16 @@ On the house server (impera), all of it local:
 src/app.config.ts     who the app is: pages, Menu doors, shortcuts (plain data; vite.config reads it)
 src/App.tsx           the router between the kit's header and footer
 src/pages/            Home, Zoo, Widgets, Start, NotHere (the kit's own pages are imported from the kit)
-src/components/       Specimen: one zoo entry, live, with its markup (from tinychase's zoo)
 src/activity.ts       reads public/data/activity.json and apps.json
 apps/                 one manifest per app on the kit (scripts/apps.ts keeps them)
 src/styles/           globals.css (the kit's sheets, in order) and tinykit.css (this app's own rules, tokens only)
 src/sw.ts             the kit's service worker; /api and /data pass straight through
-scripts/              apps.ts, data.sh (runs data.ts), check.sh, check-site.ts, serve.ts, site-deploy.sh
-deploy/               the nginx site and the account-service unit
+scripts/              apps.ts, data.sh (runs data.ts), check-site.ts (kit check runs it)
+deploy/               the nginx site
 ```
 
 ## Updating the kit
 
-The kit is pinned to a tag in `package.json` (`git+ssh://git@github.com/tinymachines/kit.git#v0.1.8`). To move to a new
-tag: change it, `bun pm cache rm`, `bun install`, `./scripts/check.sh`, deploy. A fix every app needs goes in the kit,
+The kit is pinned to a tag in `package.json` (`git+ssh://git@github.com/tinymachines/kit.git#v0.2.1`). To move to a new
+tag: change it, `bun pm cache rm`, `bun install`, `bun run check`, `bun run deploy`. A fix every app needs goes in the kit,
 checked and tagged there, never patched here.

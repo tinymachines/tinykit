@@ -13,7 +13,7 @@ repo (`tinymachines/kit`, `~/projects/kit`); this app is its showcase and the re
 
 ## Rules
 
-- **`./scripts/check.sh` must end in `ALL OK`** before a commit that changes `src/`, and `scripts/site-deploy.sh`
+- **`bun run check` (the kit's `kit check`) must end in `ALL OK`** before a commit that changes `src/`, and `bun run deploy` (`kit deploy`)
   refuses without a pass on HEAD (it reads `out/check-ok`). The check drives the built site in headless Chrome: every
   page, the Menu, the zoo's specimens and their markup, the busy portal settling, every widget defined, the scrubber's
   data, the sensors, sign-in answering, a theme surviving a reload, offline.
@@ -38,22 +38,22 @@ repo (`tinymachines/kit`, `~/projects/kit`); this app is its showcase and the re
   `/etc/nginx/sites-enabled/tinykit.tinymachines.ai.nginx` (a real file, certbot-managed; the template is
   `deploy/tinykit.tinymachines.ai.nginx`, which has no 443 lines). Keep nginx backups in `/etc/nginx/backups/`, never in
   `sites-enabled` (nginx reads every file there).
-- `/api/` goes to `tinykit-api.service` on `127.0.0.1:8114` with `proxy_pass http://127.0.0.1:8114/;` (the trailing
-  slash strips `/api`). It is tinychase's account API, a separate instance: `TC_SITE=https://tinykit.tinymachines.ai`
-  (the passkey relying party), `StateDirectory=tinykit-api` (its own `accounts.db` and `session.secret`), no GitHub
-  sign-in. Its code is tinychase's: changes to it belong in `~/projects/tinychase/api`.
+- `/api/` goes to the kit's shared account service (`kit-accounts` on `127.0.0.1:8120`, accounts.tinymachines.ai)
+  with `proxy_pass http://127.0.0.1:8120/;` (the trailing slash strips `/api`); the host names the site
+  (`tinykit`). Its code is the kit's (`~/projects/kit/server`, `docs/accounts.md`); changes go there. The old
+  `tinykit-api.service` is retired (2026-10-14), its database kept in `/var/lib/tinykit-api`.
 - DNS: `tinykit` A records in both BIND views (`/etc/bind/zones/tinymachines.ai.zone` and `.../internal/...`); the SOA
   serial sits on its own line under the SOA record.
-- Ports: dev 4440, check 4441, account service 8114.
+- Ports: dev 4440; the check takes a free one; account service 8120 (shared).
 
 ## Where things came from
 
-- `src/components/Specimen.tsx` and the zoo's idea: tinychase's widget zoo (`~/projects/tinychase/src/pages/ZooPage.tsx`).
+- The zoo's idea: tinychase's widget zoo. The pages are the kit's since v0.2.0 (`pages/ZooPage`, `pages/WidgetBenchPage`);
+  `src/pages/Zoo.tsx` feeds them this demo's commits a day.
 - The widget bench: tinychase's skunkworks page, on the kit's widgets.
-- The host pattern: AstroStack's `scripts/site-*.sh` and hotbits'.
+- The host pattern: AstroStack's and hotbits' site scripts, now the kit's `kit` command (check, deploy, nginx, dns, setup).
 
 ## Open
 
-- The kit still lacks its own zoo page and its own account service; this app carries both for now. Moving them into the
-  kit is Brad's call.
-- The phone's passkey dialog names "tinychase" (hard-coded in tinychase's `api/passkeys.py`).
+- The zoo and the account service moved into the kit on 2026-10-14 (Brad: "consolidate all shared functionality into the
+  kit. same user base"); this app uses the kit's.

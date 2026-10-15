@@ -13,8 +13,7 @@ import SharePage from "@tinymachines/kit/pages/SharePage";
 import AppPage from "@tinymachines/kit/pages/AppPage";
 import Account from "@tinymachines/kit/pages/Account";
 import Home from "./pages/Home";
-import Zoo from "./pages/Zoo";
-import Widgets from "./pages/Widgets";
+import Zoo, { Widgets } from "./pages/Zoo";
 import Start from "./pages/Start";
 import NotHere from "./pages/NotHere";
 

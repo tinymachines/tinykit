@@ -1,4 +1,4 @@
-// The done-check, in headless Chrome, against a built dist/ (scripts/serve.ts) or the live site: every page opens with
+// The done-check, in headless Chrome, against a built dist/ (served by the kit's kit check) or the live site: every page opens with
 // no error and the frame carries the name and the mark; the Menu lists the doors; Home lists every app in apps.json
 // (apps/*.yaml) with its commits and kit tag; the zoo renders every specimen with its markup read back; the busy portal
 // covers and settles; every widget on the bench is a defined custom element and the scrubber has the real data; the
