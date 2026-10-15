@@ -41,7 +41,7 @@ export default function Home() {
       </section>
 
       <section className="panel tk-sec">
-        <h2>Built on it</h2>
+        <h2>Built on it, and in the works</h2>
         <div className="tk-apps">
           {list?.apps.map((a) => {
             if (!a.site) return (
