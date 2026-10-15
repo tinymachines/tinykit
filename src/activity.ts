@@ -19,7 +19,7 @@ export function useActivity(): Activity | null {
 }
 
 // public/data/apps.json (scripts/data.sh): the apps on the kit, from apps/*.yaml and their checkouts.
-export interface KitApp { id: string; name: string; site: string; what: string; kit: string | null; commits60: number; last: string | null }
+export interface KitApp { id: string; name: string; site?: string; what: string; kit: string | null; commits60: number; last: string | null }
 export interface Apps { generated: string; kit: string | null; apps: KitApp[] }
 
 let pendingApps: Promise<Apps | null> | null = null;

@@ -4,7 +4,7 @@
 //                              scrubber and ticker, the zoo's bars), and each repo's count and newest tag
 //   public/data/apps.json      the apps Home lists: apps/*.yaml joined with what each checkout says (the kit tag it
 //                              pins, its commits in the last 60 days, its last commit)
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { expand, loadApps } from "./apps";
@@ -33,6 +33,7 @@ function commits(path: string): number {
 
 // The kit tag an app pins: "git+ssh://git@github.com/tinymachines/kit.git#v0.1.8" -> "v0.1.8"
 function kitTag(path: string): string | null {
+  if (!existsSync(join(path, "package.json"))) return null;   // a project still in development, not on the kit yet
   const pkg = JSON.parse(readFileSync(join(path, "package.json"), "utf8"));
   return String(pkg.dependencies?.["@tinymachines/kit"] ?? "").match(/#(v[\d.]+)$/)?.[1] ?? null;
 }

@@ -14,8 +14,8 @@ import { basename, join, resolve } from "node:path";
 export interface AppManifest {
   id: string;      // the file name, lowercase: hotbits
   name: string;    // as the app writes it: AstroStack
-  site: string;    // https://...
-  path: string;    // the local checkout of the app (the folder with its package.json): ~/projects/hotbits
+  site?: string;   // https://...; none yet for a project still in development (Home lists it without a link)
+  path: string;    // the local checkout of the app (the folder with its package.json, if it is a kit app): ~/projects/hotbits
   what: string;    // the line Home shows under the name
   show: boolean;   // listed on Home
   order: number;   // place on Home, low first
@@ -29,7 +29,7 @@ export const expand = (p: string) => (p.startsWith("~/") ? join(homedir(), p.sli
 // Everything wrong with a manifest, in words; empty when it is fine.
 export function problems(m: Partial<AppManifest>, id?: string): string[] {
   const out: string[] = [];
-  for (const k of KEYS) if (m[k] === undefined || m[k] === "") out.push(`${k} is missing`);
+  for (const k of KEYS) if (k !== "site" && (m[k] === undefined || m[k] === "")) out.push(`${k} is missing`);
   for (const k of Object.keys(m)) if (!KEYS.includes(k as keyof AppManifest)) out.push(`${k} is not a manifest field (${KEYS.join(", ")})`);
   if (m.id !== undefined && !/^[a-z0-9][a-z0-9-]*$/.test(m.id)) out.push(`id "${m.id}" must be lowercase letters, digits and dashes`);
   if (id !== undefined && m.id !== id) out.push(`id "${m.id}" does not match its file ${id}.yaml`);
@@ -37,7 +37,7 @@ export function problems(m: Partial<AppManifest>, id?: string): string[] {
   if (m.show !== undefined && typeof m.show !== "boolean") out.push("show must be true or false");
   if (m.order !== undefined && !Number.isFinite(m.order)) out.push("order must be a number");
   for (const k of ["name", "what"] as const) if (typeof m[k] === "string" && m[k].includes("—")) out.push(`${k} has an em dash`);
-  if (typeof m.path === "string" && !existsSync(join(expand(m.path), "package.json"))) out.push(`path ${m.path} has no package.json`);
+  if (typeof m.path === "string" && !existsSync(join(expand(m.path), ".git")) && !existsSync(join(expand(m.path), "package.json"))) out.push(`path ${m.path} is neither a checkout nor an app folder`);
   return out;
 }
 
@@ -58,7 +58,7 @@ export function loadApps(): AppManifest[] {
 function save(m: AppManifest) {
   const p = problems(m, m.id);
   if (p.length) throw new Error(`apps/${m.id}.yaml not written: ${p.join("; ")}`);
-  const ordered = Object.fromEntries(KEYS.map((k) => [k, m[k]]));
+  const ordered = Object.fromEntries(KEYS.filter((k) => m[k] !== undefined && m[k] !== "").map((k) => [k, m[k]]));
   writeFileSync(file(m.id), Bun.YAML.stringify(ordered, null, 2) + "\n");
 }
 
@@ -87,7 +87,7 @@ function fromConfig(path: string): Partial<AppManifest> {
 const tilde = (p: string) => (p.startsWith(homedir() + "/") ? "~/" + p.slice(homedir().length + 1) : p);
 
 function show(m: AppManifest) {
-  console.log(Bun.YAML.stringify(Object.fromEntries(KEYS.map((k) => [k, m[k]])), null, 2));
+  console.log(Bun.YAML.stringify(Object.fromEntries(KEYS.filter((k) => m[k] !== undefined).map((k) => [k, m[k]])), null, 2));
 }
 
 function main([cmd, ...rest]: string[]) {
@@ -96,7 +96,7 @@ function main([cmd, ...rest]: string[]) {
   switch (cmd) {
     case undefined:
     case "list":
-      for (const a of apps) console.log(`${String(a.order).padStart(3)}  ${a.show ? "shown " : "hidden"}  ${a.id.padEnd(12)} ${a.site.padEnd(36)} ${a.path}`);
+      for (const a of apps) console.log(`${String(a.order).padStart(3)}  ${a.show ? "shown " : "hidden"}  ${a.id.padEnd(12)} ${(a.site ?? "(no site yet)").padEnd(36)} ${a.path}`);
       break;
     case "show":
       show(find(rest[0]));

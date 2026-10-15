@@ -1,0 +1,6 @@
+id: tinybrain
+name: tinybrain
+path: ~/projects/tinymachines/tinybrain
+what: "A vision classifier for a camera on an ESP32-P4, written by hand: integer math only, no neural network, no training, every feature checked against noise first."
+show: true
+order: 58

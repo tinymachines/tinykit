@@ -44,6 +44,13 @@ export default function Home() {
         <h2>Built on it</h2>
         <div className="tk-apps">
           {list?.apps.map((a) => {
+            if (!a.site) return (
+              <div key={a.id} className="tk-app">
+                <b>{a.name}</b>
+                <span>{a.what}</span>
+                <small>In development, no site yet{a.last ? ` · last commit ${a.last}` : ""}</small>
+              </div>
+            );
             const href = a.site === here ? "/" : a.site;
             return (
               <a key={a.id} className="tk-app" href={href} onClick={href === "/" ? onLink : undefined}>

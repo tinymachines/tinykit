@@ -39,7 +39,7 @@ const listed = (await (await fetch(`${origin}/data/apps.json`)).json()) as { app
 const cards = await page.$$eval(".tk-app", (els) => els.map((e) => e.textContent ?? ""));
 ok(listed.apps.length > 0 && cards.length === listed.apps.length && listed.apps.every((a, i) => cards[i].startsWith(a.name)),
   `Home lists every app in apps.json, in order: ${listed.apps.map((a) => a.name).join(", ")}`);
-ok(cards.every((c) => /\d+ commits in the last 60 days · kit v[\d.]+/.test(c)), "every app carries its commit count and the kit tag it pins");
+ok(cards.every((c) => /\d+ commits in the last 60 days · kit v[\d.]+/.test(c) || /In development, no site yet/.test(c)), "every app carries its commit count and the kit tag it pins, or says it is still in development");
 
 // 2. the zoo
 await page.goto(`${origin}/zoo`, { waitUntil: "networkidle0" }); await sleep(500);
