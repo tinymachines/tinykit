@@ -1,0 +1,7 @@
+id: tinypeek
+name: tinypeek
+site: https://tinypeek.tinymachines.ai
+path: ~/projects/tinymachines/tinypeek/site
+what: "The tm:// protocol: every real thing on a machine has an address, with its spec, the lens to browse it, and what is built on it."
+show: true
+order: 57
