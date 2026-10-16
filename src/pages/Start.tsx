@@ -1,5 +1,28 @@
 // /start: the path from nothing to a live app, the kit's docs/new-app.md in eight steps.
 import { onLink } from "@tinymachines/kit/lib/router";
+import { Plan } from "@tinymachines/kit/components/Plan";
+import type { Plan as PlanData } from "@tinymachines/kit/lib/plan";
+
+// the same path as one drawing (the kit's lib/plan.ts; docs/new-app.plan.ts in the kit is the same data)
+const PLAN: PlanData = {
+  title: "From nothing to a live app",
+  subtitle: "the eight steps below, in the order they run",
+  lanes: { you: "You", kit: "The kit", host: "The host" },
+  steps: [
+    { title: "Make the app", detail: "A copy of the example with the name and site filled in, the kit pinned to its newest tag, a git repository, the packages installed.", lane: "kit", code: "./scripts/new-app.sh myapp ~/projects/myapp https://myapp.example.com" },
+    { id: "write", title: "Say who it is, write the pages", detail: "src/app.config.ts is plain data; pages go in src/pages/, in the kiosk vocabulary, colours from the tokens.", lane: "you" },
+    { title: "Register the site", detail: "The shared account service learns the host, so sign-in and Your files answer there.", lane: "host", code: "python -m accounts site add myapp --name \"My app\" --origin https://myapp.example.com" },
+    { title: "An API of its own, if the app needs one", detail: "A FastAPI service on a loopback port and its unit; api: { port } in the config, and the kit carries it.", lane: "kit", code: "./scripts/new-api.sh ~/projects/myapp 8130" },
+    { title: "Commit, then check", detail: "Typecheck, lint, build, then the built site in headless Chrome.", lane: "kit", code: "bun run check", gate: { pass: "ALL OK, and out/check-ok names the commit", fail: "fix it", back: "write" } },
+    { title: "The host", parallel: [
+      { title: "The nginx site", lane: "kit", code: "bun run nginx" },
+      { title: "DNS", detail: "tinymachines.ai names by the kit; another zone by hand.", lane: "host", code: "bun run dns" },
+      { title: "Setup", detail: "The web root, the site, the certificate, the API's unit.", lane: "host", code: "bun run setup" },
+    ] },
+    { title: "Deploy", detail: "Build, rsync to the web root, compare the live service worker; restart the API and wait for its health.", lane: "kit", code: "bun run deploy" },
+    { title: "Live check, then push", detail: "The same check against the live site, then the commit goes up and the app joins the list on this site.", lane: "you", code: "bun run scripts/check-site.ts https://myapp.example.com\ngit push" },
+  ],
+};
 
 const STEPS: { title: string; text: string; code?: string }[] = [
   { title: "Make the app", text: "One command copies the kit's example app, fills in your name (also the storage prefix and the install id) and your site, pins the kit to its newest tag, makes a git repository and installs the packages. bun only; the kit installs over ssh from a private repository.",
@@ -19,7 +42,8 @@ export default function Start() {
     <article>
       <p className="kicker">TinyKit · <b>start an app</b></p>
       <h1>Start an app</h1>
-      <p className="lede">From nothing to a live app on the kit. AstroStack took an afternoon by hand; hotbits and this site came out of the command below.</p>
+      <p className="lede">From nothing to a live app on the kit. AstroStack took an afternoon by hand; hotbits, this site, Amy.io and Gopher came out of the command below.</p>
+      <Plan plan={PLAN} />
       <ol className="tk-steps">
         {STEPS.map((s, i) => (
           <li key={i} className="panel">
