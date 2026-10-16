@@ -15,7 +15,7 @@ page can read. Use it to see a piece before you use it, and as the reference app
 | `/zoo` | The widget zoo: 22 live specimens of everything the kit ships, each with the markup that drew it, read back from the page |
 | `/zoo/widgets` | The widget bench: the eight web components (ticker, day scrubber, dial, hold to confirm, compass, bubble level, gyroscope, accelerometer), each reporting what it read |
 | `/sensors` | The kit's sensor wall |
-| `/start` | How to start an app on the kit, in seven steps |
+| `/start` | How to start an app on the kit, in eight steps, the last an API of its own |
 | `/theme`, `/app`, `/share`, `/account` | The kit's own pages: themes, install and offline, the share inbox, passkey sign-in |
 
 The ticker, the scrubber and the per-day bars carry real data: commits a day in the kit and its apps over the last 60

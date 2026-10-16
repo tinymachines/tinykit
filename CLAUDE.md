@@ -52,7 +52,8 @@ repo (`tinymachines/kit`, `~/projects/kit`); this app is its showcase and the re
 - The zoo's idea: tinychase's widget zoo. The pages are the kit's since v0.2.0 (`pages/ZooPage`, `pages/WidgetBenchPage`);
   `src/pages/Zoo.tsx` feeds them this demo's commits a day.
 - The widget bench: tinychase's skunkworks page, on the kit's widgets.
-- The host pattern: AstroStack's and hotbits' site scripts, now the kit's `kit` command (check, deploy, nginx, dns, setup).
+- The host pattern: AstroStack's and hotbits' site scripts, now the kit's `kit` command (check, deploy, nginx, dns, setup;
+  since kit v0.3.5 an app's own API too: `scripts/new-api.sh`, `APP.api`, Gopher first).
 
 ## Open
 
