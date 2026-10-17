@@ -41,7 +41,7 @@ export const APP: AppConfig = {
   ],
   outside: /^\/(api|data)\//,
   notHere: "the widget zoo, the widget bench, the sensors, themes, sign-in and your files, all working.",
-  account: { mail: "This is a demo: the account exists to show passkey sign-in working, and holds nothing but your name, your preferences and any files you add." },
+  account: { push: "TinyKit is a demo: it sends a notification only when you ask for a test.", mail: "This is a demo: the account exists to show passkey sign-in working, and holds nothing but your name, your preferences and any files you add." },
   doors: [
     { id: "kit", title: "The kit", hint: "What it is, and every piece working.", pages: [
       { href: "/", title: "About", hint: "What the kit is and who uses it." },

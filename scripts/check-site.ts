@@ -79,6 +79,8 @@ const tiles = await page.evaluate(() => document.querySelectorAll("tc-gps, tc-mo
 ok(tiles >= 6, `the sensors page has ${tiles} tiles`);
 const auth = await page.evaluate(async () => { const r = await fetch("/api/v1/auth"); return r.ok ? r.json() : r.status; });
 ok((auth as { passkey?: boolean })?.passkey === true, `the account service answers and offers passkeys: ${JSON.stringify(auth)}`);
+const pushKey = await page.evaluate(async () => { const r = await fetch("/api/v1/push/key"); return r.ok ? ((await r.json()) as { public_key: string }).public_key : String(r.status); });
+ok((auth as { push?: boolean })?.push === true && pushKey.length === 87, `notifications are on and the service hands out its key (${pushKey.length} characters)`);
 await page.goto(`${origin}/account`, { waitUntil: "networkidle0" });
 ok(/passkey/i.test(await text("main")), "the account page offers a passkey");
 // your files, signed out: a file picked through <tc-pick> is kept on this device, and opens
