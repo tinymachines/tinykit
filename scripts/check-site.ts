@@ -5,6 +5,7 @@
 // sensors page has its tiles; the account service answers and offers passkeys; a theme pick survives a reload; the app
 // opens offline. Ends in ALL OK or a failure.
 //   bun run scripts/check-site.ts [origin]      default http://127.0.0.1:4441
+import { sun } from "@tinymachines/kit/lib/sky";
 import puppeteer, { type Page } from "puppeteer-core";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -26,7 +27,7 @@ const text = (sel: string) => page.evaluate((s) => document.querySelector(s)?.te
 const clickText = (sel: string, t: string) => page.evaluate((s, t) => { const el = [...document.querySelectorAll<HTMLElement>(s)].find((e) => e.textContent?.includes(t)); el?.click(); return !!el; }, sel, t);
 
 // 1. every page
-for (const p of ["/", "/zoo", "/zoo/widgets", "/sensors", "/start", "/theme", "/app", "/account", "/files", "/share", "/nowhere"]) {
+for (const p of ["/", "/zoo", "/zoo/widgets", "/sensors", "/look", "/start", "/theme", "/app", "/account", "/files", "/share", "/nowhere"]) {
   await page.goto(`${origin}${p}`, { waitUntil: "networkidle0" });
   const h1 = await text("main h1"), brand = await text("header .brand");
   const logo = await page.evaluate(() => (document.querySelector("header .brand img") as HTMLImageElement | null)?.naturalWidth ?? 0);
@@ -77,6 +78,16 @@ ok(/^3[12] days/.test(await text("#wb-dial-out")), `the dial steps with the arro
 await page.goto(`${origin}/sensors`, { waitUntil: "networkidle0" });
 const tiles = await page.evaluate(() => document.querySelectorAll("tc-gps, tc-motion, tc-sound, tc-battery, tc-network, tc-clock, tc-compass").length);
 ok(tiles >= 6, `the sensors page has ${tiles} tiles`);
+// the look page: the sky placed for Columbus, Ohio, as the check works it out itself, and the view drawing it
+await ctx.overridePermissions(origin, ["geolocation"]);
+await page.setGeolocation({ latitude: 39.9612, longitude: -82.9988, accuracy: 40 });
+await page.goto(`${origin}/look`, { waitUntil: "networkidle0" });
+await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("#where button")].find((b) => b.textContent?.includes("Use where I am"))?.click());
+await page.waitForSelector("#sky", { timeout: 8000 }).catch(() => null);
+const sunRow = await page.evaluate(() => document.querySelector("#sky dd")?.textContent ?? "");
+const sunNow = sun(new Date(), { lat: 39.9612, lon: -82.9988 });
+const look = await page.evaluate(() => (document.querySelector("tc-look") as (HTMLElement & { points: { id: string }[] }) | null)?.points.map((p) => p.id) ?? []);
+ok(Math.abs(Number(/^(\d+)°/.exec(sunRow)?.[1]) - sunNow.az) <= 1 && look.includes("sun") && look.includes("moon"), `look around: the sun at ${sunRow.split(";")[0]} (the check makes it ${sunNow.az.toFixed(1)}°), ${look.length} points in the view`);
 const auth = await page.evaluate(async () => { const r = await fetch("/api/v1/auth"); return r.ok ? r.json() : r.status; });
 ok((auth as { passkey?: boolean })?.passkey === true, `the account service answers and offers passkeys: ${JSON.stringify(auth)}`);
 const pushKey = await page.evaluate(async () => { const r = await fetch("/api/v1/push/key"); return r.ok ? ((await r.json()) as { public_key: string }).public_key : String(r.status); });

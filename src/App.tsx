@@ -9,6 +9,7 @@ import { UpdateBar } from "@tinymachines/kit/components/UpdateBar";
 import { SharePanel } from "@tinymachines/kit/components/SharePanel";
 import ThemePage from "@tinymachines/kit/pages/ThemePage";
 import SensorsPage from "@tinymachines/kit/pages/SensorsPage";
+import LookPage from "@tinymachines/kit/pages/LookPage";
 import SharePage from "@tinymachines/kit/pages/SharePage";
 import AppPage from "@tinymachines/kit/pages/AppPage";
 import Account from "@tinymachines/kit/pages/Account";
@@ -31,6 +32,7 @@ export function App() {
   else if (path === "/start") page = <Start />;
   else if (path === "/theme") page = <ThemePage />;
   else if (path === "/sensors") page = <SensorsPage />;
+  else if (path === "/look") page = <LookPage />;
   else if (path === "/share") page = <SharePage />;
   else if (path === "/app") page = <AppPage />;
   else if (path === "/account") page = <Account />;
