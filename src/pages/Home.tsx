@@ -1,6 +1,7 @@
 // The front door: what the kit is, the apps built on it, and the ways in.
 import { onLink } from "@tinymachines/kit/lib/router";
 import { ShareButton } from "@tinymachines/kit/components/ShareButton";
+import { ReadAloud } from "@tinymachines/kit/components/ReadAloud";
 import { current, isDark, useTheme } from "@tinymachines/kit/lib/theme";
 import { app } from "@tinymachines/kit/app";
 import { useApps } from "../activity";
@@ -24,8 +25,10 @@ export default function Home() {
         <a className="btn" href="/zoo" onClick={onLink}>The widget zoo</a>
         <a className="btn quiet" href="/zoo/widgets" onClick={onLink}>Widget bench</a>
         <a className="btn quiet" href="/sensors" onClick={onLink}>Sensors</a>
+        <a className="btn quiet" href="/look" onClick={onLink}>Look around</a>
         <ShareButton label="Share" />
       </p>
+      <ReadAloud />
 
       <section className="panel tk-sec">
         <h2>What you get</h2>
@@ -37,9 +40,10 @@ export default function Home() {
           <dt>Sharing</dt><dd>The phone's own Share menu, copy, save, every place a link can go, and a QR code written from the standard with no library.</dd>
           <dt>Sign-in</dt><dd>Passkeys, by hand (WebAuthn, no library), against an account service. <a href="/account" onClick={onLink}>Make one here</a>; it holds your name, your preferences and any files you add.</dd>
           <dt>Look around</dt><dd>Augmented reality: the sky drawn on the camera&rsquo;s picture, the sun and its path today, the moon in its phase, the North Star, worked out on the phone from the time and where you stand. Works on iPhone too, where there is no WebXR; on Android phones that have WebXR, a tape measure. <a href="/look" onClick={onLink}>Hold your phone up.</a></dd>
+          <dt>Speech</dt><dd>The phone reads a page to you, a block at a time, marking where it is (the button above); and dictation, saying it instead of typing it, into any field. <a href="/zoo#read-aloud" onClick={onLink}>Both in the zoo.</a></dd>
           <dt>Notifications</dt><dd>Web Push to the devices you turn it on for, one app at a time, sent by the account service or by an app&rsquo;s own server. Signed in, <a href="/account#notifications" onClick={onLink}>turn it on and send yourself a test</a>. On iPhone, add the app to the Home Screen first.</dd>
           <dt>Your files</dt><dd>Kept on the device and mirrored to the account, so every device you sign in on has them; a change made on two devices before they sync keeps both. A picker for choosing, dropping or pasting files. <a href="/files" onClick={onLink}>Add one.</a></dd>
-          <dt>Sensors and widgets</dt><dd>Plain web components with no framework: compass, level, gyroscope, accelerometer, GPS, sound, light, battery, network, a ticker, a dial, a hold-to-confirm. <a href="/sensors" onClick={onLink}>Sensors</a>, <a href="/zoo/widgets" onClick={onLink}>the bench</a>.</dd>
+          <dt>Sensors and widgets</dt><dd>Plain web components with no framework: compass, level, gyroscope, accelerometer, GPS, sound, light, battery, network, the flashlight and NFC tags (Android), a ticker, a dial, a hold-to-confirm. <a href="/sensors" onClick={onLink}>Sensors</a>, <a href="/zoo/widgets" onClick={onLink}>the bench</a>.</dd>
         </dl>
       </section>
 

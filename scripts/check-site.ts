@@ -78,6 +78,15 @@ ok(/^3[12] days/.test(await text("#wb-dial-out")), `the dial steps with the arro
 await page.goto(`${origin}/sensors`, { waitUntil: "networkidle0" });
 const tiles = await page.evaluate(() => document.querySelectorAll("tc-gps, tc-motion, tc-sound, tc-battery, tc-network, tc-clock, tc-compass").length);
 ok(tiles >= 6, `the sensors page has ${tiles} tiles`);
+// read aloud on Home: the press starts it, and Stop ends it
+await page.goto(`${origin}/`, { waitUntil: "networkidle0" });
+const aloud = await page.evaluate(async () => {
+  const b = [...document.querySelectorAll<HTMLElement>(".read-aloud button")].find((x) => x.textContent === "Read this page aloud");
+  b?.click(); await new Promise((r) => setTimeout(r, 200));
+  [...document.querySelectorAll<HTMLElement>(".read-aloud button")].find((x) => x.textContent === "Stop")?.click();
+  return !!b;
+});
+ok(aloud, "Home offers Read this page aloud");
 // the look page: the sky placed for Columbus, Ohio, as the check works it out itself, and the view drawing it
 await ctx.overridePermissions(origin, ["geolocation"]);
 await page.setGeolocation({ latitude: 39.9612, longitude: -82.9988, accuracy: 40 });
