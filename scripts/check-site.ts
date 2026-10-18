@@ -8,6 +8,7 @@
 import { sun } from "@tinymachines/kit/lib/sky";
 import puppeteer, { type Page } from "puppeteer-core";
 import { mkdtempSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -27,7 +28,7 @@ const text = (sel: string) => page.evaluate((s) => document.querySelector(s)?.te
 const clickText = (sel: string, t: string) => page.evaluate((s, t) => { const el = [...document.querySelectorAll<HTMLElement>(s)].find((e) => e.textContent?.includes(t)); el?.click(); return !!el; }, sel, t);
 
 // 1. every page
-for (const p of ["/", "/zoo", "/zoo/widgets", "/sensors", "/look", "/start", "/theme", "/app", "/account", "/files", "/share", "/nowhere"]) {
+for (const p of ["/", "/zoo", "/zoo/widgets", "/sensors", "/look", "/scan", "/start", "/theme", "/app", "/account", "/files", "/share", "/nowhere"]) {
   await page.goto(`${origin}${p}`, { waitUntil: "networkidle0" });
   const h1 = await text("main h1"), brand = await text("header .brand");
   const logo = await page.evaluate(() => (document.querySelector("header .brand img") as HTMLImageElement | null)?.naturalWidth ?? 0);
@@ -97,6 +98,18 @@ const sunRow = await page.evaluate(() => document.querySelector("#sky dd")?.text
 const sunNow = sun(new Date(), { lat: 39.9612, lon: -82.9988 });
 const look = await page.evaluate(() => (document.querySelector("tc-look") as (HTMLElement & { points: { id: string }[] }) | null)?.points.map((p) => p.id) ?? []);
 ok(Math.abs(Number(/^(\d+)°/.exec(sunRow)?.[1]) - sunNow.az) <= 1 && look.includes("sun") && look.includes("moon"), `look around: the sun at ${sunRow.split(";")[0]} (the check makes it ${sunNow.az.toFixed(1)}°), ${look.length} points in the view`);
+// scanning: a photo of a code (made by qrencode, not the kit) picked on /scan is read on the page, by the kit's own
+// reader here (headless Chrome on Linux has no BarcodeDetector), and the page says where the link goes
+{
+  const png = join(mkdtempSync(join(tmpdir(), "tinykit-scan-")), "code.png");
+  spawnSync("qrencode", ["-o", png, "-s", "8", "-m", "4", "-l", "Q", "https://tinykit.tinymachines.ai/start?from=a-code"]);
+  await page.goto(`${origin}/scan`, { waitUntil: "networkidle0" });
+  const input = await page.evaluateHandle(() => document.querySelector("tc-scan")?.shadowRoot?.querySelector("input[type=file]"));
+  await (input as unknown as { uploadFile: (p: string) => Promise<void> }).uploadFile(png);
+  await page.waitForFunction(() => !!document.querySelector("#scanned h2"), { timeout: 8000 }).catch(() => null);
+  const got = await page.evaluate(() => ({ h2: document.querySelector("#scanned h2")?.textContent ?? "", href: document.querySelector<HTMLAnchorElement>("#scanned a.btn")?.getAttribute("href") ?? "", reader: (document.querySelector("tc-scan") as HTMLElement | null)?.dataset.reader }));
+  ok(got.h2 === "A link to tinykit.tinymachines.ai" && got.href === "https://tinykit.tinymachines.ai/start?from=a-code", `scan: a photo of a code reads with the ${got.reader} reader ("${got.h2}", opens ${got.href})`);
+}
 const auth = await page.evaluate(async () => { const r = await fetch("/api/v1/auth"); return r.ok ? r.json() : r.status; });
 ok((auth as { passkey?: boolean })?.passkey === true, `the account service answers and offers passkeys: ${JSON.stringify(auth)}`);
 const pushKey = await page.evaluate(async () => { const r = await fetch("/api/v1/push/key"); return r.ok ? ((await r.json()) as { public_key: string }).public_key : String(r.status); });

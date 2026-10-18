@@ -29,6 +29,8 @@ export const APP: AppConfig = {
       description: "Everything your phone can sense that a web page may read, live: position, motion, sound, light, battery, network. Nothing is recorded or sent." },
     { path: "/look", title: "Look around", card: "plain", index: true, kicker: "look around",
       description: "Augmented reality on the kit: the sky drawn on the camera's picture where it is for you now (the sun and its path today, the moon in its phase, the North Star), and a tape measure in AR on phones that have it." },
+    { path: "/scan", title: "Scan a code", card: "plain", index: true, kicker: "scan",
+      description: "Read a QR code with the camera or from a photo, on the phone, with a reader written from the standard, and see what it holds before anything opens." },
     { path: "/start", title: "Start an app", card: "plain", index: true, kicker: "start",
       description: "From nothing to a live app on the kit: one command makes it, one file says who it is, and a check and three host scripts put it online." },
     { path: "/theme", title: "Themes", card: "theme", index: true, kicker: "theme",
@@ -42,7 +44,7 @@ export const APP: AppConfig = {
       description: "What you have shared to TinyKit from other apps. It stays on your device." },
   ],
   outside: /^\/(api|data)\//,
-  notHere: "the widget zoo, the widget bench, the sensors, looking around in AR, themes, sign-in and your files, all working.",
+  notHere: "the widget zoo, the widget bench, the sensors, looking around in AR, scanning a code, themes, sign-in and your files, all working.",
   account: { push: "TinyKit is a demo: it sends a notification only when you ask for a test.", mail: "This is a demo: the account exists to show passkey sign-in working, and holds nothing but your name, your preferences and any files you add." },
   doors: [
     { id: "kit", title: "The kit", hint: "What it is, and every piece working.", pages: [
@@ -51,6 +53,7 @@ export const APP: AppConfig = {
       { href: "/zoo/widgets", title: "Widget bench", hint: "The web components: dial, hold, compass and more." },
       { href: "/sensors", title: "Sensors", hint: "Everything the phone can sense that a page may read." },
       { href: "/look", title: "Look around", hint: "The sky on the camera's picture, and a tape measure in AR." },
+      { href: "/scan", title: "Scan a code", hint: "A QR code, with the camera or from a photo." },
       { href: "/start", title: "Start an app", hint: "One command, one file, a check, a host." },
     ] },
     { id: "you", title: "You", hint: "Your account, how the app looks, this device.", pages: [
@@ -66,6 +69,7 @@ export const APP: AppConfig = {
     { id: "widgets", label: "Widgets", href: "/zoo/widgets" },
     { id: "sensors", label: "Sensors", href: "/sensors" },
     { id: "look", label: "Look around", href: "/look" },
+    { id: "scan", label: "Scan", href: "/scan" },
     { id: "start", label: "Start", href: "/start" },
     { id: "theme", label: "Themes", href: "/theme" },
     { id: "app", label: "This app", href: "/app" },

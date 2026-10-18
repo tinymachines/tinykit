@@ -26,6 +26,7 @@ export default function Home() {
         <a className="btn quiet" href="/zoo/widgets" onClick={onLink}>Widget bench</a>
         <a className="btn quiet" href="/sensors" onClick={onLink}>Sensors</a>
         <a className="btn quiet" href="/look" onClick={onLink}>Look around</a>
+        <a className="btn quiet" href="/scan" onClick={onLink}>Scan a code</a>
         <ShareButton label="Share" />
       </p>
       <ReadAloud />
@@ -40,6 +41,7 @@ export default function Home() {
           <dt>Sharing</dt><dd>The phone's own Share menu, copy, save, every place a link can go, and a QR code written from the standard with no library.</dd>
           <dt>Sign-in</dt><dd>Passkeys, by hand (WebAuthn, no library), against an account service. <a href="/account" onClick={onLink}>Make one here</a>; it holds your name, your preferences and any files you add.</dd>
           <dt>Look around</dt><dd>Augmented reality: the sky drawn on the camera&rsquo;s picture, the sun and its path today, the moon in its phase, the North Star, worked out on the phone from the time and where you stand. Works on iPhone too, where there is no WebXR; on Android phones that have WebXR, a tape measure. <a href="/look" onClick={onLink}>Hold your phone up.</a></dd>
+          <dt>Scan a code</dt><dd>QR codes read with the camera or from a photo, on the phone: a reader written from the standard, like the QR maker, so iPhone reads them too (Android&rsquo;s own reader is used where it has one). It says what a code holds before anything opens: where a link goes, a Wi-Fi network and its password, a phone number. <a href="/scan" onClick={onLink}>Point it at one.</a></dd>
           <dt>Speech</dt><dd>The phone reads a page to you, a block at a time, marking where it is (the button above); and dictation, saying it instead of typing it, into any field. <a href="/zoo#read-aloud" onClick={onLink}>Both in the zoo.</a></dd>
           <dt>Notifications</dt><dd>Web Push to the devices you turn it on for, one app at a time, sent by the account service or by an app&rsquo;s own server. Signed in, <a href="/account#notifications" onClick={onLink}>turn it on and send yourself a test</a>. On iPhone, add the app to the Home Screen first.</dd>
           <dt>Your files</dt><dd>Kept on the device and mirrored to the account, so every device you sign in on has them; a change made on two devices before they sync keeps both. A picker for choosing, dropping or pasting files. <a href="/files" onClick={onLink}>Add one.</a></dd>
