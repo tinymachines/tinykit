@@ -58,8 +58,9 @@ bun run check               # the kit's kit check: data, typecheck, lint, build,
 bun run deploy              # the kit's kit deploy: on the server, after the check passes on a clean tree
 ```
 
-bun only (no npm, npx, yarn or pnpm). The check needs `/usr/bin/google-chrome` and the kit's account service on
-`127.0.0.1:8120` (below); `kit check` serves `dist/` the way nginx does for it.
+bun only (no npm, npx, yarn or pnpm); uv for `api/`. The check needs `/usr/bin/google-chrome` and the kit's account
+service on `127.0.0.1:8120` (below); `kit check` serves `dist/` the way nginx does for it, holds `app.yaml` to
+`src/app.config.ts`, lints and tests `api/` and runs a copy of it from the checkout.
 
 ## How it is hosted
 
@@ -69,26 +70,36 @@ On the house server (impera), all of it local:
   installed in `/etc/nginx/sites-enabled/`; certbot added the HTTPS lines).
 - **Sign-in** is the kit's shared account service (tinymachines/kit `server/`, `kit-accounts` on `127.0.0.1:8120`,
   accounts.tinymachines.ai; kit `docs/accounts.md`), since 2026-10-14: one account and one passkey for every
-  tinymachines app. nginx sends `/api/` to it. Passkeys only here; the phone's passkey dialog says "tinymachines".
-  The demo's old `tinykit-api.service` is stopped and disabled (its database stays in `/var/lib/tinykit-api`).
+  tinymachines app. nginx sends sign-in, the account, Your files and notifications under `/api/` to it. Passkeys only
+  here; the phone's passkey dialog says "tinymachines".
+- **TinyKit's own API** (`api/`, since 2026-10-18): FastAPI on the kit's `kitapi`, `tinykit-api.service` on
+  `127.0.0.1:8150` (`deploy/tinykit-api.service`); nginx sends the rest of `/api/` to it, path kept. It answers the
+  kit's base routes only: `/api/v1/health`, `/api/v1/about` (`app.yaml` and the commit it runs), `/api/v1/whoami`;
+  docs at `/api/docs`. It is the reference for every app's API. The name was the demo's old account service's
+  (retired 2026-10-14): that one's database and unit file are kept in `/var/lib/tinykit-api-retired`.
 - **DNS:** `tinykit` A records in both views of the self-hosted BIND zone for tinymachines.ai.
 
 ## Where things are
 
 ```
+app.yaml              the manifest: id, name, site, the line Home shows, the API's port (the kit's kitapi reads it)
 src/app.config.ts     who the app is: pages, Menu doors, shortcuts (plain data; vite.config reads it)
 src/App.tsx           the router between the kit's header and footer
 src/pages/            Home, Zoo, Widgets, Start, NotHere (the kit's own pages are imported from the kit)
 src/activity.ts       reads public/data/activity.json and apps.json
-apps/                 one manifest per app on the kit (scripts/apps.ts keeps them)
+apps/                 one manifest per app on the kit (scripts/apps.ts keeps them), and a link to each app's repo;
+                      an app's own app.yaml wins over its file here
+api/                  TinyKit's own API: app.py (kitapi's create_app), test_app.py; uv
 src/styles/           globals.css (the kit's sheets, in order) and tinykit.css (this app's own rules, tokens only)
 src/sw.ts             the kit's service worker; /api and /data pass straight through
 scripts/              apps.ts, data.sh (runs data.ts), check-site.ts (kit check runs it)
-deploy/               the nginx site
+deploy/               the nginx site and the API's systemd unit
 ```
 
 ## Updating the kit
 
-The kit is pinned to a tag in `package.json` (`git+ssh://git@github.com/tinymachines/kit.git#v0.2.1`). To move to a new
-tag: change it, `bun pm cache rm`, `bun install`, `bun run check`, `bun run deploy`. A fix every app needs goes in the kit,
+The kit is pinned to a tag twice, in `package.json` (`git+ssh://git@github.com/tinymachines/kit.git#vX.Y.Z`) and in
+`api/pyproject.toml` (`kitapi @ git+ssh://...kit.git@vX.Y.Z#subdirectory=py`); `kit check` fails when they differ.
+To move to a new tag: change both, `bun pm cache rm`, `bun install`, `uv lock --directory api --upgrade-package
+kitapi`, `bun run check`, `bun run deploy`. A fix every app needs goes in the kit,
 checked and tagged there, never patched here.

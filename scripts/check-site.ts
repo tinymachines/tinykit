@@ -114,6 +114,15 @@ const auth = await page.evaluate(async () => { const r = await fetch("/api/v1/au
 ok((auth as { passkey?: boolean })?.passkey === true, `the account service answers and offers passkeys: ${JSON.stringify(auth)}`);
 const pushKey = await page.evaluate(async () => { const r = await fetch("/api/v1/push/key"); return r.ok ? ((await r.json()) as { public_key: string }).public_key : String(r.status); });
 ok((auth as { push?: boolean })?.push === true && pushKey.length === 87, `notifications are on and the service hands out its key (${pushKey.length} characters)`);
+// TinyKit's own API (api/, on the kit's kitapi): the base routes answer behind the same /api/ the account service is
+// on, about is this app at this commit, and nobody is signed in here
+const own = await page.evaluate(async () => {
+  const get = async (p: string) => { const r = await fetch(p, { cache: "no-store" }); return r.ok ? r.json() : { status: r.status }; };
+  return { health: await get("/api/v1/health"), about: await get("/api/v1/about"), whoami: await get("/api/v1/whoami"), docs: (await get("/api/openapi.json") as { info?: { title?: string } }).info?.title };
+}) as { health: { ok?: boolean }; about: { id?: string; site?: string; commit?: string; kitapi?: string }; whoami: { signed_in?: boolean }; docs?: string };
+const head = spawnSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).stdout.trim();
+ok(own.health.ok === true && own.about.id === "tinykit" && own.about.site === "https://tinykit.tinymachines.ai" && own.about.commit === head && own.whoami.signed_in === false && own.docs === "TinyKit API",
+   `TinyKit's own API: health, about (${own.about.id} at ${own.about.commit}, kitapi ${own.about.kitapi}), whoami (${JSON.stringify(own.whoami)}), docs "${own.docs}"`);
 await page.goto(`${origin}/account`, { waitUntil: "networkidle0" });
 ok(/passkey/i.test(await text("main")), "the account page offers a passkey");
 // your files, signed out: a file picked through <tc-pick> is kept on this device, and opens

@@ -11,6 +11,7 @@ export const APP: AppConfig = {
   name: "TinyKit",
   tagline: "the app kit every tinymachines app is built on, shown working",
   site: "https://tinykit.tinymachines.ai",
+  api: { port: 8150 },   // TinyKit's own API (api/, deploy/tinykit-api.service): FastAPI on the kit's kitapi, the base routes; sign-in stays the kit's
   prefix: "tinykit",
   yourFiles: "/files",
   logo: "/logo.svg",

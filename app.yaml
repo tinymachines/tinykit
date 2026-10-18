@@ -1,0 +1,9 @@
+# TinyKit's manifest: what the app is, in a few plain fields (the kit's py/src/kitapi/manifest.py says what goes in
+# it). kit check holds it to src/app.config.ts; the API serves it at /api/v1/about; Home's list of apps reads it.
+id: tinykit
+name: TinyKit
+site: https://tinykit.tinymachines.ai
+what: "This site: the kit itself, every piece working."
+show: true
+order: 60
+api: { port: 8150 }

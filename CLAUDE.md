@@ -25,6 +25,9 @@ repo (`tinymachines/kit`, `~/projects/kit`); this app is its showcase and the re
   app goes in the kit, checked and tagged there, then the tag is bumped here. Never patch the kit inside this app.
 - **Real data only.** The numbers on the site (commits a day, the kit's tag, the tag each app pins) come from git logs
   and checkouts at build time (`scripts/data.sh`). Nothing is typed in or made up for the demo.
+- **Every app has the same layout** (Brad, 2026-10-18, starting here): `app.yaml` (the manifest) beside `src/`,
+  `api/` (FastAPI on the kit's `kitapi`, the base routes), `deploy/`, `scripts/check-site.ts`, `CLAUDE.md`. TinyKit
+  is the reference; the others are brought to it one at a time through `apps/<id>` (a link to each repo).
 - **The apps on the kit are `apps/*.yaml`**, kept with `bun run scripts/apps.ts` (list, show, add, set, rm). A new app
   on the kit gets a manifest there; nothing else lists them. A project still in development (tinybrain) leaves out
   `site`: Home lists it without a link, as "In development, no site yet", and its path needs no package.json.
@@ -39,13 +42,16 @@ repo (`tinymachines/kit`, `~/projects/kit`); this app is its showcase and the re
   `/etc/nginx/sites-enabled/tinykit.tinymachines.ai.nginx` (a real file, certbot-managed; the template is
   `deploy/tinykit.tinymachines.ai.nginx`, which has no 443 lines). Keep nginx backups in `/etc/nginx/backups/`, never in
   `sites-enabled` (nginx reads every file there).
-- `/api/` goes to the kit's shared account service (`kit-accounts` on `127.0.0.1:8120`, accounts.tinymachines.ai)
-  with `proxy_pass http://127.0.0.1:8120/;` (the trailing slash strips `/api`); the host names the site
-  (`tinykit`). Its code is the kit's (`~/projects/kit/server`, `docs/accounts.md`); changes go there. The old
-  `tinykit-api.service` is retired (2026-10-14), its database kept in `/var/lib/tinykit-api`.
+- `/api/` is split by hand in the live nginx file (never `kit setup --nginx`: the live file has its own `/data/`
+  and log lines the kit's template lacks). Sign-in, the account, Your files and notifications (the kit's
+  ACCOUNT_PATHS) go to the kit's shared account service (`kit-accounts` on `127.0.0.1:8120`, accounts.tinymachines.ai),
+  `/api` stripped; its code is the kit's (`~/projects/kit/server`, `docs/accounts.md`). The rest of `/api/` goes to
+  TinyKit's own API, `tinykit-api.service` on `127.0.0.1:8150` (`api/`, kitapi), path kept. The name was the old
+  demo account service's (retired 2026-10-14): its database and unit file are in `/var/lib/tinykit-api-retired`.
+  Backup of the live nginx file before the split: `/etc/nginx/backups/tinykit.tinymachines.ai.nginx.pre-api`.
 - DNS: `tinykit` A records in both BIND views (`/etc/bind/zones/tinymachines.ai.zone` and `.../internal/...`); the SOA
   serial sits on its own line under the SOA record.
-- Ports: dev 4440; the check takes a free one; account service 8120 (shared).
+- Ports: dev 4440; the check takes a free one; account service 8120 (shared); TinyKit's API 8150.
 
 ## Where things came from
 

@@ -1,7 +1,9 @@
 // The apps built on the kit: one manifest per app in apps/<id>.yaml, the only list there is. A manifest holds what a
 // person decides (the name, the address, the line Home shows, whether and where it is listed, where the checkout is);
 // everything else (the repo, the kit tag it pins, its commits) is read from that checkout by scripts/data.ts at build
-// time. This file loads and checks the manifests, and is the CLI that keeps them:
+// time. An app with a manifest of its own (app.yaml in its folder, the kit's since v0.3.22) says its name, site, line,
+// show and order there, and that wins over apps/<id>.yaml, which then needs only the id and the path; apps/<id> is
+// a link to its repo. This file loads and checks the manifests, and is the CLI that keeps them:
 //   bun run scripts/apps.ts list
 //   bun run scripts/apps.ts show <id>
 //   bun run scripts/apps.ts add <path> [key=value ...]   name, site and what start from the app's src/app.config.ts
@@ -46,7 +48,13 @@ export function loadApps(): AppManifest[] {
   const bad: string[] = [];
   for (const f of readdirSync(DIR).filter((f) => f.endsWith(".yaml")).sort()) {
     const id = f.slice(0, -5);
-    const m = Bun.YAML.parse(readFileSync(join(DIR, f), "utf8")) as Partial<AppManifest>;
+    let m = Bun.YAML.parse(readFileSync(join(DIR, f), "utf8")) as Partial<AppManifest>;
+    const own = typeof m?.path === "string" ? join(expand(m.path), "app.yaml") : "";
+    if (own && existsSync(own)) {
+      const a = Bun.YAML.parse(readFileSync(own, "utf8")) as Partial<AppManifest> & Record<string, unknown>;
+      if (a?.id !== id) { bad.push(`${own}: its id "${a?.id}" is not ${id}`); continue; }
+      m = { ...m, ...Object.fromEntries((["name", "site", "what", "show", "order"] as const).filter((k) => a[k] !== undefined).map((k) => [k, a[k]])) };
+    }
     const p = problems(m ?? {}, id);
     if (p.length) bad.push(`apps/${f}: ${p.join("; ")}`);
     else apps.push(m as AppManifest);
