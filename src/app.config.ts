@@ -75,5 +75,5 @@ export const APP: AppConfig = {
     { id: "app", label: "This app", href: "/app" },
     { id: "account", label: "Account", href: "/account" },
   ],
-  defaultShortcuts: ["zoo", "widgets", "sensors"],
+  defaultShortcuts: ["zoo", "widgets", "sensors", "scan"],
 };
