@@ -1,7 +1,3 @@
+# Gopher says what it is in its own app.yaml (the kit's manifest); this names where it is.
 id: gopher
-name: Gopher
-site: https://gopher.bradley.io
 path: ~/projects/gopher
-what: "Digs up what is going on near home: every company within five miles, who is hiring, what the news says, on pages over its own API."
-show: true
-order: 42
