@@ -1,7 +1,3 @@
+# AstroStack says what it is in its own app.yaml (the kit's manifest, site/app.yaml); this names where it is.
 id: astrostack
-name: AstroStack
-site: https://astro.tinychase.com
 path: ~/projects/astrostack/site
-what: "Stacks night photographs on your own phone, in WebAssembly. Nothing is uploaded."
-show: true
-order: 20
