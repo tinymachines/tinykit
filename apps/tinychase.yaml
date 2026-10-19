@@ -1,7 +1,3 @@
+# tinychase says what it is in its own app.yaml (the kit's manifest); this names where it is.
 id: tinychase
-name: tinychase
-site: https://tinychase.com
 path: ~/projects/tinychase
-what: "Storm chasing on measured data: the dexes, the kiosks, the mesh. The kit was carved out of it."
-show: true
-order: 10
