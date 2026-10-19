@@ -1,7 +1,3 @@
+# events says what it is in its own app.yaml (the kit's manifest); this names where it is.
 id: events
-name: events
-site: https://events.tinymachines.ai
 path: ~/projects/tinymachines/events
-what: "Aircraft, GPS and radio events from the tinymachines sensors, in one place. Just planted."
-show: true
-order: 55
