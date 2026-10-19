@@ -1,7 +1,3 @@
+# hotbits says what it is in its own app.yaml (the kit's manifest); this names where it is.
 id: hotbits
-name: hotbits
-site: https://hotbits.tinymachines.ai
 path: ~/projects/hotbits
-what: "Random from radioactive decay: the instrument live, its bytes drawn, six games on real decay."
-show: true
-order: 30
