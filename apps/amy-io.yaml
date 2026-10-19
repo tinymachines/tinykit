@@ -1,7 +1,3 @@
+# Amy.io says what it is in its own app.yaml (the kit's manifest); this names where it is.
 id: amy-io
-name: Amy.io
-site: https://amy.io
 path: ~/projects/amy-io
-what: "Something new, taking shape. A shell today: an account with a passkey, Your files, themes in Amy's colours, the app on a phone."
-show: true
-order: 59
