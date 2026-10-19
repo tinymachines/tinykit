@@ -1,7 +1,3 @@
+# snailmail says what it is in its own app.yaml (the kit's manifest, web/app.yaml); this names where it is.
 id: snailmail
-name: snailmail
-site: https://snailmail.ai
 path: ~/projects/snailmail/web
-what: "Who is waiting on you, what to approve."
-show: true
-order: 50
