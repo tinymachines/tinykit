@@ -1,0 +1,3 @@
+# traffic says what it is in its own app.yaml (the kit's manifest); this names where it is.
+id: traffic
+path: ~/projects/traffic
