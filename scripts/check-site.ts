@@ -66,7 +66,7 @@ ok(faceOn && faceOff, `the busy face shows on demand (${faceOn}) and clears by i
 
 // 3. the widget bench
 await page.goto(`${origin}/zoo/widgets`, { waitUntil: "networkidle0" }); await sleep(800);
-const defined = await page.evaluate(() => ["tc-ticker", "tc-scrub", "tc-dial", "tc-hold", "tc-param", "tc-compass", "tc-level", "tc-gyro", "tc-accel"].map((t) => [t, !!customElements.get(t) && !!document.querySelector(t)]));
+const defined = await page.evaluate(() => ["tc-ticker", "tc-scrub", "tc-dial", "tc-hold", "tc-param", "tc-params", "tc-compass", "tc-level", "tc-gyro", "tc-accel"].map((t) => [t, !!customElements.get(t) && !!document.querySelector(t)]));
 ok(defined.every(([, d]) => d), `every widget is defined and on the page: ${defined.map(([t, d]) => `${t}${d ? "" : " MISSING"}`).join(", ")}`);
 const scrubN = await page.evaluate(() => ((document.getElementById("wb-scrub") as unknown as { data?: unknown[] })?.data ?? []).length);
 ok(scrubN === 60, `the scrubber has the 60 real days (${scrubN})`);
