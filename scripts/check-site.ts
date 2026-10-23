@@ -53,6 +53,9 @@ ok(specs.length >= 20 && specs.every((s) => s.code > 10), `the zoo renders ${spe
 const charts = await page.evaluate(() => ({ bars: document.querySelectorAll("#bars .bars i").length, barsLabel: document.querySelector("#bars .bars")?.getAttribute("aria-label") ?? "", spark: document.querySelector("#spark svg.spark path")?.getAttribute("d")?.split("L").length ?? 0, sparkLabel: document.querySelector("#spark svg.spark")?.getAttribute("aria-label") ?? "" }));
 ok(charts.bars >= 30 && /^Commits a day, last \d+ days: [\d,]+ in all$/.test(charts.barsLabel) && charts.spark === charts.bars && /readings, latest \d+, the mean [\d.]+$/.test(charts.sparkLabel),
    `the charts draw this demo's own commits: ${charts.bars} bars ("${charts.barsLabel}"), a sparkline of ${charts.spark} readings ("${charts.sparkLabel.slice(-40)}")`);
+const where = await page.evaluate(() => ({ chip: document.querySelector("#src-chip .src-chip")?.textContent ?? "", cover: document.querySelector("#cover .cover-bar")?.getAttribute("aria-label") ?? "",
+  specs: document.querySelectorAll(".zoo-spec").length }));
+ok(/^TinyKit, commit [0-9a-f]{7}$/.test(where.chip) && where.cover.startsWith(`The ${where.specs} specimens on this page: `), `the source chip reads "${where.chip}"; the coverage bar says "${where.cover}"`);
 ok((await page.$$eval("#bars .bars i", (b) => b.length)) === 60, "the per-day bars carry 60 real days");
 // nothing on the zoo may hold a cover once the page has loaded: the cover is fixed across the whole pane
 ok(!(await page.evaluate(() => !!document.querySelector(".busy-cover"))), "nothing covers the zoo once it has loaded");
@@ -69,10 +72,14 @@ ok(faceOn && faceOff, `the busy face shows on demand (${faceOn}) and clears by i
 
 // 3. the widget bench
 await page.goto(`${origin}/zoo/widgets`, { waitUntil: "networkidle0" }); await sleep(800);
-const defined = await page.evaluate(() => ["tc-ticker", "tc-scrub", "tc-dial", "tc-hold", "tc-param", "tc-params", "tc-reader", "tc-compass", "tc-level", "tc-gyro", "tc-accel"].map((t) => [t, !!customElements.get(t) && !!document.querySelector(t)]));
+const defined = await page.evaluate(() => ["tc-ticker", "tc-scrub", "tc-dial", "tc-hold", "tc-param", "tc-params", "tc-reader", "tc-cel", "tc-compass", "tc-level", "tc-gyro", "tc-accel"].map((t) => [t, !!customElements.get(t) && !!document.querySelector(t)]));
 ok(defined.every(([, d]) => d), `every widget is defined and on the page: ${defined.map(([t, d]) => `${t}${d ? "" : " MISSING"}`).join(", ")}`);
 const scrubN = await page.evaluate(() => ((document.getElementById("wb-scrub") as unknown as { data?: unknown[] })?.data ?? []).length);
 ok(scrubN === 60, `the scrubber has the 60 real days (${scrubN})`);
+await page.evaluate(() => document.getElementById("tc-cel")?.scrollIntoView({ block: "center" })); await sleep(500);
+const celT = () => page.evaluate(() => document.querySelector(".cel-overlay g.cel-char")?.getAttribute("transform") ?? "");
+const celA = await celT(); await sleep(500); const celB = await celT();
+ok(!!celA && celA !== celB, `the oriole moves in its yard on the bench`);
 // the knob is inside the dial's shadow root (role=slider); arrow keys there step it, and the page's readout follows
 await page.evaluate(() => (document.getElementById("wb-dial")?.shadowRoot?.querySelector(".dial") as HTMLElement | null)?.focus());
 await page.keyboard.press("ArrowUp"); await page.keyboard.press("ArrowUp"); await sleep(200);
