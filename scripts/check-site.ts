@@ -50,6 +50,9 @@ ok(cards.every((c) => /\d+ commits in the last 60 days · kit v[\d.]+/.test(c) |
 await page.goto(`${origin}/zoo`, { waitUntil: "networkidle0" }); await sleep(500);
 const specs = await page.$$eval(".zoo-spec", (els) => els.map((e) => ({ id: e.id, code: (e.querySelector(".zoo-code code")?.textContent ?? "").length })));
 ok(specs.length >= 20 && specs.every((s) => s.code > 10), `the zoo renders ${specs.length} specimens, every one with its markup read back`);
+const charts = await page.evaluate(() => ({ bars: document.querySelectorAll("#bars .bars i").length, barsLabel: document.querySelector("#bars .bars")?.getAttribute("aria-label") ?? "", spark: document.querySelector("#spark svg.spark path")?.getAttribute("d")?.split("L").length ?? 0, sparkLabel: document.querySelector("#spark svg.spark")?.getAttribute("aria-label") ?? "" }));
+ok(charts.bars >= 30 && /^Commits a day, last \d+ days: [\d,]+ in all$/.test(charts.barsLabel) && charts.spark === charts.bars && /readings, latest \d+, the mean [\d.]+$/.test(charts.sparkLabel),
+   `the charts draw this demo's own commits: ${charts.bars} bars ("${charts.barsLabel}"), a sparkline of ${charts.spark} readings ("${charts.sparkLabel.slice(-40)}")`);
 ok((await page.$$eval("#bars .bars i", (b) => b.length)) === 60, "the per-day bars carry 60 real days");
 // nothing on the zoo may hold a cover once the page has loaded: the cover is fixed across the whole pane
 ok(!(await page.evaluate(() => !!document.querySelector(".busy-cover"))), "nothing covers the zoo once it has loaded");

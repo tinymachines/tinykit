@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "TinyKit's own API: FastAPI on 127.0.0.1:8150 behind nginx (an app on @tinymachines/kit)."
 requires-python = ">=3.12"
 dependencies = [
-    "kitapi @ git+ssh://git@github.com/tinymachines/kit.git@v0.3.36#subdirectory=py",
+    "kitapi @ git+ssh://git@github.com/tinymachines/kit.git@v0.3.37#subdirectory=py",
     "uvicorn>=0.30",
 ]
 

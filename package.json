@@ -13,7 +13,7 @@
     "serve": "kit serve"
   },
   "dependencies": {
-    "@tinymachines/kit": "git+ssh://git@github.com/tinymachines/kit.git#v0.3.36",
+    "@tinymachines/kit": "git+ssh://git@github.com/tinymachines/kit.git#v0.3.37",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "zustand": "^5.0.0"
