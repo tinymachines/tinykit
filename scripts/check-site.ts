@@ -53,8 +53,9 @@ ok(specs.length >= 20 && specs.every((s) => s.code > 10), `the zoo renders ${spe
 const charts = await page.evaluate(() => ({ bars: document.querySelectorAll("#bars .bars i").length, barsLabel: document.querySelector("#bars .bars")?.getAttribute("aria-label") ?? "", spark: document.querySelector("#spark svg.spark path")?.getAttribute("d")?.split("L").length ?? 0, sparkLabel: document.querySelector("#spark svg.spark")?.getAttribute("aria-label") ?? "" }));
 ok(charts.bars >= 30 && /^Commits a day, last \d+ days: [\d,]+ in all$/.test(charts.barsLabel) && charts.spark === charts.bars && /readings, latest \d+, the mean [\d.]+$/.test(charts.sparkLabel),
    `the charts draw this demo's own commits: ${charts.bars} bars ("${charts.barsLabel}"), a sparkline of ${charts.spark} readings ("${charts.sparkLabel.slice(-40)}")`);
-const where = await page.evaluate(() => ({ chip: document.querySelector("#src-chip .src-chip")?.textContent ?? "", cover: document.querySelector("#cover .cover-bar")?.getAttribute("aria-label") ?? "",
+const where = await page.evaluate(() => ({ health: [...document.querySelectorAll("#health-now .tag.health")].map((t) => t.textContent).join(", "), chip: document.querySelector("#src-chip .src-chip")?.textContent ?? "", cover: document.querySelector("#cover .cover-bar")?.getAttribute("aria-label") ?? "",
   specs: document.querySelectorAll(".zoo-spec").length }));
+ok(where.health.includes("●API answering"), `the health tags: ${where.health}`);
 ok(/^TinyKit, commit [0-9a-f]{7}$/.test(where.chip) && where.cover.startsWith(`The ${where.specs} specimens on this page: `), `the source chip reads "${where.chip}"; the coverage bar says "${where.cover}"`);
 ok((await page.$$eval("#bars .bars i", (b) => b.length)) === 60, "the per-day bars carry 60 real days");
 // nothing on the zoo may hold a cover once the page has loaded: the cover is fixed across the whole pane

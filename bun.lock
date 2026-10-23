@@ -5,7 +5,7 @@
     "": {
       "name": "tinykit",
       "dependencies": {
-        "@tinymachines/kit": "git+ssh://git@github.com/tinymachines/kit.git#v0.3.41",
+        "@tinymachines/kit": "git+ssh://git@github.com/tinymachines/kit.git#v0.3.42",
         "react": "^19.1.0",
         "react-dom": "^19.1.0",
         "zustand": "^5.0.0",
@@ -413,7 +413,7 @@
 
     "@tailwindcss/postcss": ["@tailwindcss/postcss@4.3.3", "", { "dependencies": { "@alloc/quick-lru": "^5.2.0", "@tailwindcss/node": "4.3.3", "@tailwindcss/oxide": "4.3.3", "postcss": "^8.5.16", "tailwindcss": "4.3.3" } }, "sha512-JTSZZGQi1AyKirbLN3azmjVzef92tcX7h+iSqPdaeStyFpGpDlKvvpxeOE8njhbUanbRwr3z8DyzhICWnMtQeg=="],
 
-    "@tinymachines/kit": ["@tinymachines/kit@git+ssh://git@github.com/tinymachines/kit.git#136d4cb02132314dee6ac9ca03ee6e8a4329f362", { "peerDependencies": { "react": "^19.1.0", "react-dom": "^19.1.0", "zustand": "^5.0.0" }, "bin": { "kit": "./bin/kit.ts" } }, "136d4cb02132314dee6ac9ca03ee6e8a4329f362"],
+    "@tinymachines/kit": ["@tinymachines/kit@git+ssh://git@github.com/tinymachines/kit.git#b14bcd18b3bd61513cbf208306dc0047c8cfe6e8", { "peerDependencies": { "react": "^19.1.0", "react-dom": "^19.1.0", "zustand": "^5.0.0" }, "bin": { "kit": "./bin/kit.ts" } }, "b14bcd18b3bd61513cbf208306dc0047c8cfe6e8"],
 
     "@trickfilm400/rollup-plugin-off-main-thread": ["@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1", "", { "dependencies": { "ejs": "^3.1.10", "json5": "^2.2.3", "magic-string": "^0.30.21", "string.prototype.matchall": "^4.0.12" } }, "sha512-/67zpWDBLV+oYAEL682s1ktXL0HgqX76f6gaVGkGnVZlBbm1zd0v4Bz8MFF2GGhoX9rvfq3KSQHubFHwa6w6/Q=="],
 
