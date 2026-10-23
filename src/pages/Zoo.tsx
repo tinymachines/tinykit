@@ -4,6 +4,11 @@
 import ZooPage, { type ZooData } from "@tinymachines/kit/pages/ZooPage";
 import WidgetBenchPage from "@tinymachines/kit/pages/WidgetBenchPage";
 import { useActivity, type Activity } from "../activity";
+import { fromMarkdown } from "@tinymachines/kit/lib/reading";
+import readme from "../../README.md?raw";
+
+// the bench's reader reads this app's own README as a book
+const READING = fromMarkdown(readme, "TinyKit's README");
 
 function zooData(a: Activity | null): ZooData | null {
   if (!a) return null;
@@ -24,5 +29,5 @@ export default function Zoo() {
 export function Widgets() {
   const a = useActivity();
   const lines = a ? Object.entries(a.repos).map(([k, r]) => `${k}: ${r.commits60} commits${r.tag ? `, at ${r.tag}` : ""}`) : [];
-  return <WidgetBenchPage data={zooData(a)} ticker={lines} />;
+  return <WidgetBenchPage data={zooData(a)} ticker={lines} text={READING} />;
 }
