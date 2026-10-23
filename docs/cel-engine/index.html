@@ -1,0 +1,129 @@
+<title>Cel Engine</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: an ordinary page; the engine mounts its own fixed overlay. The page only supplies the --cel-* tokens. */
+  :root {
+    --bg: #f3f0e8; --fg: #1d1b16; --muted: #6b665a; --line: #d6d1c3; --ink: #d4471c; --panel: #ffffff;
+    --cel-edge: #f3f0e8; --cel-vec: #2d6a8f; --cel-pivot: #1d9e75;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #15140f; --fg: #ece8dc; --muted: #9b9586; --line: #35322a; --ink: #ff7a45; --panel: #1f1d17;
+    --cel-edge: #ece8dc; --cel-vec: #6fb3dc; --cel-pivot: #3fd0a0; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #15140f; --fg: #ece8dc; --muted: #9b9586; --line: #35322a; --ink: #ff7a45; --panel: #1f1d17;
+    --cel-edge: #ece8dc; --cel-vec: #6fb3dc; --cel-pivot: #3fd0a0; color-scheme: dark }
+
+  body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); margin: 0;
+    padding-block: 24px 70vh; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  main { max-width: 64ch; margin: 0 auto; display: grid; gap: 20px; }
+  h1 { font-size: 1.6rem; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+  p { margin: 0; color: var(--muted); }
+  .box { background: var(--panel); border: 1px solid var(--line); padding: 14px 16px; min-width: 0; }
+  .box.obstacle { border-color: var(--ink); }
+  .box.lit { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .row .box { flex: 1 1 160px; }
+  code { font-family: var(--mono); font-size: 0.9em; }
+  pre { font-family: var(--mono); font-size: 0.78rem; margin: 0; overflow-x: auto; line-height: 1.45; }
+  #hud { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--panel); border: 1px solid var(--line); padding: 8px 10px; font: 11px/1.4 var(--mono);
+    color: var(--muted); z-index: 6; font-variant-numeric: tabular-nums; max-width: calc(100vw - 32px); }
+  #hud b { color: var(--fg); font-weight: 600; }
+  button { font: inherit; padding: 4px 10px; background: var(--panel); color: var(--fg); border: 1px solid var(--line); cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--cel-vec); }
+  @media (prefers-reduced-motion: reduce) { .cel-overlay { display: none } }
+</style>
+
+<main>
+  <h1>Cel Engine — library + character file</h1>
+  <p>The engine is now <code>cel-engine.js</code>; the oriole is <code>oriole.cel.json</code>. This page knows nothing about birds. It loads the library, hands it the character file, and marks a few elements with <code>data-track</code>.</p>
+
+  <div class="row">
+    <div class="box obstacle" data-track>Obstacle A</div>
+    <div class="box obstacle" data-track>Obstacle B</div>
+    <div class="box obstacle" data-track>Obstacle C</div>
+  </div>
+
+  <div class="box" data-track>
+    <strong>Tracked element</strong><br>The host adds <code>data-track</code>; the character's <code>look</code> link and <code>hop</code> path read the resulting vectors.
+  </div>
+
+  <div class="box">
+    <pre>// host page — the whole integration
+const engine = new CelEngine({ track: '[data-track]', vectors: true });
+const def    = await engine.load('oriole.cel.json');
+const bird   = engine.spawn(def, { x: 60, y: 300 });
+engine.start();
+
+bird.setPath('fly');                 // paths by name
+bird.on('contact', el => …);         // events out
+CelEngine.links.wobble = (n, c, env, dt, p) => ({ th: … });  // primitives in</pre>
+  </div>
+
+  <div class="box">
+    <pre>oriole.cel.json — what the illustrator/designer owns
+  rigs     ground {origin, feet, svg}   flight {origin, svg}
+  masks    ground: [9 node ids]
+           flight: {base:[5 ids], cycle:{frames:[up,mid,down,mid],
+                    nodes:["wing-near-{frame}","wing-far-{frame}"], fps:9}}
+  links    node → {fn, …params}   e.g. head → look, wing → flap
+  cels     idle · squash · stretch  (per-node θ + root scale)
+  paths    hop · fly · seek · hold   → {fn, mask, …params}
+  states   free · hit · recoil · settle → {cel, blend, ease, path?, on:{…}}
+
+cel-engine.js — what the engine owns
+  primitives   paths: edge hop fly seek hold
+               links: sine flap look wag stride blink still
+  loop         collide → machine → root path → node links → draw
+  environment  tracked rects → vectors · nearest · under · collide</pre>
+  </div>
+
+  <div class="row">
+    <div class="box obstacle" data-track>Obstacle D</div>
+    <div class="box obstacle" data-track>Obstacle E</div>
+  </div>
+
+  <p>Same behavior as before; the difference is that none of it is in this page.</p>
+</main>
+
+<div id="hud">
+  <div><b id="st">loading…</b></div>
+  <div>pos <span id="hp">0,0</span> · hits <span id="hh">0</span> · nearest <span id="hn">—</span></div>
+  <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+    <button id="pathBtn">path: hop</button>
+    <button id="vecBtn">vectors: on</button>
+  </div>
+</div>
+
+<script src="cel-engine.js"></script>
+<script>
+(async () => {
+  const engine = new CelEngine({ track: '[data-track]', vectors: true, debug: false });
+  const def = await engine.load('oriole.cel.json');
+  const bird = engine.spawn(def, { x: 60, y: 300 });
+  engine.start();
+
+  // host-side reactions to engine events
+  bird.on('contact', el => el.classList.add('lit'));
+  bird.on('leave',   el => el.classList.remove('lit'));
+
+  // HUD
+  const order = ['hop', 'fly', 'seek']; let i = 0;
+  document.getElementById('pathBtn').onclick = (e) => {
+    i = (i + 1) % order.length; bird.setPath(order[i]);
+    if (order[i] !== 'hop' && Math.abs(bird.c.vy) < 0.1) bird.c.vy = -0.9;
+    e.target.textContent = `path: ${order[i]}`;
+  };
+  document.getElementById('vecBtn').onclick = (e) => { engine.showVectors = !engine.showVectors; e.target.textContent = `vectors: ${engine.showVectors ? 'on' : 'off'}`; };
+  const st = document.getElementById('st'), hp = document.getElementById('hp'), hh = document.getElementById('hh'), hn = document.getElementById('hn');
+  (function hud() {
+    const c = bird.c, s = def.states[bird.sm.name] || {}, nr = engine.env.nearest(c.x, c.y);
+    st.textContent = `${bird.sm.name} · p=${s.path ?? bird.pathName} cel=${s.cel} face=${c.face > 0 ? '→' : '←'} mask=${bird.mask.toString(2).padStart(20, '0')}`;
+    hp.textContent = `${c.x | 0},${c.y | 0}`; hh.textContent = c.hits;
+    hn.textContent = nr ? `${nr.el.textContent.trim().slice(0, 14)} ${nr.d | 0}px` : '—';
+    requestAnimationFrame(hud);
+  })();
+})();
+</script>
