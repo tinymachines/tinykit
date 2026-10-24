@@ -156,6 +156,28 @@
    "head": 10,
    "wing": 12,
    "tail": -12
+  },
+  "dangle": {
+   "scale": [
+    1,
+    1
+   ],
+   "head": 14,
+   "wing": -10,
+   "tail": 30,
+   "leg-back": 28,
+   "leg-front": 24,
+   "foot-back": -20,
+   "foot-front": -18
+  },
+  "startle": {
+   "scale": [
+    0.9,
+    1.14
+   ],
+   "head": -16,
+   "wing": -40,
+   "tail": -20
   }
  },
  "paths": {
@@ -174,10 +196,23 @@
    "fn": "seek",
    "mask": "flight",
    "gain": 0.03,
-   "max": 2.4
+   "max": 2.4,
+   "target": "auto"
   },
   "hold": {
    "fn": "hold"
+  },
+  "pin": {
+   "fn": "pin",
+   "mask": "ground",
+   "lag": 0.5,
+   "dy": -10
+  },
+  "glide": {
+   "fn": "fly",
+   "mask": "flight",
+   "drag": 0.985,
+   "bank": 5
   }
  },
  "states": {
@@ -186,7 +221,10 @@
    "blend": 10,
    "ease": "out",
    "on": {
-    "contact": "hit"
+    "contact": "hit",
+    "grab": "carried",
+    "tap": "startled",
+    "shake": "startled"
    }
   },
   "hit": {
@@ -218,8 +256,48 @@
    "ease": "back",
    "on": {
     "contact": "hit",
+    "grab": "carried",
+    "tap": "startled",
     "after": [
      60,
+     "free"
+    ]
+   }
+  },
+  "startled": {
+   "cel": "startle",
+   "blend": 3,
+   "ease": "back",
+   "path": "hold",
+   "bounce": false,
+   "on": {
+    "grab": "carried",
+    "after": [
+     16,
+     "free"
+    ]
+   }
+  },
+  "carried": {
+   "cel": "dangle",
+   "blend": 8,
+   "ease": "back",
+   "path": "pin",
+   "bounce": false,
+   "on": {
+    "release": "thrown"
+   }
+  },
+  "thrown": {
+   "cel": "idle",
+   "blend": 12,
+   "ease": "out",
+   "path": "glide",
+   "on": {
+    "contact": "hit",
+    "grab": "carried",
+    "after": [
+     70,
      "free"
     ]
    }

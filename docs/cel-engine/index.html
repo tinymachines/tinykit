@@ -85,7 +85,19 @@ cel-engine.js — what the engine owns
     <div class="box obstacle" data-track>Obstacle E</div>
   </div>
 
-  <p>Same behavior as before; the difference is that none of it is in this page.</p>
+  <div class="box">
+    <pre>inputs — one bus, many sources, the character never names the device
+  pointer  env.pointer {x,y,vx,vy,down}   events: tap · grab · release · hover
+  tilt     env.gravity {x,y}              events: shake      (opt-in, needs a gesture on iOS)
+  hit shape: one invisible circle per character takes pointer events;
+             the overlay itself stays click-through, the page keeps scrolling
+
+  "free":    { "on": { "grab": "carried", "tap": "startled", "shake": "startled" } }
+  "carried": { "path": "pin",   "cel": "dangle", "bounce": false, "on": { "release": "thrown" } }
+  "thrown":  { "path": "glide", "on": { "contact": "hit", "after": [70, "free"] } }</pre>
+  </div>
+
+  <p>Tap the bird, drag it, throw it. Everything else on the page still works, because only the bird's own hit circle listens.</p>
 </main>
 
 <div id="hud">
@@ -94,13 +106,14 @@ cel-engine.js — what the engine owns
   <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
     <button id="pathBtn">path: hop</button>
     <button id="vecBtn">vectors: on</button>
+    <button id="tiltBtn">tilt: off</button>
   </div>
 </div>
 
 <script src="cel-engine.js"></script>
 <script>
 (async () => {
-  const engine = new CelEngine({ track: '[data-track]', vectors: true, debug: false });
+  const engine = new CelEngine({ track: '[data-track]', vectors: true, debug: false });  // pointer source is on by default
   const def = await engine.load('oriole.cel.json');
   const bird = engine.spawn(def, { x: 60, y: 300 });
   engine.start();
@@ -108,6 +121,15 @@ cel-engine.js — what the engine owns
   // host-side reactions to engine events
   bird.on('contact', el => el.classList.add('lit'));
   bird.on('leave',   el => el.classList.remove('lit'));
+  let lastEvt = '—';
+  for (const e of ['tap', 'grab', 'release', 'state']) bird.on(e, d => { lastEvt = e + (e === 'state' ? ':' + d : ''); });
+
+  // tilt is a second source on the same bus; registering it is the whole integration
+  document.getElementById('tiltBtn').onclick = async (e) => {
+    const src = engine.inputs.get('tilt') || engine.inputs.register(CelEngine.sources.tilt());
+    const ok = await src.enable();
+    e.target.textContent = `tilt: ${ok ? 'on' : 'unavailable'}`;
+  };
 
   // HUD
   const order = ['hop', 'fly', 'seek']; let i = 0;
@@ -122,7 +144,7 @@ cel-engine.js — what the engine owns
     const c = bird.c, s = def.states[bird.sm.name] || {}, nr = engine.env.nearest(c.x, c.y);
     st.textContent = `${bird.sm.name} · p=${s.path ?? bird.pathName} cel=${s.cel} face=${c.face > 0 ? '→' : '←'} mask=${bird.mask.toString(2).padStart(20, '0')}`;
     hp.textContent = `${c.x | 0},${c.y | 0}`; hh.textContent = c.hits;
-    hn.textContent = nr ? `${nr.el.textContent.trim().slice(0, 14)} ${nr.d | 0}px` : '—';
+    hn.textContent = (nr ? `${nr.el.textContent.trim().slice(0, 14)} ${nr.d | 0}px` : '—') + ` · last ${lastEvt}`;
     requestAnimationFrame(hud);
   })();
 })();

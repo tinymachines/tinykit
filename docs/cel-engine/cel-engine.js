@@ -62,21 +62,33 @@
       const n = paths.edge({ ...c, x, y: ground - ch.feet - height * air, vy: 0 }, env, dt, p, ch);
       return { ...n, hp, air, ground, th: -(p.bank ?? 6) * air * n.face };
     },
-    // free flight with a bank proportional to vertical velocity
+    // free flight with a bank proportional to vertical velocity. env.gravity (from a tilt source,
+    // or p.gravity) pulls on velocity; p.drag bleeds it off.
     fly(c, env, dt, p, ch) {
-      const n = paths.edge({ ...c, x: c.x + c.vx * dt, y: c.y + c.vy * dt }, env, dt, p, ch);
+      const g = p.gravity ?? env.gravity ?? { x: 0, y: 0 }, drag = Math.pow(p.drag ?? 1, dt);
+      const vx = (c.vx + g.x * dt) * drag, vy = (c.vy + g.y * dt) * drag;
+      const n = paths.edge({ ...c, vx, vy, x: c.x + vx * dt, y: c.y + vy * dt }, env, dt, p, ch);
       return { ...n, air: 1, ground: 0, th: clamp(n.vy * (p.bank ?? 6), -18, 18) * n.face };
     },
-    // steer toward the nearest tracked element, then fly
+    // steer toward a target (p.target: "nearest" | "pointer"), then fly. Negative gain flees.
     seek(c, env, dt, p, ch) {
-      const t = env.nearest(c.x, c.y);
+      const t = env.target(p.target ?? 'nearest', c.x, c.y);
       let vx = c.vx, vy = c.vy;
-      if (t) { vx += (p.gain ?? 0.03) * t.dx / t.d; vy += (p.gain ?? 0.03) * t.dy / t.d; }
+      if (t && t.d > 1) { vx += (p.gain ?? 0.03) * t.dx / t.d; vy += (p.gain ?? 0.03) * t.dy / t.d; }
       const s = spd({ vx, vy }), max = p.max ?? 2.4;
       if (s > max) { vx *= max / s; vy *= max / s; }
       return paths.fly({ ...c, vx, vy }, env, dt, p, ch);
     },
-    // freeze translation; spin at c.om if set
+    // ride the pointer (a grab). Velocity tracks the pointer's, so a release becomes a throw.
+    pin(c, env, dt, p) {
+      const pt = env.pointer;
+      if (!pt) return c;
+      const k = decay(p.lag ?? 0.5, dt);
+      const x = lerp(c.x, pt.x + (p.dx ?? 0), k), y = lerp(c.y, pt.y + (p.dy ?? 0), k);
+      const face = Math.abs(pt.vx) > 0.3 ? Math.sign(pt.vx) : c.face;
+      return { ...c, x, y, vx: pt.vx, vy: pt.vy, face, air: 1, ground: 0, th: clamp(-pt.vx * 4 * face, -25, 25) };
+    },
+    // freeze translation; spin at p.spin if set
     hold(c, env, dt, p) { return { ...c, air: 0, th: c.th + (p.spin ?? 0) * dt }; },
   };
 
@@ -91,9 +103,9 @@
       const rate = r0 + r1 * c.air, amp = a0 + a1 * c.air;
       return { th: -amp * (0.5 + 0.5 * Math.sin(c.t * rate)) };
     },
-    // turn toward the nearest tracked element, in the character's facing frame
+    // turn toward a target (p.target: "auto" prefers the pointer when it is near, else nearest element)
     look(n, c, env, dt, p) {
-      const t = env.nearest(c.x, c.y);
+      const t = env.target(p.target ?? 'auto', c.x, c.y);
       let target = 0;
       if (t && t.d < (p.range ?? 320)) {
         const ang = Math.atan2(t.dy, t.dx * c.face) / DEG;
@@ -136,6 +148,15 @@
       });
     }
     nearest(x, y) { return this.vecs.reduce((a, b) => (a && a.d < b.d ? a : b), null); }
+    // a named target as a vector from (x, y): nearest tracked element, the pointer, or auto
+    target(kind, x, y) {
+      const pt = this.pointer;
+      const toPointer = () => pt ? { dx: pt.x - x, dy: pt.y - y, d: Math.hypot(pt.x - x, pt.y - y), pointer: true } : null;
+      if (kind === 'pointer') return toPointer();
+      if (kind === 'nearest') return this.nearest(x, y);
+      const p = toPointer(), n = this.nearest(x, y);          // auto: pointer wins when it is close and recent
+      return (p && pt.age < 90 && (!n || p.d < n.d * 1.5)) ? p : n;
+    }
     // the highest tracked top edge below a point, within its horizontal span
     under(x, y) {
       return this.rects.filter(({ r }) => x > r.left - 10 && x < r.right + 10 && r.top > y)
@@ -145,6 +166,99 @@
       return this.rects.filter(({ r }) => Math.hypot(x - clamp(x, r.left, r.right), y - clamp(y, r.top, r.bottom)) < R);
     }
     destroy() { removeEventListener('scroll', this.measure); removeEventListener('resize', this.measure); this.ro.disconnect(); }
+  }
+
+  // ───────────────────────── inputs ─────────────────────────
+  // Every input source writes into the same environment shape (a vector, a magnitude, events) and
+  // never into a character. A source is { name, attach(engine), detach(), update?(env, dt) }.
+  // Characters subscribe to events by name in their state graph: "on": { "grab": "carried" }.
+
+  const sources = {
+    // Pointer: env.pointer = {x, y, vx, vy, down, age}. Global events: none. Targeted events
+    // (tap, grab, release, hover) come from each character's hit shape, which this source wires.
+    pointer() {
+      let engine, pt = null, last = null;
+      const move = (e) => {
+        const now = performance.now();
+        if (!pt) pt = { x: e.clientX, y: e.clientY, vx: 0, vy: 0, down: false, age: 0 };
+        if (last) {
+          const f = Math.max((now - last.t) / 16.67, 0.25);          // velocity in px per frame
+          pt.vx = lerp(pt.vx, (e.clientX - last.x) / f, 0.5);
+          pt.vy = lerp(pt.vy, (e.clientY - last.y) / f, 0.5);
+        }
+        pt.x = e.clientX; pt.y = e.clientY; pt.age = 0;
+        last = { x: e.clientX, y: e.clientY, t: now };
+      };
+      const down = () => { if (pt) pt.down = true; };
+      const up = () => { if (pt) pt.down = false; };
+      return {
+        name: 'pointer',
+        attach(eng) { engine = eng; addEventListener('pointermove', move, { passive: true }); addEventListener('pointerdown', down, { passive: true }); addEventListener('pointerup', up, { passive: true }); },
+        detach() { removeEventListener('pointermove', move); removeEventListener('pointerdown', down); removeEventListener('pointerup', up); },
+        update(env, dt) { if (pt) { pt.age += dt; if (pt.age > 3) { pt.vx *= Math.pow(0.8, dt); pt.vy *= Math.pow(0.8, dt); } } env.pointer = pt; },
+        // per-character hit shape: the only element in the overlay that takes pointer events
+        bind(ch) {
+          const hit = ch.hit;
+          let press = null;
+          hit.addEventListener('pointerdown', (e) => {
+            e.preventDefault(); e.stopPropagation();           // only inside the circle; the page keeps the rest
+            hit.setPointerCapture(e.pointerId);
+            press = { x: e.clientX, y: e.clientY, t: performance.now() };
+            move(e); down();
+            ch.event('grab', { x: e.clientX, y: e.clientY });
+          });
+          hit.addEventListener('pointerup', (e) => {
+            if (!press) return;
+            up();
+            const quick = performance.now() - press.t < 250 && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 8;
+            if (quick) ch.event('tap', { x: e.clientX, y: e.clientY });
+            ch.event('release', { vx: pt?.vx ?? 0, vy: pt?.vy ?? 0, quick });
+            press = null;
+          });
+          hit.addEventListener('pointercancel', () => { if (press) { up(); ch.event('release', { vx: 0, vy: 0 }); press = null; } });
+          hit.addEventListener('pointerenter', () => ch.event('hover'));
+          hit.addEventListener('pointerleave', () => ch.event('unhover'));
+        },
+      };
+    },
+
+    // Tilt: env.gravity = {x, y} in px/frame² from device orientation; emits "shake" on a motion spike.
+    // iOS needs a user gesture to grant access: call engine.inputs.get('tilt').enable() from a click.
+    tilt(opts = {}) {
+      let engine, g = { x: 0, y: 0 }, on = false, cooldown = 0;
+      const G = opts.gain ?? 0.03, SHAKE = opts.shake ?? 18;
+      const orient = (e) => {
+        if (e.gamma == null || e.beta == null) return;
+        const land = Math.abs(innerWidth > innerHeight ? 1 : 0);
+        const gx = land ? e.beta : e.gamma, gy = land ? -e.gamma : e.beta;   // crude landscape swap
+        g = { x: clamp(gx / 45, -1, 1) * G, y: clamp(gy / 45, -1, 1) * G };
+      };
+      const motion = (e) => {
+        const a = e.acceleration || {}; const m = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+        if (m > SHAKE && cooldown <= 0) { cooldown = 30; engine.inputs.emit('shake', { m }); }
+      };
+      return {
+        name: 'tilt',
+        attach(eng) { engine = eng; if (typeof DeviceOrientationEvent !== 'undefined' && !DeviceOrientationEvent.requestPermission) this.enable(); },
+        async enable() {
+          try { if (DeviceOrientationEvent.requestPermission && (await DeviceOrientationEvent.requestPermission()) !== 'granted') return false; } catch { return false; }
+          if (!on) { addEventListener('deviceorientation', orient); addEventListener('devicemotion', motion); on = true; }
+          return true;
+        },
+        detach() { removeEventListener('deviceorientation', orient); removeEventListener('devicemotion', motion); on = false; },
+        update(env, dt) { cooldown -= dt; env.gravity = on ? g : null; env.tilt = on; },
+      };
+    },
+  };
+
+  class Inputs {
+    constructor(engine) { this.engine = engine; this.sources = {}; this.queue = []; }
+    register(src) { this.sources[src.name] = src; src.attach(this.engine); this.engine.characters.forEach(ch => src.bind?.(ch)); return src; }
+    get(name) { return this.sources[name]; }
+    remove(name) { const s = this.sources[name]; if (s) { s.detach(); delete this.sources[name]; } }
+    emit(name, data) { this.queue.push({ name, data }); }                // global events, every character sees them
+    update(env, dt) { for (const s of Object.values(this.sources)) s.update?.(env, dt); }
+    drain() { const q = this.queue; this.queue = []; return q; }
   }
 
   // ───────────────────────── character ─────────────────────────
@@ -216,10 +330,21 @@
       this.sm.cur = this.sm.from;
       this.mask = 0;
       this.listeners = {};
+      this.pending = [];                                  // input events waiting for the next frame's machine step
+
+      // hit shape: the one thing in the overlay that takes pointer events. Lives outside the scaled
+      // character group so its radius is in screen pixels.
+      this.hit = document.createElementNS(SVGNS, 'circle');
+      this.hit.setAttribute('class', 'cel-hit');
+      this.hit.setAttribute('r', this.radius);
+      Object.assign(this.hit.style, { pointerEvents: def.interactive === false ? 'none' : 'auto', touchAction: 'none', cursor: 'grab',
+                                      fill: engine.debug ? 'var(--cel-vec,#2d6a8f)' : 'transparent', fillOpacity: engine.debug ? 0.15 : 0 });
     }
 
     on(evt, fn) { (this.listeners[evt] ||= []).push(fn); return this; }
     emit(evt, data) { (this.listeners[evt] || []).forEach(fn => fn(data, this)); }
+    // an input event aimed at this character; the machine sees it on the next step, hosts see it now
+    event(name, data) { this.pending.push({ name, data }); this.emit(name, data); }
     setPath(name) { if (this.def.paths[name]) this.pathName = name; return this; }
     transition(to) { if (!this.def.states[to]) return; this.sm.from = this.sm.cur; this.sm.name = to; this.sm.age = 0; this.emit('state', to); }
 
@@ -250,20 +375,23 @@
       env.vecs = env.vectorsFrom(c.x, c.y);
 
       // collide (physical response) and raise events for the machine
+      const st0 = def.states[this.sm.name] || {};
       const hits = env.collide(c.x, c.y, this.radius);
       const hitSet = new Set(hits.map(h => h.el));
       const fresh = hits.filter(h => !this.lit?.has(h.el));
       if (this.lit) for (const el of this.lit) if (!hitSet.has(el)) this.emit('leave', el);
-      for (const h of fresh) { c.hits++; c.vx = -c.vx; c.vy = -c.vy; this.emit('contact', h.el); }
+      for (const h of fresh) { c.hits++; if (st0.bounce !== false) { c.vx = -c.vx; c.vy = -c.vy; } this.emit('contact', h.el); }
       this.lit = hitSet;
 
-      // machine: declarative transitions
+      // machine: declarative transitions. Events this frame: contact, then targeted input events
+      // (tap, grab, release, hover…), then global ones (shake…). First matching key wins.
       this.sm.age += dt;
-      const st = def.states[this.sm.name] || {};
-      const on = st.on || {};
+      const events = [...(fresh.length ? [{ name: 'contact' }] : []), ...this.pending, ...env.events];
+      this.pending = [];
+      const on = st0.on || {};
       let to = null;
-      if (fresh.length && on.contact) to = on.contact;
-      else if (on.after && this.sm.age > on.after[0]) to = on.after[1];
+      for (const e of events) if (on[e.name]) { to = on[e.name]; if (e.name === 'release' && e.data) { c.vx = e.data.vx; c.vy = e.data.vy; } break; }
+      if (!to && on.after && this.sm.age > on.after[0]) to = on.after[1];
       if (to) this.transition(to);
       const state = def.states[this.sm.name] || {};
       const pose = this.resolvePose(state);
@@ -283,6 +411,7 @@
 
     draw(pose) {
       const c = this.c, S = this.scale;
+      this.hit.setAttribute('cx', c.x.toFixed(1)); this.hit.setAttribute('cy', c.y.toFixed(1));
       this.el.setAttribute('transform',
         `translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.th.toFixed(1)}) ` +
         `scale(${(c.face * this.faceSign * pose.scale[0] * S).toFixed(4)} ${(pose.scale[1] * S).toFixed(4)})`);
@@ -295,7 +424,7 @@
       }
     }
 
-    destroy() { this.el.remove(); this.engine.characters = this.engine.characters.filter(ch => ch !== this); }
+    destroy() { this.el.remove(); this.hit.remove(); this.engine.characters = this.engine.characters.filter(ch => ch !== this); }
   }
 
   // ───────────────────────── engine ─────────────────────────
@@ -317,10 +446,17 @@
       this.vecG.setAttribute('class', 'cel-vectors');
       Object.assign(this.vecG.style, { stroke: 'var(--cel-vec,#2d6a8f)', strokeWidth: 1, strokeDasharray: '3 4', opacity: 0.6 });
       this.svg.appendChild(this.vecG);
+      this.hitG = document.createElementNS(SVGNS, 'g');          // hit shapes sit above every character
+      this.svg.appendChild(this.hitG);
       (opts.mount || document.body).appendChild(this.svg);
       this.showVectors = !!opts.vectors;
       this.running = false;
       this.loop = this.loop.bind(this);
+      // inputs: pointer is on unless told otherwise; other sources are opt-in
+      this.inputs = new Inputs(this);
+      this.env.events = [];
+      if (opts.pointer !== false) this.inputs.register(sources.pointer());
+      for (const s of opts.sources || []) this.inputs.register(typeof s === 'string' ? sources[s]() : s);
     }
 
     async load(src) {
@@ -339,8 +475,10 @@
 
     spawn(def, opts) {
       const ch = new Character(this, def, opts);
-      this.svg.appendChild(ch.el);
+      this.svg.insertBefore(ch.el, this.hitG);
+      this.hitG.appendChild(ch.hit);
       this.characters.push(ch);
+      for (const s of Object.values(this.inputs.sources)) s.bind?.(ch);
       return ch;
     }
 
@@ -350,6 +488,8 @@
     loop(now) {
       if (!this.running) return;
       const dt = Math.min((now - this.last) / 16.67, 3); this.last = now;
+      this.inputs.update(this.env, dt);
+      this.env.events = this.inputs.drain();
       for (const ch of this.characters) ch.step(this.env, dt);
       this.drawVectors();
       requestAnimationFrame(this.loop);
@@ -368,7 +508,7 @@
     destroy() { this.stop(); this.env.destroy(); this.svg.remove(); }
   }
 
-  CelEngine.paths = paths; CelEngine.links = links; CelEngine.ease = ease;
-  CelEngine.Character = Character; CelEngine.Environment = Environment;
+  CelEngine.paths = paths; CelEngine.links = links; CelEngine.ease = ease; CelEngine.sources = sources;
+  CelEngine.Character = Character; CelEngine.Environment = Environment; CelEngine.Inputs = Inputs;
   return CelEngine;
 });
