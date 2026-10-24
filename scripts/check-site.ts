@@ -56,6 +56,8 @@ ok(charts.bars >= 30 && /^Commits a day, last \d+ days: [\d,]+ in all$/.test(cha
 const where = await page.evaluate(() => ({ health: [...document.querySelectorAll("#health-now .tag.health")].map((t) => t.textContent).join(", "), chip: document.querySelector("#src-chip .src-chip")?.textContent ?? "", cover: document.querySelector("#cover .cover-bar")?.getAttribute("aria-label") ?? "",
   specs: document.querySelectorAll(".zoo-spec").length }));
 ok(where.health.includes("●API answering"), `the health tags: ${where.health}`);
+const ta = await page.evaluate(() => [...document.querySelectorAll<HTMLInputElement>('#typeahead input[role="combobox"]')].map((b) => `${b.labels?.[0]?.textContent}:${b.getAttribute("aria-autocomplete")}`));
+ok(ta.join("|") === "Go to a page:list|Search the pages:list", `the type-ahead: ${ta.join(", ")}`);
 ok(/^TinyKit, commit [0-9a-f]{7}$/.test(where.chip) && where.cover.startsWith(`The ${where.specs} specimens on this page: `), `the source chip reads "${where.chip}"; the coverage bar says "${where.cover}"`);
 ok((await page.$$eval("#bars .bars i", (b) => b.length)) === 60, "the per-day bars carry 60 real days");
 // nothing on the zoo may hold a cover once the page has loaded: the cover is fixed across the whole pane
