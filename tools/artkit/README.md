@@ -16,7 +16,7 @@ were vtracer passes at 20 to 140 KB, busy and full of stray marks; these are a t
 cd tools/artkit
 uv run artkit.py build                    # every cut in cuts/  (or: build room-shelf notfound)
 uv run artkit.py grid 05 450 230 450 280  # a board region, doubled, with page coordinates, to pick a rect
-uv run artkit.py sheet                    # out/sheet.html: every picture, source beside the prints
+uv run artkit.py sheet                    # sheet.html: every picture and character, source beside the prints
 uv run artkit.py install ~/projects/amy-io  # copy into public/art/, mark src/art.json; then its art-placeholders.py
 ```
 
@@ -106,4 +106,5 @@ beside her, mirrored to face right; both in ink and terracotta, whole numbers, a
 | `cel.py`, `cels/` | Characters for the Cel Engine: a spec a character, packed into its `.cel.json` |
 | `SOURCES.md` | Which board drawing each picture comes from, and why |
 | `prints/` | The prints, `<name>.svg` and `<name>-night.svg` |
-| `out/preview/` | The stages, per picture; `out/sheet.html` all of them |
+| `sheet.html`, `sheet/` | The art sheet: every picture beside its board cut, and the characters (open it in a browser) |
+| `out/preview/` | The stages, per picture (scratch, ignored) |

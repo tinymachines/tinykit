@@ -2,7 +2,7 @@
 
     uv run artkit.py build [name ...]     # every cut in cuts/, or the ones named
     uv run artkit.py grid 05 450 230 450 280   # a board region with page coordinates, for picking a rect
-    uv run artkit.py sheet                # out/sheet.html: every picture beside its source
+    uv run artkit.py sheet                # sheet.html: every picture beside its source, and the characters
     uv run artkit.py cel oriole           # a Cel Engine character from cels/oriole.json (cel.py)
     uv run artkit.py install AMY_IO       # copy out/svg into amy-io/public/art and mark src/art.json
 
@@ -486,9 +486,25 @@ def grid(page, x, y, w, h, step=20):
 
 # ---------------------------------------------------------------- sheet
 def sheet():
-    """out/sheet.html: each picture's source crop, its simplified stage, and the two prints, with the numbers."""
-    import base64
-    rows = []
+    """sheet.html (kept in the repo): every picture's board cut, its flat colours and the two prints, then the Cel
+    Engine characters. The stage images are small JPEGs in sheet/, the prints are linked from prints/."""
+    SH = HERE / "sheet"
+    SH.mkdir(exist_ok=True)
+    for old in SH.glob("*.jpg"):
+        old.unlink()
+
+    def jpg(src, dst, width=360):
+        if not src.exists():
+            return None
+        im = cv2.imread(str(src))
+        if im.shape[1] > width:
+            im = cv2.resize(im, (width, int(im.shape[0] * width / im.shape[1])), interpolation=cv2.INTER_AREA)
+        cv2.imwrite(str(SH / dst), im, [cv2.IMWRITE_JPEG_QUALITY, 80])
+        return f"sheet/{dst}"
+
+    fig = lambda src, cap, cls="": (f'<figure class="{cls}"><img src="{src}" alt="" loading="lazy"><figcaption>{cap}</figcaption></figure>'
+                                    if src else f'<figure class="{cls}"><div class="none">drawn by code</div><figcaption>{cap}</figcaption></figure>')
+    rows, total, n = [], 0, 0
     for f in sorted(CUTS.glob("*.json")):
         name = f.stem
         c = load_cut(name)
@@ -496,33 +512,49 @@ def sheet():
         if not (p / "info.json").exists():
             continue
         info = json.loads((p / "info.json").read_text())
-        img = lambda stage: (f'<img src="data:image/png;base64,{base64.b64encode((p / f"{stage}.png").read_bytes()).decode()}">'
-                             if (p / f"{stage}.png").exists() else "<i>procedural</i>")
-        day = (PRINTS / f"{name}.svg").read_text()
-        night = (PRINTS / f"{name}-night.svg").read_text()
-        rows.append(f'''<section><h2>{name}</h2><p class="what">{c.get("shows", "")}</p>
-<div class="row"><figure>{img("1-cut")}<figcaption>1 cut</figcaption></figure>
-<figure>{img("3-simple")}<figcaption>3 simplified</figcaption></figure>
-<figure class="day">{day}<figcaption>day, {info["bytes"]:,} B</figcaption></figure>
-<figure class="night">{night}<figcaption>night</figcaption></figure></div>
-<p class="meta">{info["size"][0]}&times;{info["size"][1]} &middot; {", ".join(info["colors"])} &middot; tol {info["tol"]} &middot; IoU {info.get("iou", "-")} &middot; {info["segments"]} &middot; {info["source"]}</p></section>''')
+        total += info["bytes"] + info["night_bytes"]
+        n += 1
+        cut = jpg(p / "1-cut.png", f"{name}-cut.jpg")
+        flat = jpg(p / "3-simple.png", f"{name}-flat.jpg")
+        rows.append(f'''<section id="{name}"><h2>{name}</h2><p class="what">{c.get("shows", "")}</p>
+<div class="row">{fig(cut, "1 the cut")}{fig(flat, "3 flat colours")}{fig(f"prints/{name}.svg", f"day, {info['bytes']:,} B", "day")}{fig(f"prints/{name}-night.svg", f"night, {info['night_bytes']:,} B", "night")}</div>
+<p class="meta">{info["size"][0]}&times;{info["size"][1]} &middot; {", ".join(info["colors"])} &middot; IoU {info.get("iou", "-")} &middot; {info["segments"]} &middot; {info["source"]}</p></section>''')
+    cels = []
+    for f in sorted((HERE / "cels").glob("*.json")):
+        name = f.stem
+        figs = []
+        for p in sorted((OUT / "preview").glob(f"cel-{name}-*")):
+            rig = p.name.split("-", 2)[2]
+            figs.append(fig(jpg(p / "1-cut.png", f"cel-{name}-{rig}-cut.jpg"), f"{rig}: the cut"))
+            figs.append(fig(jpg(p / "7-rig.png", f"cel-{name}-{rig}-rig.jpg"), f"{rig}: the rig, every node shown", "day"))
+        cels.append(f'''<section id="cel-{name}"><h2>{name}.cel.json</h2><p class="what">{json.loads(f.read_text()).get("_", "")}</p>
+<div class="row">{"".join(figs)}</div><p class="meta">See it move: <a href="../../docs/cel-engine/index.html">docs/cel-engine</a></p></section>''')
     html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Amy Art Sheet</title><style>
-:root{{--bg:#f4ede1;--fg:#1e1c19;--muted:#625b52;--line:#d8cfbf;--night:#1e1c19}}
-@media (prefers-color-scheme:dark){{:root:not([data-theme=light]){{--bg:#1e1c19;--fg:#f4ede1;--muted:#ada498;--line:#3c3833}}}}
-:root[data-theme=dark]{{--bg:#1e1c19;--fg:#f4ede1;--muted:#ada498;--line:#3c3833}}
+:root{{--bg:#f4ede1;--fg:#1e1c19;--muted:#625b52;--line:#d8cfbf;--link:#a9533a}}
+@media (prefers-color-scheme:dark){{:root:not([data-theme=light]){{--bg:#1e1c19;--fg:#f4ede1;--muted:#ada498;--line:#3c3833;--link:#f0937a}}}}
+:root[data-theme=dark]{{--bg:#1e1c19;--fg:#f4ede1;--muted:#ada498;--line:#3c3833;--link:#f0937a}}
 *{{box-sizing:border-box}}body{{margin:0;padding:24px 16px;background:var(--bg);color:var(--fg);font:15px/1.5 Georgia,serif}}
-main{{max-width:1100px;margin:auto}}h1{{font-size:24px;margin:0 0 6px}}h2{{font:600 15px ui-monospace,monospace;margin:0}}
-section{{border-top:1px solid var(--line);padding:18px 0}}.what{{color:var(--muted);margin:2px 0 10px}}
+main{{max-width:1100px;margin:auto}}h1{{font-size:26px;margin:0 0 6px}}h2{{font:600 15px ui-monospace,monospace;margin:0}}
+a{{color:var(--link)}}nav{{font:13px ui-monospace,monospace;color:var(--muted);margin:10px 0 4px;line-height:1.9}}
+nav a{{margin-right:10px;white-space:nowrap}}h1+p,.what{{color:var(--muted);margin:2px 0 10px}}
+section{{border-top:1px solid var(--line);padding:18px 0}}
 .row{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}}
-figure{{margin:0}}figure img,figure svg{{display:block;width:100%;height:auto;max-height:240px;object-fit:contain;border-radius:6px}}
-figure img{{background:#fff}}.day svg{{background:#f4ede1}}.night svg{{background:#1e1c19}}
-figcaption{{font:12px ui-monospace,monospace;color:var(--muted);margin-top:4px}}.meta{{font:12px ui-monospace,monospace;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}}
+figure{{margin:0}}figure img,.none{{display:block;width:100%;height:auto;max-height:240px;object-fit:contain;border-radius:6px;background:#fff}}
+.none{{height:80px;display:grid;place-items:center;font:12px ui-monospace,monospace;color:#625b52;background:#f4ede1}}
+.day img{{background:#f4ede1}}.night img{{background:#1e1c19}}
+figcaption{{font:12px ui-monospace,monospace;color:var(--muted);margin-top:4px}}
+.meta{{font:12px ui-monospace,monospace;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}}
+h3{{font-size:20px;margin:28px 0 0}}
 </style></head><body><main><h1>Amy.io art, from the boards</h1>
-<p class="what">Each picture: the cut from its board page, the simplified flat colours, then the SVG as it ships, on Cream and on Night.</p>
-{"".join(rows)}</main></body></html>'''
-    (OUT / "sheet.html").write_text(html)
-    print("wrote", OUT / "sheet.html", len(rows), "pictures")
+<p>{n} pictures cut from the seven sketchbook boards by <code>tools/artkit</code>, {total / 1024:.0f} KB for all {2 * n} prints. Each: the cut from its board, the flat colours, then the SVG as it ships on Cream and on Night. Where a brief and the drawing part, <a href="SOURCES.md">SOURCES.md</a> says so.</p>
+<nav>{" ".join(f'<a href="#{f.stem}">{f.stem}</a>' for f in sorted(CUTS.glob("*.json")))} <a href="#characters">characters</a></nav>
+{"".join(rows)}
+<h3 id="characters">Characters for the Cel Engine</h3>
+{"".join(cels)}
+</main></body></html>'''
+    (HERE / "sheet.html").write_text(html)
+    print("wrote", HERE / "sheet.html", n, "pictures,", len(cels), "characters")
 
 
 # ---------------------------------------------------------------- install
