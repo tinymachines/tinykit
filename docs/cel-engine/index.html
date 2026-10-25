@@ -66,7 +66,7 @@ CelEngine.links.wobble = (n, c, env, dt, p) => ({ th: … });  // primitives in<
     <pre>oriole.cel.json — what the illustrator/designer owns
   rigs     ground {origin, feet, svg}   flight {origin, svg}
   masks    ground: [9 node ids]
-           flight: {base:[5 ids], cycle:{frames:[up,mid,down,mid],
+           flight: {base:[4 ids], cycle:{frames:[up,mid,down,mid],
                     nodes:["wing-near-{frame}","wing-far-{frame}"], fps:9}}
   links    node → {fn, …params}   e.g. head → look, wing → flap
   cels     idle · squash · stretch  (per-node θ + root scale)

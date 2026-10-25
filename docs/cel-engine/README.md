@@ -13,7 +13,7 @@ character file).
 | file | owns |
 |---|---|
 | `cel-engine.js` | the loop, the primitive registry, the environment model. UMD; exposes `window.CelEngine`. |
-| `oriole.cel.json` | the character: rigs, masks, cels, link bindings, paths, state graph. Pure data. |
+| `oriole.cel.json` | the character: rigs, masks, cels, link bindings, paths, state graph. Pure data. Written by `tools/artkit` (`cels/oriole.json`); edit the spec there, not this file. |
 | `index.html` | a host page. Loads both, marks elements with `data-track`. |
 
 ## Host integration
@@ -93,4 +93,5 @@ easings `linear in out back`.
 - host API: `go(el)`, `point(el)`, `react(state)`, `dismiss()`
 - takeoff / landing states that own the mask swap between rigs
 - pose interpolation between drawn cels with matched point counts (first Rust/WASM candidate)
-- `cel-pack`: build a `.cel.json` from a rigged SVG so the illustration stays the source of truth
+- `cel-pack`: done as `tools/artkit` (`python3 artkit.py cel oriole`): the rigs are cut from the brand boards, so the
+  illustration stays the source of truth; Barnaby and Pip next

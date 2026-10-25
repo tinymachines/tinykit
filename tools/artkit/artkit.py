@@ -3,6 +3,7 @@
     uv run artkit.py build [name ...]     # every cut in cuts/, or the ones named
     uv run artkit.py grid 05 450 230 450 280   # a board region with page coordinates, for picking a rect
     uv run artkit.py sheet                # out/sheet.html: every picture beside its source
+    uv run artkit.py cel oriole           # a Cel Engine character from cels/oriole.json (cel.py)
     uv run artkit.py install AMY_IO       # copy out/svg into amy-io/public/art and mark src/art.json
 
 One cut a picture, cuts/<name>.json (the name is the picture's in amy-io's src/art.json). The stages, each a
@@ -557,6 +558,11 @@ def main():
         bad = [i for i in (build(n) for n in names) if i["bytes"] > BUDGET]
         if bad:
             raise SystemExit(f"{len(bad)} over the {BUDGET} B budget")
+    elif cmd == "cel":
+        import cel
+        for n in rest or sorted(f.stem for f in (HERE / "cels").glob("*.json")):
+            print(n)
+            cel.pack(n)
     elif cmd == "grid":
         grid(rest[0], *(int(v) for v in rest[1:5]), *(int(v) for v in rest[5:6]))
     elif cmd == "sheet":

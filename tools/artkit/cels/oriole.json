@@ -1,0 +1,712 @@
+{
+ "_": "Amy the oriole for the Cel Engine, cut from the companions board (page 07): perched on the pen for the ground rig, the small flying bird (top right, mirrored to face right) for flight. Behaviour (links, cels, paths, states, initial) is the engine's proof of concept's, kept as it was.",
+ "name": "oriole",
+ "behaviour": "../../docs/cel-engine/oriole.cel.json",
+ "out": "../../docs/cel-engine/oriole.cel.json",
+ "scale": 0.17,
+ "radius": 36,
+ "rigs": {
+  "ground": {
+   "page": "07",
+   "rect": [
+    88,
+    300,
+    214,
+    141
+   ],
+   "erase": [
+    [
+     80,
+     435,
+     240,
+     30
+    ],
+    [
+     80,
+     429,
+     113,
+     10
+    ],
+    [
+     243,
+     429,
+     70,
+     10
+    ],
+    [
+     88,
+     325,
+     72,
+     46
+    ],
+    {
+     "poly": [
+      [
+       132,
+       318
+      ],
+      [
+       172,
+       306
+      ],
+      [
+       200,
+       330
+      ],
+      [
+       236,
+       316
+      ],
+      [
+       236,
+       324
+      ],
+      [
+       200,
+       346
+      ],
+      [
+       160,
+       340
+      ]
+     ]
+    },
+    [
+     272,
+     350,
+     40,
+     75
+    ],
+    [
+     80,
+     290,
+     18,
+     75
+    ],
+    {
+     "circle": [
+      259,
+      317,
+      4.5
+     ],
+     "color": "ink"
+    }
+   ],
+   "colors": [
+    "ink",
+    "terracotta"
+   ],
+   "detail": 1.0,
+   "speck": 4,
+   "keep": 0.02,
+   "width": 600,
+   "feet": "bottom",
+   "parts": [
+    {
+     "id": "head",
+     "poly": [
+      [
+       224,
+       300
+      ],
+      [
+       304,
+       300
+      ],
+      [
+       304,
+       330
+      ],
+      [
+       284,
+       338
+      ],
+      [
+       272,
+       352
+      ],
+      [
+       250,
+       352
+      ],
+      [
+       230,
+       346
+      ],
+      [
+       220,
+       334
+      ]
+     ],
+     "pivot": [
+      244,
+      346
+     ],
+     "z": 60
+    },
+    {
+     "id": "wing",
+     "poly": [
+      [
+       192,
+       348
+      ],
+      [
+       230,
+       336
+      ],
+      [
+       248,
+       350
+      ],
+      [
+       252,
+       372
+      ],
+      [
+       236,
+       388
+      ],
+      [
+       202,
+       401
+      ],
+      [
+       150,
+       402
+      ],
+      [
+       116,
+       396
+      ],
+      [
+       150,
+       374
+      ]
+     ],
+     "pivot": [
+      228,
+      356
+     ],
+     "z": 50
+    },
+    {
+     "id": "tail",
+     "poly": [
+      [
+       86,
+       384
+      ],
+      [
+       150,
+       376
+      ],
+      [
+       188,
+       388
+      ],
+      [
+       194,
+       404
+      ],
+      [
+       160,
+       417
+      ],
+      [
+       100,
+       419
+      ],
+      [
+       86,
+       412
+      ]
+     ],
+     "pivot": [
+      186,
+      401
+     ],
+     "z": 10,
+     "underlap": 16
+    },
+    {
+     "id": "leg-back",
+     "poly": [
+      [
+       193,
+       404
+      ],
+      [
+       209,
+       404
+      ],
+      [
+       215,
+       431
+      ],
+      [
+       201,
+       433
+      ]
+     ],
+     "pivot": [
+      200,
+      407
+     ],
+     "z": 30
+    },
+    {
+     "id": "foot-back",
+     "poly": [
+      [
+       192,
+       428
+      ],
+      [
+       219,
+       428
+      ],
+      [
+       219,
+       442
+      ],
+      [
+       192,
+       442
+      ]
+     ],
+     "pivot": [
+      207,
+      431
+     ],
+     "parent": "leg-back",
+     "z": 35
+    },
+    {
+     "id": "leg-front",
+     "poly": [
+      [
+       211,
+       406
+      ],
+      [
+       228,
+       406
+      ],
+      [
+       239,
+       428
+      ],
+      [
+       225,
+       431
+      ]
+     ],
+     "pivot": [
+      218,
+      409
+     ],
+     "z": 40
+    },
+    {
+     "id": "foot-front",
+     "poly": [
+      [
+       221,
+       427
+      ],
+      [
+       248,
+       427
+      ],
+      [
+       248,
+       442
+      ],
+      [
+       221,
+       442
+      ]
+     ],
+     "pivot": [
+      232,
+      430
+     ],
+     "parent": "leg-front",
+     "z": 45
+    },
+    {
+     "id": "body",
+     "pivot": [
+      215,
+      385
+     ],
+     "z": 20,
+     "underlap": 10
+    }
+   ],
+   "eye": {
+    "id": "eye",
+    "parent": "head",
+    "at": [
+     259,
+     317
+    ],
+    "r": 3.6
+   }
+  },
+  "flight": {
+   "page": "07",
+   "rect": [
+    752,
+    238,
+    132,
+    110
+   ],
+   "flip": true,
+   "erase": [
+    [
+     752,
+     238,
+     60,
+     14
+    ],
+    [
+     752,
+     330,
+     50,
+     20
+    ],
+    [
+     752,
+     338,
+     140,
+     12
+    ],
+    {
+     "circle": [
+      776,
+      281,
+      2.6
+     ],
+     "color": "ink"
+    },
+    [
+     752,
+     286,
+     9,
+     52
+    ]
+   ],
+   "colors": [
+    "ink",
+    "terracotta"
+   ],
+   "detail": 0.9,
+   "speck": 4,
+   "keep": 0.02,
+   "width": 600,
+   "parts": [
+    {
+     "id": "f-head",
+     "poly": [
+      [
+       755,
+       276
+      ],
+      [
+       790,
+       268
+      ],
+      [
+       806,
+       278
+      ],
+      [
+       801,
+       300
+      ],
+      [
+       786,
+       306
+      ],
+      [
+       770,
+       300
+      ],
+      [
+       755,
+       290
+      ]
+     ],
+     "pivot": [
+      792,
+      292
+     ],
+     "z": 60
+    },
+    {
+     "id": "wing-far",
+     "poly": [
+      [
+       794,
+       288
+      ],
+      [
+       804,
+       262
+      ],
+      [
+       836,
+       238
+      ],
+      [
+       850,
+       244
+      ],
+      [
+       842,
+       262
+      ],
+      [
+       826,
+       276
+      ],
+      [
+       812,
+       290
+      ]
+     ],
+     "pivot": [
+      806,
+      284
+     ],
+     "z": 5
+    },
+    {
+     "id": "wing-near",
+     "poly": [
+      [
+       800,
+       293
+      ],
+      [
+       818,
+       272
+      ],
+      [
+       866,
+       250
+      ],
+      [
+       872,
+       264
+      ],
+      [
+       862,
+       302
+      ],
+      [
+       836,
+       304
+      ],
+      [
+       810,
+       306
+      ]
+     ],
+     "pivot": [
+      810,
+      294
+     ],
+     "z": 50
+    },
+    {
+     "id": "f-tail",
+     "poly": [
+      [
+       814,
+       311
+      ],
+      [
+       870,
+       322
+      ],
+      [
+       880,
+       342
+      ],
+      [
+       846,
+       348
+      ],
+      [
+       808,
+       326
+      ]
+     ],
+     "pivot": [
+      820,
+      318
+     ],
+     "z": 10,
+     "underlap": 10
+    },
+    {
+     "id": "f-body",
+     "pivot": [
+      800,
+      302
+     ],
+     "z": 20,
+     "underlap": 10
+    }
+   ],
+   "eye": {
+    "id": "f-eye",
+    "parent": "f-head",
+    "at": [
+     776,
+     281
+    ],
+    "r": 2.6
+   },
+   "poses": [
+    {
+     "from": "wing-near",
+     "id": "wing-near-{frame}",
+     "frames": {
+      "up": {
+       "rotate": -26,
+       "sy": 1.0
+      },
+      "mid": {},
+      "down": {
+       "rotate": 34,
+       "sy": 0.72
+      }
+     }
+    },
+    {
+     "from": "wing-far",
+     "id": "wing-far-{frame}",
+     "frames": {
+      "up": {
+       "rotate": -20
+      },
+      "mid": {},
+      "down": {
+       "rotate": 40,
+       "sy": 0.6
+      }
+     }
+    }
+   ]
+  }
+ },
+ "masks": {
+  "ground": [
+   "tail",
+   "body",
+   "leg-back",
+   "foot-back",
+   "leg-front",
+   "foot-front",
+   "wing",
+   "head",
+   "eye"
+  ],
+  "flight": {
+   "base": [
+    "f-tail",
+    "f-body",
+    "f-head",
+    "f-eye"
+   ],
+   "cycle": {
+    "frames": [
+     "up",
+     "mid",
+     "down",
+     "mid"
+    ],
+    "nodes": [
+     "wing-near-{frame}",
+     "wing-far-{frame}"
+    ],
+    "fps": 9,
+    "speedGain": 0.25
+   }
+  }
+ },
+ "links": {
+  "wing": {
+   "fn": "flap",
+   "rate": [
+    0.12,
+    0.25
+   ],
+   "amp": [
+    7,
+    18
+   ]
+  },
+  "head": {
+   "fn": "look",
+   "range": 320,
+   "gain": 0.35,
+   "clamp": [
+    -22,
+    14
+   ],
+   "idle": 2
+  },
+  "tail": {
+   "fn": "wag",
+   "amp": 6,
+   "rate": 0.11,
+   "air": 4
+  },
+  "leg-back": {
+   "fn": "stride",
+   "amp": -14
+  },
+  "leg-front": {
+   "fn": "stride",
+   "amp": -12
+  },
+  "foot-back": {
+   "fn": "stride",
+   "amp": 22
+  },
+  "foot-front": {
+   "fn": "stride",
+   "amp": 18
+  },
+  "eye": {
+   "fn": "blink",
+   "period": 240,
+   "len": 7
+  },
+  "f-head": {
+   "fn": "look",
+   "range": 320,
+   "gain": 0.35,
+   "clamp": [
+    -22,
+    14
+   ],
+   "idle": 2
+  },
+  "f-tail": {
+   "fn": "sine",
+   "amp": 6,
+   "rate": 0.11
+  },
+  "f-eye": {
+   "fn": "blink",
+   "period": 240,
+   "len": 7
+  }
+ }
+}

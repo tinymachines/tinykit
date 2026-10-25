@@ -69,6 +69,22 @@ traced to the stage that made it.
 | `frame` | none | `circle`: the subject inside a filled circle (`frameFill`), clipped to it |
 | `extras` | `[]` | Procedural marks in canvas units: `{"type": "rule", "x0", "y0", "x1", "y1", "w0", "w1", "wobble", "seed"}`, `{"type": "circle", ...}`; `"z": -1` draws one under the subject |
 
+## Characters for the Cel Engine
+
+The same cut makes a character for `docs/cel-engine` (the kit's `tc-cel`): `cels/<name>.json` names a rig a
+board drawing, and `uv run artkit.py cel oriole` writes the engine's `oriole.cel.json`.
+
+A rig is a cut plus `parts`: a polygon, a pivot and a parent for each node, in page px. Every pixel goes to the
+first part whose polygon holds it (the last part, with no polygon, takes the rest), then each part reaches
+`underlap` px (3 by default) under its neighbours, so a joint that turns never opens a gap. The body and the tail
+reach further (10 to 16), since the wing lifts off them. An `eye` is drawn as geometry so `blink` can squash it,
+and `poses` makes copies of a part turned about its pivot, one node a frame, for the engine's mask cycle (the three
+wing beats). Pivots and the feet line go through the same transform as the paths, and `flip` mirrors them all.
+
+Behaviour (links, cels, paths, states, masks, initial) is data the spec carries or reads from `behaviour`, and is
+copied through as it is. The oriole's ground rig is Amy on the pen (page 07), its flight rig the small flying bird
+beside her, mirrored to face right; both in ink and terracotta, whole numbers, about 24 KB together.
+
 ## Rules the prints keep
 
 - The brand's eight colours only (amy-io `docs/palette.md`); ink is the line, the soft colours are fills. Rust is the
@@ -87,6 +103,7 @@ traced to the stage that made it.
 | `write.py` | Fitted contours as one compact whole-number path |
 | `palette.json` | The eight colours: day, night, as painted on the boards, paint order; where the boards and the list are |
 | `cuts/` | One cut a picture |
+| `cel.py`, `cels/` | Characters for the Cel Engine: a spec a character, packed into its `.cel.json` |
 | `SOURCES.md` | Which board drawing each picture comes from, and why |
 | `prints/` | The prints, `<name>.svg` and `<name>-night.svg` |
 | `out/preview/` | The stages, per picture; `out/sheet.html` all of them |
