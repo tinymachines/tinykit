@@ -1,0 +1,59 @@
+{
+ "_": "The boards' eight colours (amy-io docs/palette.md). day: the print on Cream. night: the print for a dark ground (ink lifts to cream; the soft fills dim as amy.css dims them under Night). board: the colour as painted on the boards, which is what the pixels are matched against. z: paint order, low first.",
+ "pages": "../../../amy-io/docs/brand/sketchbook",
+ "art": "../../../amy-io/src/art.json",
+ "ground": {
+  "day": "#F4EDE1",
+  "night": "#1E1C19"
+ },
+ "colors": {
+  "cream": {
+   "day": "#F4EDE1",
+   "night": "#2A2622",
+   "board": "#F0E8D8",
+   "z": 0
+  },
+  "blush": {
+   "day": "#F1DCD6",
+   "night": "#3D2A27",
+   "board": "#ECD6C9",
+   "z": 1
+  },
+  "sky": {
+   "day": "#BFE2DC",
+   "night": "#2A3B3A",
+   "board": "#BBDAD2",
+   "z": 2
+  },
+  "ochre": {
+   "day": "#D8C46A",
+   "night": "#3B3520",
+   "board": "#DAC573",
+   "z": 3
+  },
+  "terracotta": {
+   "day": "#D2876A",
+   "night": "#4A2C24",
+   "board": "#DB9577",
+   "z": 4
+  },
+  "olive": {
+   "day": "#B39A2C",
+   "night": "#4E4521",
+   "board": "#B49D2E",
+   "z": 5
+  },
+  "rust": {
+   "day": "#A9533A",
+   "night": "#7A3A28",
+   "board": "#A65A40",
+   "z": 6
+  },
+  "ink": {
+   "day": "#1E1C19",
+   "night": "#F4EDE1",
+   "board": "#1E1C17",
+   "z": 9
+  }
+ }
+}

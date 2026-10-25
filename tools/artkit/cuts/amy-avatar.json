@@ -1,0 +1,48 @@
+{
+ "page": "07",
+ "rect": [
+  186,
+  296,
+  116,
+  84
+ ],
+ "erase": [
+  [
+   160,
+   288,
+   50,
+   40
+  ],
+  {
+   "circle": [
+    260,
+    317,
+    4
+   ]
+  },
+  {
+   "circle": [
+    260,
+    317,
+    2.2
+   ],
+   "color": "ink"
+  }
+ ],
+ "colors": [
+  "ink",
+  "terracotta"
+ ],
+ "detail": 1.2,
+ "speck": 3,
+ "frame": "circle",
+ "frameFill": "sky",
+ "box": [
+  -16,
+  16,
+  106,
+  86
+ ],
+ "tol": 0.6,
+ "holes": "cream"
+}

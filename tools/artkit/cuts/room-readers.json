@@ -1,0 +1,35 @@
+{
+ "page": "05",
+ "rect": [
+  595,
+  252,
+  180,
+  140
+ ],
+ "erase": [
+  [
+   595,
+   335,
+   35,
+   57
+  ],
+  [
+   760,
+   285,
+   15,
+   65
+  ]
+ ],
+ "colors": [
+  "ink",
+  "blush",
+  "terracotta",
+  "olive"
+ ],
+ "detail": 1.2,
+ "speck": 12,
+ "holes": "cream",
+ "protos": {
+  "olive": "#B99B55"
+ }
+}
