@@ -34,7 +34,7 @@ repo (`tinymachines/kit`, `~/projects/kit`); this app is its showcase and the re
 - **No em dashes in shipped text.** Plain English in commits; stage explicit paths; end commit messages with the
   trailer lines the harness gives you.
 - **Deploy scripts are approved** to run after the check passes (Brad, 2026-10-14). Verify on the live site afterwards
-  (`bun run scripts/check-site.ts https://tinykit.tinymachines.ai`).
+  (`bun run live`).
 
 ## The host
 

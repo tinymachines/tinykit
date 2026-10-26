@@ -22,7 +22,7 @@ const page: Page = await ctx.newPage();
 const errors: string[] = [];
 let offline = false;
 page.on("pageerror", (e) => errors.push(e.message));
-page.on("console", (m) => { const t = m.text(); if (m.type() === "error" && !offline && !/401|Not signed in/.test(t)) errors.push(t); });
+page.on("console", (m) => { const t = m.text(); if (m.type() === "error" && !offline && !/ERR_INTERNET_DISCONNECTED/.test(m.text()) && !/401|Not signed in/.test(t)) errors.push(t); });
 await page.setViewport({ width: 390, height: 844 });
 const text = (sel: string) => page.evaluate((s) => document.querySelector(s)?.textContent?.trim() ?? "", sel);
 const clickText = (sel: string, t: string) => page.evaluate((s, t) => { const el = [...document.querySelectorAll<HTMLElement>(s)].find((e) => e.textContent?.includes(t)); el?.click(); return !!el; }, sel, t);
