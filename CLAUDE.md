@@ -28,6 +28,10 @@ repo (`tinymachines/kit`, `~/projects/kit`); this app is its showcase and the re
 - **Every app has the same layout** (Brad, 2026-10-18, starting here): `app.yaml` (the manifest) beside `src/`,
   `api/` (FastAPI on the kit's `kitapi`, the base routes), `deploy/`, `scripts/check-site.ts`, `CLAUDE.md`. TinyKit
   is the reference; the others are brought to it one at a time through `apps/<id>` (a link to each repo).
+  The same scripts too (2026-10-26): `dev`, `build`, `typecheck`, `lint` (zero warnings), `check` (ends ALL OK),
+  `deploy`, `live` (`kit live`: the check against the live site), `serve` (`kit serve`), whatever runs them. An app
+  whose check is its own (events, hotbits, tinychase, astrostack) names it in `check`. astrostack has no `live`: its
+  check-site drives a fixture, not a URL.
 - **The apps on the kit are `apps/*.yaml`**, kept with `bun run scripts/apps.ts` (list, show, add, set, rm). A new app
   on the kit gets a manifest there; nothing else lists them. A project still in development (tinybrain) leaves out
   `site`: Home lists it without a link, as "In development, no site yet", and its path needs no package.json.
