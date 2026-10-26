@@ -1,6 +1,7 @@
 // public/data/activity.json (scripts/data.sh): commits a day in the kit and its apps, read from their git logs at
-// build time. One fetch per page load, shared.
+// build time. One fetch per page load, shared; quiet (lib/io): nobody waits on it, the zoo's specimens show their own state.
 import { useEffect, useState } from "react";
+import { io } from "@tinymachines/kit/lib/io";
 
 export interface Activity {
   generated: string;
@@ -10,7 +11,7 @@ export interface Activity {
 }
 
 let pending: Promise<Activity | null> | null = null;
-const load = () => (pending ??= fetch("/data/activity.json", { cache: "no-cache" }).then((r) => (r.ok ? (r.json() as Promise<Activity>) : null)).catch(() => null));
+const load = () => (pending ??= io("/data/activity.json", { cache: "no-cache", quiet: true }).then((r) => (r.ok ? (r.json() as Promise<Activity>) : null)).catch(() => null));
 
 export function useActivity(): Activity | null {
   const [a, setA] = useState<Activity | null>(null);
@@ -23,7 +24,7 @@ export interface KitApp { id: string; name: string; site?: string; what: string;
 export interface Apps { generated: string; kit: string | null; apps: KitApp[] }
 
 let pendingApps: Promise<Apps | null> | null = null;
-const loadApps = () => (pendingApps ??= fetch("/data/apps.json", { cache: "no-cache" }).then((r) => (r.ok ? (r.json() as Promise<Apps>) : null)).catch(() => null));
+const loadApps = () => (pendingApps ??= io("/data/apps.json", { cache: "no-cache", quiet: true }).then((r) => (r.ok ? (r.json() as Promise<Apps>) : null)).catch(() => null));
 
 export function useApps(): Apps | null {
   const [a, setA] = useState<Apps | null>(null);

@@ -73,6 +73,23 @@ await sleep(3200);
 const faceOff = await page.evaluate(() => !document.querySelector(".busy-cover"));
 ok(faceOn && faceOff, `the busy face shows on demand (${faceOn}) and clears by itself (${faceOff})`);
 
+// lib/io (the wait face sweep): the zoo's slow read shows the kit's cover with its label, a click under it reaches
+// nothing, and it clears; this app's own reads (the activity and the apps, quiet) never showed one while the zoo loaded
+{
+  await page.evaluate(() => document.querySelector("#io")?.scrollIntoView({ block: "center" }));
+  await clickText("#io button", "Read the front page, slowly");
+  await sleep(800);
+  const on = await page.evaluate(() => ({ label: document.querySelector(".io-cover .busy-face")?.textContent ?? "", held: document.documentElement.classList.contains("tc-held") }));
+  const pressed = await page.evaluate(() => { const b = document.createElement("button"); b.id = "under-io"; let n = 0; b.onclick = () => { n++; b.dataset.n = String(n); }; b.style.cssText = "position:fixed;left:30px;top:50%"; document.body.append(b); return true; });
+  const at = await page.evaluate(() => { const r = document.getElementById("under-io")!.getBoundingClientRect(); return { x: r.left + 4, y: r.top + 4 }; });
+  await page.mouse.click(at.x, at.y);
+  await sleep(2600);
+  const after = await page.evaluate(() => ({ on: !!document.querySelector(".io-cover"), n: document.getElementById("under-io")?.dataset.n ?? "0", said: document.querySelector("[data-io-said]")?.textContent ?? "" }));
+  await page.evaluate(() => document.getElementById("under-io")?.remove());
+  ok(pressed && /front page…/.test(on.label) && on.held && after.n === "0" && !after.on && /^Read [\d,]+ characters\.$/.test(after.said),
+     `lib/io's cover on the zoo: "${on.label}", a click under it reached ${after.n}, cleared (${after.said})`);
+}
+
 // 3. the widget bench
 await page.goto(`${origin}/zoo/widgets`, { waitUntil: "networkidle0" }); await sleep(800);
 const defined = await page.evaluate(() => ["tc-ticker", "tc-scrub", "tc-dial", "tc-hold", "tc-param", "tc-params", "tc-reader", "tc-cel", "tc-compass", "tc-level", "tc-gyro", "tc-accel"].map((t) => [t, !!customElements.get(t) && !!document.querySelector(t)]));
