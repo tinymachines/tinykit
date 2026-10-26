@@ -96,11 +96,16 @@ Uploads: tinychase's capsule upload (chunked: `busy("Sending the capsule").progr
 Each app's wording rules stand (no em dashes anywhere; amy-io's word list; snailmail's LANGUAGE.md; Gopher's
 LANGUAGE.md and nothing of cbcli on the page; events names the model as the model's).
 
-## Found by the sweep, for the kit next
+## Found by the sweep, done (kit v0.3.71, 2026-10-26)
 
-- A second line on the cover (`hint`): snailmail's "can take a minute or two when the model has to load" had nowhere to go.
-- `downloadFrom` refused with 401 does not send the reader to sign in, as an app's own calls do: an `onRefused` hook, or the kit's sign-in path.
-- `ioJson` hands back the text when a 2xx body is not JSON (an HTML shell from a misrouted call): throw instead.
-- `window.__io` (ioState) for checks, so a check can see a call that is out before its cover shows, not wait a fixed 400 ms.
-- Several BusyLines for one read (hotbits' Space: three; Instrument: up to four): one per read would read better.
-- tinychase: Mesh's first read is under the cover ("Reading your groups"), against decision 2; a capsule's range slider starts a covered run on every input (debounce it, or quiet while dragging); `check-tryit` fails on a click after an answer, as it did before this sweep.
+- `hint` on the cover (io, ioUpload, busy, busyWhile): a second, quieter line about the wait.
+- `ioJson` refuses a 2xx that is not JSON (an IoError), where it handed the text back as data.
+- `window.__io`: a check sees a call at once, before its cover.
+- `BusyLine group`: lines on one read show one; hotbits uses it (e63f755: the archive's three views, the board's
+  first poll).
+- `downloadFrom` on a 401 sends the reader to sign in and back (`signIn: false` opts out); not yet driven in a browser.
+- tinychase (215c138): Mesh's first read quiet; a capsule's slider runs its queries once, under the cover, when it is
+  let go (a key or a value set from outside runs at once). The drag itself is not driven by a check yet.
+- Still open: tinychase's `check-tryit` fails on a click after an answer, as it did before the sweep.
+
+Left: Gopher, by its own session (its useApi blank-on-poll first). The other apps take v0.3.71 at their next roll.
