@@ -25,16 +25,14 @@ references are as of that day.
   drafting and Send (its nginx gives 300 s), events' first `/events?limit=50000`, tinychase's capsules and the 176 MB
   probe weights.
 
-## Decided before the sweep starts (Brad)
+## Decided (Brad, 2026-10-26)
 
-1. **A WorkButton under the cover.** Many presses show a WorkButton's working words ("Sending X") and would now show
-   the cover too. Proposed: a press that changes something (send, delete, approve, make) takes the cover, and its
-   button is a plain button again; a press that adds to what the reader is already reading (Show more, a newer
-   window) keeps its WorkButton and goes quiet, since a cover would stop the reading. Gopher's CLAUDE.md says every
-   Show more is a WorkButton, which this keeps.
-2. **First reads.** Every app's first read shows the kit's `Waiting` line ("Looking for X."). Proposed: they go quiet
-   and keep that line (amy-io used `BusyLine`, a small weave beside it; either reads well). snailmail's
-   `components/LoadState.tsx` is one file for all its pages.
+1. **A WorkButton under the cover:** a press that changes something (send, delete, approve, make) takes the cover,
+   and its button is a plain button again; a press that adds to what the reader is already reading (Show more, a
+   newer window) keeps its WorkButton and goes quiet, since a cover would stop the reading. (Gopher's "every Show more
+   is a WorkButton" holds.)
+2. **First reads:** quiet, shown as the kit's `BusyLine` (amy-io's look: the small weave beside the line) in place of
+   the `Waiting` line. snailmail's `components/LoadState.tsx` is one file for all its pages.
 
 ## Kit first (v0.3.69, mine)
 
@@ -72,13 +70,12 @@ Uploads: tinychase's capsule upload (chunked: `busy("Sending the capsule").progr
 
 ## Order
 
-1. Brad's two decisions above.
-2. Kit v0.3.69 (the kit's own calls quiet, `downloadFrom`, the note).
-3. The small apps in one pass (tinykit, beta, astrostack, sprites, scan, traffic, events), each: bump to v0.3.69,
+1. Kit v0.3.69 (the kit's own calls quiet, `downloadFrom`, the note).
+2. The small apps in one pass (tinykit, beta, astrostack, sprites, scan, traffic, events), each: bump to v0.3.69,
    the moves, the app's check plus one io case (a slowed waited-on call shows `.io-cover` with its label and clears; a
    quiet one never shows it), deploy, live check, push.
-4. hotbits, tinychase, snailmail, one at a time.
-5. Gopher by its own session, the useApi fix first. tinypeek's bump by its own.
+3. hotbits, tinychase, snailmail, one at a time.
+4. Gopher by its own session, the useApi fix first. tinypeek's bump by its own.
 
 Each app's wording rules stand (no em dashes anywhere; amy-io's word list; snailmail's LANGUAGE.md; Gopher's
 LANGUAGE.md and nothing of cbcli on the page; events names the model as the model's).
