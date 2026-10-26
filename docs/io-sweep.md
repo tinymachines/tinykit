@@ -83,6 +83,7 @@ Uploads: tinychase's capsule upload (chunked: `busy("Sending the capsule").progr
 | hotbits | 07c3c65 | the six games and Resample/Pour under busyWhile ("Flipping the coins" ...), plain buttons; `regenerate(pressed)` keeps the refill quiet; inner seed and archive reads quiet; ten own loading words to BusyLine, the instrument's real states kept |
 | snailmail | 7ed76de..e93f2fd | `call(..., { label, timeout })`: every changing press under the cover (Approve never says Sending), 60/120/240 s timeouts; reports CSV and vCard by downloadFrom; ApiError, the 401 redirect and agents' 503-as-data kept |
 | tinychase | 1bf5693..f5ebc30 | 13 waits labelled; the capsule upload under busy() with progress; capsules read with timeout 0; one-cover fixed (Blocks, the Zoo and FilePreview now BusyLine); `scripts/check-io.ts` |
+| Gopher | a0f6d6e..d834b64 (gopher-c5) | useApi keeps its rows through a poll (the blank-on-poll bug); every call through lib/io, 35 s; first reads quiet; a re-read over rows covered with the route's label; orders, the job submit and the channels' Search plain buttons under the cover (an OrderButton keeps "Queued (order N)"); the Show mores quiet WorkButtons; Home's and Osint's own lines BusyLine |
 
 ## Order
 
@@ -108,4 +109,14 @@ LANGUAGE.md and nothing of cbcli on the page; events names the model as the mode
   let go (a key or a value set from outside runs at once). The drag itself is not driven by a check yet.
 - Still open: tinychase's `check-tryit` fails on a click after an answer, as it did before the sweep.
 
-Left: Gopher, by its own session (its useApi blank-on-poll first). The other apps take v0.3.71 at their next roll.
+The sweep is done: every app is on lib/io. Kit v0.3.71 is on every app with a site (2026-10-26; tinypeek 0e5bc28
+by its own session).
+
+## Next for the kit (from Gopher and traffic)
+
+- **useRead** (a hook): both traffic and Gopher wrote the same rule into their useApi: a first read quiet (Waiting),
+  a poll keeps the rows (quiet, a failed poll too), a re-read over rows on screen under the cover with a label, a
+  read that follows typing quiet. The next app should not write it a third time.
+- **PressButton**: moving changing presses off WorkButton lost its done line; Gopher wrote an OrderButton (a plain
+  button, disabled while its call is out, a status line that outlasts polls, no spinner of its own). The kit's would
+  serve every app's changing presses.
