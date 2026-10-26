@@ -80,6 +80,9 @@ Uploads: tinychase's capsule upload (chunked: `busy("Sending the capsule").progr
 | sprites | 2afbe16, 727d6c7 | Make it and opening a sprite labelled; Keep in Your files a plain button under the cover (Brad); the job's minutes keep their own line |
 | traffic | 720d2b3 | useApi: a first read quiet (Waiting), a re-read with rows on screen under the cover; 45 s (nginx gives 30) |
 | events | aad76b6 | the model's track on a tap under the cover ("Asking the model for its track"); the rest quiet; own loading words to Waiting or BusyLine, the streams' kept |
+| hotbits | 07c3c65 | the six games and Resample/Pour under busyWhile ("Flipping the coins" ...), plain buttons; `regenerate(pressed)` keeps the refill quiet; inner seed and archive reads quiet; ten own loading words to BusyLine, the instrument's real states kept |
+| snailmail | 7ed76de..e93f2fd | `call(..., { label, timeout })`: every changing press under the cover (Approve never says Sending), 60/120/240 s timeouts; reports CSV and vCard by downloadFrom; ApiError, the 401 redirect and agents' 503-as-data kept |
+| tinychase | 1bf5693..f5ebc30 | 13 waits labelled; the capsule upload under busy() with progress; capsules read with timeout 0; one-cover fixed (Blocks, the Zoo and FilePreview now BusyLine); `scripts/check-io.ts` |
 
 ## Order
 
@@ -87,8 +90,17 @@ Uploads: tinychase's capsule upload (chunked: `busy("Sending the capsule").progr
 2. Done: the small apps (above), each: bump to v0.3.69,
    the moves, the app's check plus one io case (a slowed waited-on call shows `.io-cover` with its label and clears; a
    quiet one never shows it), deploy, live check, push.
-3. hotbits, tinychase, snailmail, one at a time.
+3. Done: hotbits, tinychase, snailmail (above).
 4. Gopher by its own session, the useApi fix first. tinypeek's bump by its own.
 
 Each app's wording rules stand (no em dashes anywhere; amy-io's word list; snailmail's LANGUAGE.md; Gopher's
 LANGUAGE.md and nothing of cbcli on the page; events names the model as the model's).
+
+## Found by the sweep, for the kit next
+
+- A second line on the cover (`hint`): snailmail's "can take a minute or two when the model has to load" had nowhere to go.
+- `downloadFrom` refused with 401 does not send the reader to sign in, as an app's own calls do: an `onRefused` hook, or the kit's sign-in path.
+- `ioJson` hands back the text when a 2xx body is not JSON (an HTML shell from a misrouted call): throw instead.
+- `window.__io` (ioState) for checks, so a check can see a call that is out before its cover shows, not wait a fixed 400 ms.
+- Several BusyLines for one read (hotbits' Space: three; Instrument: up to four): one per read would read better.
+- tinychase: Mesh's first read is under the cover ("Reading your groups"), against decision 2; a capsule's range slider starts a covered run on every input (debounce it, or quiet while dragging); `check-tryit` fails on a click after an answer, as it did before this sweep.
