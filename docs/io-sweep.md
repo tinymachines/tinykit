@@ -1,0 +1,84 @@
+# The wait face sweep: every app onto lib/io
+
+Brad, 2026-10-26: "tee up a sweep of the TK apps to id wait face". Where a reader waits on a TinyKit app, the kit's
+busy cover (the wait face) should say so, once, with what is being read; nothing else should spin. The kit's
+`lib/io` does it (v0.3.65, finished in v0.3.68 from amy-io's move onto it). amy-io is done (`docs/io.md` there is the
+model). This is the rest of the fleet, read from each app's source on 2026-10-26 by two read-only sweeps; file:line
+references are as of that day.
+
+## The rule, as amy-io settled it
+
+- **A call the reader waits on, with nothing else to do until it is back** (a Send, a Save, a delete, a first page with
+  nothing to show yet): `io()` / `ioJson()` with a `label`, written bare in the app's own voice ("Starting the scan");
+  the cover adds the ellipsis.
+- **A call nobody waits on** (a poll, a timer, a stream's snapshot, a prefetch, an autosave, a refresh after an
+  action): `io(..., { quiet: true })`. One place, one timeout, no cover.
+- **One cover, never two.** A read already under the page's own `BusyFace` or `BusyPortal` goes quiet. Several
+  `BusyFace`s on one page are themselves two covers (tinychase's Blocks): those become `BusyLine`.
+- **A long wait with its own progress stays its own** (a stack minutes long, a model's weights, a generator job, a
+  chunked transfer): a cover would hide the progress and hold the page for minutes. `busy(label).progress()` only where
+  the app has no progress of its own.
+- **An upload on bytes:** `ioUpload()` (one body) or `busy().progress(sent/size)` (a chunked one).
+- **A file made on request** (an export, a zip, a CSV): `download(url, { label })`. A file that already exists, or a
+  blob made in the page, stays as it is.
+- **Timeouts:** io gives up after 30 s. A call that can take longer says so (`timeout`), or `0` for never: snailmail's
+  drafting and Send (its nginx gives 300 s), events' first `/events?limit=50000`, tinychase's capsules and the 176 MB
+  probe weights.
+
+## Decided before the sweep starts (Brad)
+
+1. **A WorkButton under the cover.** Many presses show a WorkButton's working words ("Sending X") and would now show
+   the cover too. Proposed: a press that changes something (send, delete, approve, make) takes the cover, and its
+   button is a plain button again; a press that adds to what the reader is already reading (Show more, a newer
+   window) keeps its WorkButton and goes quiet, since a cover would stop the reading. Gopher's CLAUDE.md says every
+   Show more is a WorkButton, which this keeps.
+2. **First reads.** Every app's first read shows the kit's `Waiting` line ("Looking for X."). Proposed: they go quiet
+   and keep that line (amy-io used `BusyLine`, a small weave beside it; either reads well). snailmail's
+   `components/LoadState.tsx` is one file for all its pages.
+
+## Kit first (v0.3.69, mine)
+
+- The kit's own calls (`lib/account.ts` load, prefs, push) through `io(..., { quiet: true })`, so every call in every
+  app has one timeout.
+- `download` is two things today: `lib/download`'s `download(blob, name)` (a blob made in the page, saved) and
+  `lib/io`'s `download(url, opts)` (fetched under the cover). The root index exports io's. Rename io's to
+  `downloadFrom(url, opts)`, keep `download` in lib/io as its old name a while (amy-io uses it), so an import cannot
+  pick the wrong one.
+- A note in WorkButton's comment and the zoo on decision 1.
+
+## The apps, smallest first
+
+| App | Waited (labelled) | Quiet | Own spinners and loading text to retire | Size | Who | Riskiest |
+|---|---|---|---|---|---|---|
+| tinypeek | 0 | 0 (only the kit's load) | none | none: the bump | tm protocol | nothing |
+| tinykit | 0 | 2 (`activity.ts:13,26`) | none | small | me | its "nothing covers the page once loaded" check |
+| beta.bradley.io | 0 | 3 sites (`activity.ts:13`, `data.ts:22`, `lib/json.ts:10` polls) | `S1Door.tsx:21`, `S4Parts.tsx:34` (could be BusyLine) | small | me (tell port-bradley) | the 30 s poll against io's 30 s timeout |
+| astrostack | 1 (`stacker.ts:23` sample frames) | 1 | none to retire; the stack's own `<progress>` and log stay | small | me | `/advanced` must keep its ids and words (mirrored in `web/advanced.js`); 13-minute check |
+| sprites | 2 (`Maker.tsx:22` opening a sprite; `generator.ts:47` the ask) | 4 | keep `Maker.tsx:150`'s job seconds (the job is minutes: not a cover) | small | me | whether the job wants the kit's JobProgress instead |
+| scan | 5 presses (`Scanner.tsx:103,67` start, finish, undo, discard; `Scans.tsx:20` delete) | 4 | none; `Scanner.tsx:124` is live progress, keep | small | me | decision 1 for its WorkButtons |
+| traffic | 8 re-reads (a window press, a new address) | 8 first reads + the kit's load | none | small (one file, `lib/api.ts`) | me | `useApi` must tell a first read (quiet) from a re-read (labelled); 90-day queries against 30 s |
+| events | 1 (`pred/data.ts:149` a predicted track: "Asking the model for its track") | 8 paths; 2 WebSockets stay | 7 lines ("Asking.", "Listening.", "Asking the model.", "Reading.", "Bringing up the map.", "Connecting to the stream.") | small | me | `/events?limit=50000` needs its own timeout |
+| hotbits | 6 game presses + 1 Resample (`busyWhile` at the page: "Flipping the coins", "Rolling the dice", ...) | 6 | 10 lines ("asking the instrument", "reading the day", "sampling", "drawing entropy", ...) | medium | me | `regenerate()` serves a press and a refill; inner seed and archive fetches must stay quiet under the page's busyWhile |
+| tinychase | 13 (TryPage, Capsules list and delete, Label next 25, Mesh groups, invites, Files open, capsule copy and keep) | 21 | `TryPage:63`, `CapsulesPage:80-81`, `CapsulePage:194,201,229,305`, `Home:72,79`, `Leaderboard:31`; the probe's own bar stays | medium | me | timeouts on big files (`timeout: 0`), `Range` and `keepalive` kept; Blocks' several BusyFaces at once (a broken one-cover today) |
+| snailmail | about 28 (verdicts, answers, projects, drafts, Send, notifications, sign out) | about 54 (`useLoad` first reads, reloads, the docket prefetch) | `App.tsx:62`, `TodayPage:137`, `DocketPage:33`, `Docket.tsx:71`, `QuestionsPage:74` and a dozen "…" | medium | me | timeouts (drafting, Send: nginx allows 300 s); keep `ApiError.detail`, the 401 redirect, agents' 503 as data; an Approve label never says Sending; a restart waits for ingest (deploy.sh does) |
+| Gopher | 21 presses and re-reads (orders to gophers, Show more x5, filters, Corpus search, job submit) | about 43 first reads, 17 polls | `Home.tsx:32`, `Osint.tsx:187` | large | gopher-c5 | a bug first: `useApi` (`lib/api.ts:118`) blanks to Waiting on every poll tick (10 s on /gophers, 60 s on /vuln), unmounting the WorldMap and a WorkButton mid-press. Fix it before the io move, in the same pass |
+
+Downloads to move to `download()`: snailmail's report CSV (`MoneyPage:62`) and vCard (`ContactsPage:97`). Left as
+they are: scan's saved scans (existing files, possibly large TIFFs), every local blob (astrostack PNGs, sprites .chr,
+tinychase capsule copies, Gopher's local saves).
+
+Uploads: tinychase's capsule upload (chunked: `busy("Sending the capsule").progress(sent / size)` in place of its own
+"Sending… N%"). The mesh transfer stays quiet (minutes, and a cover would block the chat).
+
+## Order
+
+1. Brad's two decisions above.
+2. Kit v0.3.69 (the kit's own calls quiet, `downloadFrom`, the note).
+3. The small apps in one pass (tinykit, beta, astrostack, sprites, scan, traffic, events), each: bump to v0.3.69,
+   the moves, the app's check plus one io case (a slowed waited-on call shows `.io-cover` with its label and clears; a
+   quiet one never shows it), deploy, live check, push.
+4. hotbits, tinychase, snailmail, one at a time.
+5. Gopher by its own session, the useApi fix first. tinypeek's bump by its own.
+
+Each app's wording rules stand (no em dashes anywhere; amy-io's word list; snailmail's LANGUAGE.md; Gopher's
+LANGUAGE.md and nothing of cbcli on the page; events names the model as the model's).
