@@ -68,10 +68,23 @@ tinychase capsule copies, Gopher's local saves).
 Uploads: tinychase's capsule upload (chunked: `busy("Sending the capsule").progress(sent / size)` in place of its own
 "Sending… N%"). The mesh transfer stays quiet (minutes, and a cover would block the chat).
 
+## Done (2026-10-26)
+
+| App | Commit | What moved |
+|---|---|---|
+| amy-io | d960111 (and v0.3.70 e91f039) | the pilot: every call, 66 labelled; ioUpload for manuscripts, downloadFrom for exports |
+| tinykit | 74e7286 | its two reads quiet; the zoo's io cover checked |
+| beta.bradley.io | 6907a74 | its reads and polls quiet (20 s inside their interval) |
+| astrostack | afb1621 | fetching the sample frames under the cover with progress; the list quiet; /advanced untouched |
+| scan | ab88fdc | Scan, Finish PDF, Remove last page, discard, delete: plain buttons under the cover; the status poll quiet |
+| sprites | 2afbe16, 727d6c7 | Make it and opening a sprite labelled; Keep in Your files a plain button under the cover (Brad); the job's minutes keep their own line |
+| traffic | 720d2b3 | useApi: a first read quiet (Waiting), a re-read with rows on screen under the cover; 45 s (nginx gives 30) |
+| events | aad76b6 | the model's track on a tap under the cover ("Asking the model for its track"); the rest quiet; own loading words to Waiting or BusyLine, the streams' kept |
+
 ## Order
 
 1. Kit v0.3.69 (the kit's own calls quiet, `downloadFrom`, the note).
-2. The small apps in one pass (tinykit, beta, astrostack, sprites, scan, traffic, events), each: bump to v0.3.69,
+2. Done: the small apps (above), each: bump to v0.3.69,
    the moves, the app's check plus one io case (a slowed waited-on call shows `.io-cover` with its label and clears; a
    quiet one never shows it), deploy, live check, push.
 3. hotbits, tinychase, snailmail, one at a time.
