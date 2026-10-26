@@ -1,7 +1,3 @@
+# mathematics says what it is in its own app.yaml (the kit's manifest); this names where it is.
 id: mathematics
-name: mathematics
-site: https://mathematics.tinymachines.ai
 path: ~/projects/tinymachines/mathematics-site
-what: "Interactive mathematics and physics instruments, computing live in the browser: the primes, the zeta function and critical collapse."
-show: true
-order: 82
