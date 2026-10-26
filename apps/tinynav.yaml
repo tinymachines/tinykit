@@ -1,0 +1,7 @@
+id: tinynav
+name: tinynav
+site: https://tinynav.tinymachines.ai
+path: ~/projects/tinymachines/tinynav/site
+what: "Walk with your phone, and see the path it took, from its motion alone (RoNIN, EqNIO and TLIO in tinygrad)."
+show: true
+order: 81
