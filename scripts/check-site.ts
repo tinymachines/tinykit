@@ -17,6 +17,9 @@ let fails = 0;
 const ok = (good: boolean, what: string) => { if (!good) fails++; console.log(`${good ? "OK  " : "FAIL"} ${what}`); };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
+// a step that throws (a navigation timeout, say) ends the run before browser.close(): Chrome would keep its connections
+// to the check's copy of the API open and kit check would wait on them, so the browser goes when this process does
+process.on("exit", () => { browser.process()?.kill(); });
 const ctx = await browser.createBrowserContext();
 const page: Page = await ctx.newPage();
 const errors: string[] = [];
