@@ -150,7 +150,8 @@ const own = await page.evaluate(async () => {
   const get = async (p: string) => { const r = await fetch(p, { cache: "no-store" }); return r.ok ? r.json() : { status: r.status }; };
   return { health: await get("/api/v1/health"), about: await get("/api/v1/about"), whoami: await get("/api/v1/whoami"), docs: (await get("/api/openapi.json") as { info?: { title?: string } }).info?.title };
 }) as { health: { ok?: boolean }; about: { id?: string; site?: string; commit?: string; kitapi?: string }; whoami: { signed_in?: boolean }; docs?: string };
-const head = spawnSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).stdout.trim();
+// kit live (v0.3.75) gives the live commit when HEAD is past it by .md files only: the API is held to that
+const head = process.env.KIT_LIVE_COMMIT || spawnSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).stdout.trim();
 ok(own.health.ok === true && own.about.id === "tinykit" && own.about.site === "https://tinykit.tinymachines.ai" && own.about.commit === head && own.whoami.signed_in === false && own.docs === "TinyKit API",
    `TinyKit's own API: health, about (${own.about.id} at ${own.about.commit}, kitapi ${own.about.kitapi}), whoami (${JSON.stringify(own.whoami)}), docs "${own.docs}"`);
 await page.goto(`${origin}/account`, { waitUntil: "networkidle0" });
