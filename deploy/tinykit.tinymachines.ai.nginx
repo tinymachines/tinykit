@@ -7,12 +7,24 @@ server {
     error_log  /var/log/nginx/tinykit.tinymachines.ai.error.log;
     root /var/www/tinykit.tinymachines.ai;
 
+    # compressed on the way out: the script, the styles and the API's JSON are a third to a seventh of their size
+    # gzipped, which is most of a phone's wait. Not the account service's answers (gzip off there: they carry
+    # sign-in secrets beside what a visitor typed), and nothing already compressed (nginx leaves a body that has a
+    # Content-Encoding, such as gzipped vector tiles, as it is).
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/css text/plain text/javascript application/javascript application/json application/manifest+json image/svg+xml;
+
     location /.well-known/acme-challenge/ { root /var/www/html; }
 
     # sign-in, the account, Your files and notifications: the kit's shared account service (kit-accounts, :8120); its
     # own Host names the site. Exact (a regex location wins over the prefix one below); the rewrite strips /api.
     # The paths are the kit's ACCOUNT_PATHS (bin/kit.ts), as `kit nginx` writes them.
     location ~ ^/api/v1/(auth(/|$)|me$|me/(prefs|passkeys|sessions|files|uploads|push)(/|$)|push/) {
+        gzip                    off;    # its answers hold sign-in secrets (see gzip above)
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass              http://127.0.0.1:8120;
         proxy_http_version      1.1;
