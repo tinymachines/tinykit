@@ -7,6 +7,9 @@ server {
     error_log  /var/log/nginx/tinykit.tinymachines.ai.error.log;
     root /var/www/tinykit.tinymachines.ai;
 
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
     # compressed on the way out: the script, the styles and the API's JSON are a third to a seventh of their size
     # gzipped, which is most of a phone's wait. Not the account service's answers (gzip off there: they carry
     # sign-in secrets beside what a visitor typed), and nothing already compressed (nginx leaves a body that has a
@@ -48,11 +51,11 @@ server {
     }
 
     # (no types{} block at server level: it would replace the whole mime table)
-    location = /index.html { add_header Cache-Control "no-cache" always; }
-    location = /sw.js { add_header Cache-Control "no-cache" always; }
-    location = /manifest.webmanifest { types { application/manifest+json webmanifest; } add_header Cache-Control "no-cache" always; }
-    location /data/ { add_header Cache-Control "no-cache" always; }
-    location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable" always; }
+    location = /index.html { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    location = /sw.js { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    location = /manifest.webmanifest { types { application/manifest+json webmanifest; } add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    location /data/ { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
     location / { try_files $uri $uri/ /index.html; }
 
     listen 80;
