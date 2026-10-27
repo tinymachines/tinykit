@@ -31,7 +31,8 @@ repo (`tinymachines/kit`, `~/projects/kit`); this app is its showcase and the re
   The same scripts too (2026-10-26): `dev`, `build`, `typecheck`, `lint` (zero warnings), `check` (ends ALL OK),
   `deploy`, `live` (`kit live`: the check against the live site), `serve` (`kit serve`), whatever runs them. An app
   whose check is its own (events, hotbits, tinychase, astrostack) names it in `check`. astrostack has no `live`: its
-  check-site drives a fixture, not a URL.
+  check-site drives a fixture, not a URL. A commit of `.md` files only needs no deploy (kit v0.3.75): `kit live`
+  holds the API to the live commit when nothing else changed past it.
 - **The apps on the kit are `apps/*.yaml`**, kept with `bun run scripts/apps.ts` (list, show, add, set, rm). A new app
   on the kit gets a manifest there; nothing else lists them. A project still in development (tinybrain) leaves out
   `site`: Home lists it without a link, as "In development, no site yet", and its path needs no package.json.
