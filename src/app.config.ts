@@ -39,7 +39,7 @@ export const APP: AppConfig = {
     { path: "/app", title: "This app", card: "plain", index: true, kicker: "app",
       description: "Install TinyKit on your phone or computer. It works offline." },
     { path: "/account", title: "Your account", card: "plain", index: false, kicker: "account", description: "Sign in to the TinyKit demo with a passkey." },
-    { path: "/files", title: "Your files", card: "plain", index: true, kicker: "files",
+    { path: "/files", title: "Your files", card: "plain", index: false, kicker: "files",
       description: "Your files, kept on this device and, signed in, in your account, so every device you sign in on has them." },
     { path: "/share", title: "Shared with TinyKit", card: "plain", index: false, kicker: "share",
       description: "What you have shared to TinyKit from other apps. It stays on your device." },
