@@ -56,6 +56,9 @@ bun install                 # needs ssh access to github.com/tinymachines/kit (p
 bun run dev                 # http://localhost:4440
 bun run check               # the kit's kit check: data, typecheck, lint, build, then headless Chrome; ends ALL OK
 bun run deploy              # the kit's kit deploy: on the server, after the check passes on a clean tree
+bun run live                # kit live: the site check against the live site (a commit of .md files only needs no deploy)
+bun run serve               # kit serve: dist/ the way nginx serves it, with a copy of the API from this checkout
+bun run lint                # eslint, zero warnings (typecheck, build are there too; the check runs them all)
 ```
 
 bun only (no npm, npx, yarn or pnpm); uv for `api/`. The check needs `/usr/bin/google-chrome` and the kit's account

@@ -16,7 +16,8 @@ def accounts(monkeypatch):
 
 
 def test_the_base_routes():
-    assert client.get("/api/v1/health").json()["ok"] is True
-    assert client.get("/api/v1/about").json()["site"] == "https://tinykit.tinymachines.ai"
+    assert client.get("/api/v1/health").json() == {"ok": True, "app": "tinykit"}
+    a = client.get("/api/v1/about").json()
+    assert (a["id"], a["name"], a["site"], a["api"]) == ("tinykit", "TinyKit", "https://tinykit.tinymachines.ai", {"port": 8150})
     assert client.get("/api/v1/whoami").json() == {"signed_in": False}
     assert client.get("/api/v1/whoami", headers={"cookie": "ka=good"}).json()["handle"] == "brad"
