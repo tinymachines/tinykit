@@ -107,9 +107,9 @@ async function tm(apps: AppManifest[], withAuth: boolean) {
   const out: Record<string, { endpoint: string; transport: string; what: string; auth?: string }> = {};
   const skipped: string[] = [];
   for (const a of apps.filter((a) => a.site)) {
-    const about = await fetch(`${a.site}/api/v1/about`, { signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null) as { links?: { mcp?: string } } | null;
+    const about = await fetch(`${a.site}/api/v1/about`, { signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null) as { links?: { mcp?: string }; line?: string } | null;
     if (!about?.links?.mcp) { skipped.push(a.id); continue; }
-    out[a.id] = { endpoint: `${a.site}${about.links.mcp}`, transport: "streamable-http", what: a.what, ...(withAuth ? { auth: `KIT_${a.id.toUpperCase().replace(/-/g, "_")}_TOKEN` } : {}) };
+    out[a.id] = { endpoint: `${a.site}${about.links.mcp}`, transport: "streamable-http", what: about.line ?? `${a.name}: ${a.what}`, ...(withAuth ? { auth: `KIT_${a.id.toUpperCase().replace(/-/g, "_")}_TOKEN` } : {}) };
   }
   console.log(JSON.stringify(out, null, 1));
   console.error(`${Object.keys(out).length} with MCP; not yet (no API, or a kit before v0.3.87): ${skipped.join(", ")}`);

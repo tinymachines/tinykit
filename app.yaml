@@ -4,6 +4,8 @@ id: tinykit
 name: TinyKit
 site: https://tinykit.tinymachines.ai
 what: "This site: the kit itself, every piece working."
+# the app in one line that reads on its own, beside other apps and servers (tm://'s registry, an MCP client)
+line: "TinyKit: the kit itself, every piece working."
 show: true
 order: 60
 api: { port: 8150 }
