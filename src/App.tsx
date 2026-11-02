@@ -15,6 +15,7 @@ import SharePage from "@tinymachines/kit/pages/SharePage";
 import AppPage from "@tinymachines/kit/pages/AppPage";
 import Account from "@tinymachines/kit/pages/Account";
 import FilesPage from "@tinymachines/kit/pages/FilesPage";
+import DevelopersPage from "@tinymachines/kit/pages/DevelopersPage";
 import Home from "./pages/Home";
 import Zoo, { Widgets } from "./pages/Zoo";
 import Start from "./pages/Start";
@@ -39,6 +40,7 @@ export function App() {
   else if (path === "/app") page = <AppPage />;
   else if (path === "/account") page = <Account />;
   else if (path === "/files") page = <FilesPage />;
+  else if (path === "/developers") page = <DevelopersPage />;
   else page = <NotHere path={path} />;
   return (
     <>

@@ -33,7 +33,7 @@ const text = (sel: string) => page.evaluate((s) => document.querySelector(s)?.te
 const clickText = (sel: string, t: string) => page.evaluate((s, t) => { const el = [...document.querySelectorAll<HTMLElement>(s)].find((e) => e.textContent?.includes(t)); el?.click(); return !!el; }, sel, t);
 
 // 1. every page
-for (const p of ["/", "/zoo", "/zoo/widgets", "/sensors", "/look", "/scan", "/start", "/theme", "/app", "/account", "/files", "/share", "/nowhere"]) {
+for (const p of ["/", "/zoo", "/zoo/widgets", "/sensors", "/look", "/scan", "/start", "/theme", "/app", "/account", "/files", "/share", "/developers", "/nowhere"]) {
   await page.goto(`${origin}${p}`, { waitUntil: "networkidle0" });
   const h1 = await text("main h1"), brand = await text("header .brand");
   const logo = await page.evaluate(() => (document.querySelector("header .brand img") as HTMLImageElement | null)?.naturalWidth ?? 0);
@@ -159,6 +159,29 @@ const own = await page.evaluate(async () => {
 const head = process.env.KIT_LIVE_COMMIT || spawnSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).stdout.trim();
 ok(own.health.ok === true && own.about.id === "tinykit" && own.about.site === "https://tinykit.tinymachines.ai" && own.about.commit === head && own.whoami.signed_in === false && own.docs === "TinyKit API",
    `TinyKit's own API: health, about (${own.about.id} at ${own.about.commit}, kitapi ${own.about.kitapi}), whoami (${JSON.stringify(own.whoami)}), docs "${own.docs}"`);
+// the API for programs (kit v0.3.87): about lists the endpoints, read from the routes; /api/mcp is an MCP server whose
+// tools are the reads, and a tool called with no token is nobody; /api/docs sends a browser to /developers, which says
+// how to get a token and connect an assistant, and draws every endpoint the API lists
+type Ep = { method: string; path: string; scope: string; tool: string | null };
+const progs = await page.evaluate(async () => {
+  const about = await fetch("/api/v1/about", { cache: "no-store" }).then((r) => r.json()) as { endpoints?: Ep[]; links?: { mcp?: string } };
+  const rpc = (method: string, params?: object) => fetch("/api/mcp", { method: "POST", credentials: "omit", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) }) }).then((r) => r.json());
+  const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "tinykit-check", version: "1" } });
+  const tools = await rpc("tools/list");
+  const who = await rpc("tools/call", { name: "whoami", arguments: {} });
+  const docs = await fetch("/api/docs", { redirect: "manual" }).then((r) => r.type === "opaqueredirect" || r.status === 302);
+  return { endpoints: about.endpoints ?? [], mcp: about.links?.mcp, server: init.result?.serverInfo?.name, tools: (tools.result?.tools ?? []).map((t: { name: string }) => t.name), who: who.result?.structuredContent, docs };
+}) as { endpoints: Ep[]; mcp?: string; server?: string; tools: string[]; who?: { signed_in?: boolean }; docs: boolean };
+const reads = progs.endpoints.filter((e) => e.tool).map((e) => e.tool).sort();
+ok(progs.endpoints.length >= 3 && progs.mcp === "/api/mcp" && progs.server === "tinykit" && JSON.stringify(progs.tools.sort()) === JSON.stringify(reads) && progs.who?.signed_in === false && progs.docs,
+   `the API for programs: ${progs.endpoints.length} endpoints in about; /api/mcp answers as ${progs.server} with ${progs.tools.length} tools (${progs.tools.join(", ")}), whoami without a token is nobody; /api/docs goes to the page`);
+await page.goto(`${origin}/developers`, { waitUntil: "networkidle0" });
+for (let i = 0; i < 20 && !(await page.$('[data-k="endpoint"]')); i++) await sleep(250);
+const devPage = await page.evaluate(() => ({ steps: ["token", "mcp", "api", "endpoints"].filter((k) => document.querySelector(`[data-k="${k}"]`)).length,
+  mcpAt: [...document.querySelectorAll('[data-k="mcp"] code')].map((c) => c.textContent ?? ""), eps: document.querySelectorAll('[data-k="endpoint"]').length }));
+ok(devPage.steps === 4 && devPage.mcpAt.some((c) => c === `${origin}/api/mcp`) && devPage.mcpAt.some((c) => c.startsWith("claude mcp add --transport http ")) && devPage.eps === progs.endpoints.length,
+   `/developers: the token, the assistant (${devPage.mcpAt.length} lines to copy), calling it, and the ${devPage.eps} endpoints the API lists`);
 await page.goto(`${origin}/account`, { waitUntil: "networkidle0" });
 ok(/passkey/i.test(await text("main")), "the account page offers a passkey");
 // your files, signed out: a file picked through <tc-pick> is kept on this device, and opens

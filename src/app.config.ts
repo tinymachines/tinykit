@@ -39,6 +39,8 @@ export const APP: AppConfig = {
     { path: "/app", title: "This app", card: "plain", index: true, kicker: "app",
       description: "Install TinyKit on your phone or computer. It works offline." },
     { path: "/account", title: "Your account", card: "plain", index: false, kicker: "account", description: "Sign in to the TinyKit demo with a passkey." },
+    { path: "/developers", title: "Use it from a program", card: "plain", index: true, kicker: "from a program",
+      description: "An AI assistant (MCP), a script or a spreadsheet using TinyKit as you, with a token: how to get one, how to connect, and every endpoint of its API." },
     { path: "/files", title: "Your files", card: "plain", index: false, kicker: "files",
       description: "Your files, kept on this device and, signed in, in your account, so every device you sign in on has them." },
     { path: "/share", title: "Shared with TinyKit", card: "plain", index: false, kicker: "share",
@@ -63,6 +65,7 @@ export const APP: AppConfig = {
       { href: "/theme", title: "Themes", hint: "Colours, text size, the reading font." },
       { href: "/share", title: "Shared with TinyKit", hint: "What other apps sent here." },
       { href: "/app", title: "This app", hint: "Install it, and it works offline." },
+      { href: "/developers", title: "Use it from a program", hint: "An AI assistant or a script, with a token." },
     ] },
   ],
   shortcuts: [

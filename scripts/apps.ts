@@ -9,6 +9,8 @@
 //   bun run scripts/apps.ts add <path> [key=value ...]   name, site and what start from the app's src/app.config.ts
 //   bun run scripts/apps.ts set <id> key=value [...]
 //   bun run scripts/apps.ts rm <id>
+//   bun run scripts/apps.ts tm          the entries tm:// (tinymachines/public api/mcp_servers.json) needs for every app
+//                                       whose live API is an MCP server (kit v0.3.87): asked of each app's /api/v1/about
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
@@ -98,6 +100,20 @@ function show(m: AppManifest) {
   console.log(Bun.YAML.stringify(Object.fromEntries(KEYS.filter((k) => m[k] !== undefined).map((k) => [k, m[k]])), null, 2));
 }
 
+// tm:// reads an MCP server by its endpoint, over streamable HTTP, sending the Authorization header held in the
+// environment variable `auth` names (scheme and token, never written here): a read token minted for tm:// on the app.
+async function tm(apps: AppManifest[]) {
+  const out: Record<string, { endpoint: string; transport: string; what: string; auth: string }> = {};
+  const skipped: string[] = [];
+  for (const a of apps.filter((a) => a.site)) {
+    const about = await fetch(`${a.site}/api/v1/about`, { signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null) as { links?: { mcp?: string } } | null;
+    if (!about?.links?.mcp) { skipped.push(a.id); continue; }
+    out[a.id] = { endpoint: `${a.site}${about.links.mcp}`, transport: "streamable-http", what: a.what, auth: `KIT_${a.id.toUpperCase().replace(/-/g, "_")}_TOKEN` };
+  }
+  console.log(JSON.stringify(out, null, 1));
+  console.error(`${Object.keys(out).length} with MCP; not yet (no API, or a kit before v0.3.87): ${skipped.join(", ")}`);
+}
+
 function main([cmd, ...rest]: string[]) {
   const apps = loadApps();
   const find = (id?: string) => apps.find((a) => a.id === id) ?? (() => { throw new Error(`no app "${id}" (${apps.map((a) => a.id).join(", ")})`); })();
@@ -133,11 +149,13 @@ function main([cmd, ...rest]: string[]) {
       rmSync(file(find(rest[0]).id));
       console.log(`removed apps/${rest[0]}.yaml`);
       break;
+    case "tm":
+      return tm(apps);
     default:
-      throw new Error(`unknown command "${cmd}": list, show, add, set, rm`);
+      throw new Error(`unknown command "${cmd}": list, show, add, set, rm, tm`);
   }
 }
 
 if (import.meta.main) {
-  try { main(process.argv.slice(2)); } catch (e) { console.error((e as Error).message); process.exit(1); }
+  try { await main(process.argv.slice(2)); } catch (e) { console.error((e as Error).message); process.exit(1); }
 }
