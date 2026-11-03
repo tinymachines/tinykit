@@ -10,7 +10,17 @@
   .tk-kv dd { margin: 0; color: var(--ink2); }
   @media (max-width: 560px) { .tk-kv { grid-template-columns: 1fr; } .tk-kv dd { margin-bottom: 8px; } }
   .tk-apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
-  .tk-app { display: grid; gap: 4px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 6px; color: inherit; text-decoration: none; background: var(--ground); }
+  .tk-app { display: grid; gap: 4px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 6px; color: inherit; text-decoration: none; background: var(--ground); position: relative; grid-template-rows: auto auto 1fr auto; }
+  /* the badge (Home.tsx): the app's mark on its own theme's ground, and that theme and its family hue as chips; their
+     colours are the app's data (apps.json), not this theme's tokens, the way the family dots are the same everywhere */
+  .tk-app:has(.tk-plate) { padding-right: 62px; }
+  .tk-plate { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--sheet); display: grid; place-items: center; }
+  .tk-plate img { width: 30px; height: 30px; object-fit: contain; }
+  .tk-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; font: 500 12.5px/1 var(--sans); }
+  .tk-tags > span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px 4px 6px; border-radius: 999px; border: 1px solid var(--line); }
+  .tk-tags i { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+  .tk-fam { color: var(--ink2); background: var(--sheet); }
+  .tk-fam i { border: 1px solid var(--line); }
   a.tk-app:hover, a.tk-app:focus-visible { border-color: var(--ink); }
   .tk-app b { font: 600 20px/1.2 var(--disp); }
   .tk-app span { font: 15px/1.45 var(--sans); color: var(--ink2); }

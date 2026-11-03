@@ -11,7 +11,7 @@ page can read. Use it to see a piece before you use it, and as the reference app
 
 | Address | What |
 | --- | --- |
-| `/` | What the kit is, and the apps built on it, each with its commits in the last 60 days |
+| `/` | What the kit is, and the apps built on it, each with its commits in the last 60 days, its mark on the theme it opens in, and its hue in the Meatball Labs family |
 | `/zoo` | The widget zoo: 22 live specimens of everything the kit ships, each with the markup that drew it, read back from the page |
 | `/zoo/widgets` | The widget bench: the eight web components (ticker, day scrubber, dial, hold to confirm, compass, bubble level, gyroscope, accelerometer), each reporting what it read |
 | `/sensors` | The kit's sensor wall |
@@ -26,7 +26,9 @@ days, read from their git logs when the site is built (`scripts/data.sh`, to `pu
 Each app built on the kit has a manifest, `apps/<id>.yaml`, and that folder is the only list of them. A manifest holds
 what a person decides; the rest is read from the app's checkout at build time (`scripts/data.ts`, to
 `public/data/apps.json`): its commits in the last 60 days (only those touching its folder), the kit tag it pins, its
-last commit.
+last commit, its mark and the theme a new reader sees (`scripts/badge.ts`, from its `src/app.config.ts`; the mark is
+copied to `public/data/apps/<id>/`), and its hue in the Meatball Labs family (the meatball-labs checkout's
+`site/family/manifest.json`: the app's site, or that site's own `app.`, `beta.` or `www.` door).
 
 ```yaml
 id: hotbits                          # the file name

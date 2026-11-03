@@ -4,7 +4,25 @@ import { ShareButton } from "@tinymachines/kit/components/ShareButton";
 import { ReadAloud } from "@tinymachines/kit/components/ReadAloud";
 import { current, isDark, useTheme } from "@tinymachines/kit/lib/theme";
 import { app } from "@tinymachines/kit/app";
-import { useApps } from "../activity";
+import { useApps, type KitApp } from "../activity";
+
+// The app's mark on the ground of the theme it opens in, ringed in that theme's brand: the app as a new reader
+// first sees it. The theme itself in miniature (its name in its ink on its ground, its brand as a dot), and the app's
+// hue in the Meatball Labs family, where it has one. Colours here are the app's own data, not this page's tokens.
+function Badge({ a }: { a: KitApp }) {
+  const t = a.theme;
+  const mark = t?.dark && a.logoDark ? a.logoDark : a.logo;
+  if (!mark && !t && !a.family) return null;
+  return (
+    <>
+      {mark ? <span className="tk-plate" style={t ? { background: t.ground, borderColor: t.brand } : undefined}><img src={mark} alt="" width={32} height={32} /></span> : null}
+      <span className="tk-tags">
+        {t ? <span className="tk-theme" style={{ background: t.ground, color: t.ink, borderColor: t.sheet }} title={`Opens in ${t.name}`}><i style={{ background: t.brand }} />{t.name}</span> : null}
+        {a.family ? <span className="tk-fam" title={`${a.family.name}, its hue in the Meatball Labs family`}><i style={{ background: a.family.hex }} />{a.family.name}</span> : null}
+      </span>
+    </>
+  );
+}
 
 export default function Home() {
   useTheme();
@@ -58,6 +76,7 @@ export default function Home() {
                 <b>{a.name}</b>
                 <span>{a.what}</span>
                 <small>In development, no site yet{a.last ? ` · last commit ${a.last}` : ""}</small>
+                <Badge a={a} />
               </div>
             );
             const href = a.site === here ? "/" : a.site;
@@ -66,6 +85,7 @@ export default function Home() {
                 <b>{a.name}</b>
                 <span>{a.what}</span>
                 <small>{a.commits60} commits in the last 60 days{a.kit ? ` · kit ${a.kit}` : ""}</small>
+                <Badge a={a} />
               </a>
             );
           })}

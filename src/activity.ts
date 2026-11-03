@@ -20,7 +20,15 @@ export function useActivity(): Activity | null {
 }
 
 // public/data/apps.json (scripts/data.sh): the apps on the kit, from apps/*.yaml and their checkouts.
-export interface KitApp { id: string; name: string; site?: string; what: string; kit: string | null; commits60: number; last: string | null }
+export interface KitApp {
+  id: string; name: string; site?: string; what: string; kit: string | null; commits60: number; last: string | null;
+  /** the app's mark (its logo, and the one it draws for a dark theme), copied from its checkout to /data/apps/<id>/ */
+  logo: string | null; logoDark: string | null;
+  /** the theme a new reader of the app sees: its id and name, and enough of its colours to draw it small */
+  theme: { id: string; name: string; ground: string; sheet: string; ink: string; brand: string; dark: boolean } | null;
+  /** the app's hue in the Meatball Labs family (meatball.ai/family), if it has one */
+  family: { hue: string; name: string; hex: string; page: string; mark: string | null } | null;
+}
 export interface Apps { generated: string; kit: string | null; apps: KitApp[] }
 
 let pendingApps: Promise<Apps | null> | null = null;

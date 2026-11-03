@@ -3,11 +3,13 @@
 //   public/data/activity.json  commits a day over the last 60 days in the kit and every app on it (the bench's
 //                              scrubber and ticker, the zoo's bars), and each repo's count and newest tag
 //   public/data/apps.json      the apps Home lists: apps/*.yaml joined with what each checkout says (the kit tag it
-//                              pins, its commits in the last 60 days, its last commit)
+//                              pins, its commits in the last 60 days, its last commit, its mark and the theme it opens
+//                              in (scripts/badge.ts, the mark copied to public/data/apps/<id>/), its family hue
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { expand, loadApps } from "./apps";
+import { badge, family } from "./badge";
 
 const git = (path: string, ...args: string[]) => Bun.spawnSync(["git", "-C", path, ...args]).stdout.toString().trim();
 const OUT = resolve(import.meta.dir, "../public/data");
@@ -46,7 +48,8 @@ const apps = loadApps().map((m) => {
   const path = expand(m.path);
   const n = commits(path);
   repos[m.id] = { repo: repoOf(path), commits60: n, tag: git(path, "describe", "--tags", "--abbrev=0") || null };
-  return { id: m.id, name: m.name, site: m.site, what: m.what, show: m.show, kit: kitTag(path), commits60: n, last: git(path, "log", "-1", "--format=%cs", "--", ".") || null };
+  return { id: m.id, name: m.name, site: m.site, what: m.what, show: m.show, kit: kitTag(path), commits60: n, last: git(path, "log", "-1", "--format=%cs", "--", ".") || null,
+    ...badge(m.id, path, OUT), family: family(m.site) };
 });
 
 const generated = new Date().toISOString().replace(/\.\d+Z$/, "Z");
