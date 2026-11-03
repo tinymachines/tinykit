@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8-Bit Theme Zoo</title>
+<style>
+@font-face { font-family: "Silkscreen"; font-weight: 400; font-display: swap; src: url("fonts/silkscreen-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Silkscreen"; font-weight: 700; font-display: swap; src: url("fonts/silkscreen-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "VT323"; font-weight: 400; font-display: swap; src: url("fonts/vt323-latin-400-normal.woff2") format("woff2"); }
+/* Layout: full-width procedural chart on top, a two-column grid of widgets beneath, all driven by one palette */
+:root {
+  --deep: #462466; --mid: #5c94a8; --shallow: #9fd0e6; --foam: #c4e6f3;
+  --land: #8fa36a; --high: #f2b866; --peak: #c23b5a;
+  --outline: #1a1530; --label: #f6d79a; --pin: #e8384f; --route: #f7e9b8;
+  --bg: #1f2a2b; --panel: #2a2140; --ink: #e9e1f3; --muted: #a99cc0;
+  --font-display: "Silkscreen", "Courier New", monospace;
+  --font-body: "VT323", "Courier New", monospace;
+  color-scheme: dark;
+}
+body[data-zoo="night"] {
+  --deep: #0d1030; --mid: #1d3a6a; --shallow: #3d6fa8; --foam: #7fb0d8;
+  --land: #2f4a3a; --high: #5d6e4b; --peak: #c9d2e3;
+  --outline: #05060f; --label: #ffd66b; --pin: #ff4f6d; --route: #ffe9a8;
+  --bg: #090b18; --panel: #121733; --ink: #dfe6ff; --muted: #8790b8;
+}
+body[data-zoo="desert"] {
+  --deep: #1e3b5a; --mid: #2f7a8a; --shallow: #6cc3b5; --foam: #bfeadb;
+  --land: #e2c27a; --high: #c9853f; --peak: #7a3b2e;
+  --outline: #2b1a12; --label: #fff1c9; --pin: #d6402e; --route: #fff4d2;
+  --bg: #2a1d15; --panel: #3a281c; --ink: #fbeedb; --muted: #c9ab8a;
+}
+body[data-zoo="glacier"] {
+  --deep: #2b3f73; --mid: #4f7fb8; --shallow: #9cc7e8; --foam: #e3f2fb;
+  --land: #dfe8ee; --high: #a9b8c9; --peak: #6b7a9a;
+  --outline: #1b2238; --label: #ffffff; --pin: #ff6b4a; --route: #ffffff;
+  --bg: #141a2c; --panel: #1f2944; --ink: #eef4ff; --muted: #9fb0d0;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 21px; line-height: 1.2;
+  transition: background .2s;
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 20px; }
+
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance;
+  color: var(--label); text-shadow: 2px 0 0 var(--outline), -2px 0 0 var(--outline), 0 2px 0 var(--outline), 0 -2px 0 var(--outline), 3px 3px 0 var(--outline); }
+h1 { font-size: clamp(26px, 5vw, 40px); letter-spacing: 1px; }
+h2 { font-size: 17px; letter-spacing: .5px; }
+.sub { color: var(--muted); margin: 4px 0 0; }
+
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+button, .seg label {
+  font-family: var(--font-display); font-size: 13px; cursor: pointer;
+  background: var(--route); color: var(--outline);
+  border: 3px solid var(--outline); padding: 7px 11px;
+  box-shadow: 0 4px 0 var(--outline); border-radius: 0;
+  transition: transform .05s;
+}
+button:active, .seg label:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--outline); }
+button:focus-visible, .seg input:focus-visible + label, input:focus-visible, canvas:focus-visible, .col:focus-visible, .swatch:focus-visible {
+  outline: 3px dashed var(--pin); outline-offset: 3px;
+}
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg input:checked + label { background: var(--pin); color: var(--route); }
+
+.panel {
+  background: var(--panel); border: 4px solid var(--outline);
+  box-shadow: inset 0 0 0 3px var(--mid), 6px 6px 0 var(--outline);
+  padding: 16px; display: grid; gap: 12px; align-content: start; min-width: 0;
+}
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.note { color: var(--muted); font-size: 18px; margin: 0; }
+
+/* map */
+.map-frame { border: 4px solid var(--outline); background: var(--deep); line-height: 0; }
+#map { width: 100%; height: auto; display: block; image-rendering: pixelated; cursor: pointer; }
+
+/* dialog */
+.dialog {
+  background: var(--deep); border: 4px solid var(--route);
+  box-shadow: 0 0 0 4px var(--outline), inset 0 0 0 3px var(--outline);
+  padding: 14px 16px 18px; min-height: 140px; position: relative; cursor: pointer;
+}
+.speaker { font-family: var(--font-display); font-size: 12px; color: var(--outline); background: var(--label);
+  display: inline-block; padding: 3px 8px; margin-bottom: 8px; }
+#dlgText { font-size: 24px; color: var(--foam); min-height: 3.6em; margin: 0; }
+.caret { position: absolute; right: 14px; bottom: 8px; color: var(--label); font-family: var(--font-display); animation: blink 0.8s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* hud */
+.stat { display: grid; grid-template-columns: 112px 1fr 44px; gap: 10px; align-items: center; }
+.stat b { font-family: var(--font-display); font-size: 12px; font-weight: 700; color: var(--label); }
+.stat span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; padding: 3px; background: var(--outline); }
+.bar i { height: 16px; background: var(--deep); }
+.bar i.on { background: var(--c); box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), inset 0 3px 0 rgba(255,255,255,.25); }
+
+/* chart */
+.chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 190px;
+  padding: 10px; background: var(--deep); border: 3px solid var(--outline);
+  background-image: linear-gradient(var(--mid) 2px, transparent 2px); background-size: 100% 36px; background-position: 0 6px; }
+.col { display: flex; flex-direction: column-reverse; gap: 2px; height: 100%; cursor: pointer; }
+.col i { height: 14px; background: var(--land); border: 2px solid var(--outline); flex: none; }
+.col i.h { background: var(--high); } .col i.p { background: var(--peak); }
+.col:hover i, .col.sel i { filter: brightness(1.2); }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 0 13px;
+  font-family: var(--font-display); font-size: 11px; text-align: center; color: var(--muted); }
+#readout { font-variant-numeric: tabular-nums; }
+
+/* controls */
+.ctl { display: grid; gap: 6px; }
+.ctl > b { font-family: var(--font-display); font-size: 12px; color: var(--label); }
+.toggle { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.toggle input { position: absolute; opacity: 0; }
+.sw { width: 52px; height: 26px; background: var(--outline); padding: 3px; display: inline-block; flex: none; }
+.sw::after { content: ""; display: block; width: 20px; height: 20px; background: var(--muted); transition: transform .1s steps(2); }
+.toggle input:checked + .sw { background: var(--mid); }
+.toggle input:checked + .sw::after { transform: translateX(26px); background: var(--route); }
+.toggle input:focus-visible + .sw { outline: 3px dashed var(--pin); outline-offset: 3px; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; background: var(--outline); border: 3px solid var(--outline);
+  background-image: repeating-linear-gradient(90deg, var(--mid) 0 10px, var(--deep) 10px 12px); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 26px; background: var(--route); border: 3px solid var(--outline); box-shadow: 0 3px 0 var(--outline); }
+input[type=range]::-moz-range-thumb { width: 14px; height: 22px; background: var(--route); border: 3px solid var(--outline); border-radius: 0; }
+
+/* swatches */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.swatch { border: 3px solid var(--outline); background: var(--panel); padding: 0; text-align: left; box-shadow: 0 4px 0 var(--outline); }
+.swatch div { height: 34px; }
+.swatch span { display: block; padding: 4px 6px; font-family: var(--font-body); font-size: 16px; color: var(--ink); }
+
+/* prompt */
+textarea, input[type=text] {
+  width: 100%; font-family: var(--font-body); font-size: 19px; color: var(--ink);
+  background: var(--deep); border: 3px solid var(--outline); padding: 8px 10px; border-radius: 0;
+}
+textarea { min-height: 220px; resize: vertical; line-height: 1.15; }
+label.lbl { font-family: var(--font-display); font-size: 12px; color: var(--label); }
+
+#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); font-family: var(--font-display); font-size: 13px;
+  background: var(--label); color: var(--outline); border: 3px solid var(--outline); padding: 8px 14px; box-shadow: 4px 4px 0 var(--outline);
+  opacity: 0; pointer-events: none; transition: opacity .15s; }
+#toast.show { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) { .caret { animation: none; } * { transition: none !important; } }
+</style>
+</head>
+<body data-zoo="atlantic">
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>8-Bit Theme Zoo</h1>
+      <p class="sub">HD pixel-art widgets in plain HTML and JS. Pick a palette; every widget repaints.</p>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Palette">
+      <input type="radio" name="theme" id="t-atlantic" value="atlantic" checked><label for="t-atlantic">Atlantic</label>
+      <input type="radio" name="theme" id="t-night" value="night"><label for="t-night">Night watch</label>
+      <input type="radio" name="theme" id="t-desert" value="desert"><label for="t-desert">Desert sea</label>
+      <input type="radio" name="theme" id="t-glacier" value="glacier"><label for="t-glacier">Glacier</label>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Route map</h2>
+      <div class="row">
+        <button id="newWorld">New world</button>
+        <button id="replay">Replay route</button>
+      </div>
+    </div>
+    <div class="map-frame"><canvas id="map" width="960" height="600" tabindex="0" aria-label="Procedural pixel-art sea chart with a dotted route between three ports. Click for a new world."></canvas></div>
+    <p class="note" id="mapNote">Procedural coastline, Bayer-dithered depth bands, BFS sea route. Click the map to reroll.</p>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Dialog box</h2>
+      <div class="dialog" id="dialog" tabindex="0" role="button" aria-label="Advance dialog">
+        <span class="speaker" id="speaker">First mate</span>
+        <p id="dlgText" aria-live="polite"></p>
+        <span class="caret">&#9660;</span>
+      </div>
+      <p class="note">Click or press Enter to advance. HUD actions below write to it.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Voyage HUD</h2>
+      <div class="stat"><b>Hull</b><span class="bar" id="b-hull" style="--c: var(--land)"></span><span id="v-hull"></span></div>
+      <div class="stat"><b>Stores</b><span class="bar" id="b-stores" style="--c: var(--high)"></span><span id="v-stores"></span></div>
+      <div class="stat"><b>Morale</b><span class="bar" id="b-morale" style="--c: var(--pin)"></span><span id="v-morale"></span></div>
+      <div class="row">
+        <button data-act="sail">Hoist sails</button>
+        <button data-act="repair">Repair hull</button>
+        <button data-act="fish">Go fishing</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Log chart</h2><button id="reroll">Re-roll</button></div>
+      <div class="chart" id="chart" aria-label="Knots logged per day, example data"></div>
+      <div class="days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <p class="note" id="readout">Example data. Hover or tab to a column. One block is 2 knots.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Chart room controls</h2>
+      <div class="ctl">
+        <b><label for="sea">Sea level</label> <span id="seaVal"></span></b>
+        <input type="range" id="sea" min="0.46" max="0.66" step="0.01" value="0.56">
+      </div>
+      <label class="toggle"><input type="checkbox" id="optRoute" checked><span class="sw"></span>Show route</label>
+      <label class="toggle"><input type="checkbox" id="optDither" checked><span class="sw"></span>Ordered dithering</label>
+      <label class="toggle"><input type="checkbox" id="optGrid"><span class="sw"></span>Chart grid</label>
+      <div class="ctl">
+        <b>Ship speed</b>
+        <div class="seg" role="radiogroup" aria-label="Ship speed">
+          <input type="radio" name="speed" id="s1" value="220"><label for="s1">Slow</label>
+          <input type="radio" name="speed" id="s2" value="110" checked><label for="s2">Fair</label>
+          <input type="radio" name="speed" id="s3" value="40"><label for="s3">Gale</label>
+        </div>
+      </div>
+      <p class="note">These drive the route map above.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Palette</h2><button id="copyCss">Copy CSS</button></div>
+      <div class="swatches" id="swatches"></div>
+      <p class="note">Click a swatch to copy its hex.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Prompt builder</h2><button id="copyPrompt">Copy prompt</button></div>
+      <label class="lbl" for="scene">Your scene</label>
+      <input type="text" id="scene" value="a lighthouse keeper's cottage on a rocky headland at dusk, waves breaking below">
+      <label class="lbl" for="promptOut">Full prompt</label>
+      <textarea id="promptOut" readonly></textarea>
+    </section>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = n => getComputedStyle(document.body).getPropertyValue('--' + n).trim();
+const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 1300); };
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg || 'Copied'); }
+  catch { toast('Copy blocked. Select the text and copy it.'); }
+}
+
+/* ---------- MAP ---------- */
+const W = 192, H = 120, S = 5;
+const cv = $('#map'), ctx = cv.getContext('2d');
+const terrain = document.createElement('canvas'); terrain.width = W; terrain.height = H;
+const tctx = terrain.getContext('2d');
+const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v + .5) / 16);
+const PORTS = ['PORTHAVEN','KESTREL BAY','BRINEWICK','GULLROCK','TIDEMOOR','SALTMARSH','IRONCLIFF','COVE END','WRENSHORE','DUNMERE'];
+let seed = 7, world = null, anim = { t0: 0 };
+const opts = { route: true, dither: true, grid: false, sea: 0.56, speed: 110 };
+
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash(x, y, s) { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 2147483647); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+function vnoise(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y, s) { let f = 0, amp = .5, fr = 1; for (let o = 0; o < 5; o++) { f += amp * vnoise(x * fr, y * fr, s + o * 97); amp *= .5; fr *= 2.03; } return f / .97; }
+
+function buildWorld() {
+  const r = rng(seed);
+  const ang = r() * Math.PI * 2;
+  const elev = new Float32Array(W * H), land = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const bias = (Math.cos(ang) * (x / W - .5) + Math.sin(ang) * (y / H - .5)) * .7;
+    const e = fbm(x / 46, y / 46, seed) + bias;
+    elev[y * W + x] = e; land[y * W + x] = e > opts.sea ? 1 : 0;
+  }
+  // distance from land over sea (multi-source BFS)
+  const dist = new Int16Array(W * H).fill(-1), q = [];
+  for (let i = 0; i < W * H; i++) if (land[i]) { dist[i] = 0; q.push(i); }
+  for (let h = 0; h < q.length; h++) {
+    const i = q[h], x = i % W, y = (i / W) | 0;
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const j = ny * W + nx; if (dist[j] < 0) { dist[j] = dist[i] + 1; q.push(j); }
+    }
+  }
+  if (!q.length) dist.fill(40);
+  // ports and route
+  const ocean = new Uint8Array(W * H), oq = [];
+  for (let i = 0; i < W * H; i++) { const x = i % W, y = (i / W) | 0; if (!land[i] && (x === 0 || y === 0 || x === W - 1 || y === H - 1)) { ocean[i] = 1; oq.push(i); } }
+  for (let h = 0; h < oq.length; h++) { const i = oq[h], x = i % W, y = (i / W) | 0;
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (!land[j] && !ocean[j]) { ocean[j] = 1; oq.push(j); } } }
+  const coastal = []; for (let i = 0; i < W * H; i++) { const x = i % W, y = (i / W) | 0; if (ocean[i] && dist[i] === 1 && x > 8 && x < W - 8 && y > 10 && y < H - 6) coastal.push(i); }
+  let route = [], ports = [];
+  if (coastal.length > 3) {
+    const bfs = (src) => {
+      const par = new Int32Array(W * H).fill(-2), d = new Int32Array(W * H).fill(-1), qq = [src]; par[src] = -1; d[src] = 0;
+      for (let h = 0; h < qq.length; h++) {
+        const i = qq[h], x = i % W, y = (i / W) | 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue; const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          const j = ny * W + nx; if (land[j] || d[j] >= 0) continue;
+          d[j] = d[i] + 1; par[j] = i; qq.push(j);
+        }
+      }
+      return { par, d };
+    };
+    const pick = (b, lo, hi, avoid) => {
+      const far = i => Math.min(...avoid.map(a => Math.hypot(i % W - a % W, ((i / W) | 0) - ((a / W) | 0))));
+      let c = coastal.filter(i => b.d[i] >= lo && b.d[i] <= hi && far(i) > 35);
+      if (avoid.length > 1 && c.length > 3) c = c.sort((x, y) => far(y) - far(x)).slice(0, Math.ceil(c.length / 4));
+      if (!c.length) { let best = -1; for (const i of coastal) if (b.d[i] > (best < 0 ? -1 : b.d[best])) best = i; return best; }
+      return c[(r() * c.length) | 0];
+    };
+    const trace = (b, end) => { const p = []; for (let i = end; i >= 0; i = b.par[i]) p.push(i); return p.reverse(); };
+    const p0 = coastal[(r() * coastal.length) | 0];
+    const b0 = bfs(p0), p1 = pick(b0, 45, 100, [p0]);
+    if (p1 >= 0 && b0.d[p1] > 0) {
+      const b1 = bfs(p1), p2 = pick(b1, 40, 95, [p0, p1]);
+      route = trace(b0, p1);
+      ports = [p0, p1];
+      if (p2 >= 0 && b1.d[p2] > 0) { route = route.concat(trace(b1, p2).slice(1)); ports.push(p2); }
+    }
+  }
+  const names = PORTS.slice().sort(() => r() - .5).slice(0, 3);
+  world = { elev, land, dist, route, ports, names };
+}
+
+function paintTerrain() {
+  const C = {}; for (const k of ['deep','mid','shallow','foam','land','high','peak','outline']) C[k] = hex(css(k));
+  const img = tctx.createImageData(W, H), px = img.data;
+  const { elev, land, dist } = world;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, b = opts.dither ? BAYER[(y & 3) * 4 + (x & 3)] : .5;
+    let col;
+    if (land[i]) {
+      let coast = false;
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < W && ny < H && !land[ny * W + nx]) coast = true; }
+      const lv = (elev[i] - opts.sea) + (b - .5) * (opts.dither ? .05 : 0);
+      col = coast ? C.outline : lv < .12 ? C.land : lv < .2 ? C.high : (b > .5 || !opts.dither ? C.peak : C.high);
+    } else {
+      const shelf = (vnoise(x / 9, y / 9, seed + 5) - .5) * 7;
+      const lv = dist[i] + shelf * (dist[i] > 3 ? 1 : 0) + (opts.dither ? (b - .5) * 3.2 : 0);
+      col = lv < 1.6 ? C.foam : lv < 4.5 ? C.shallow : lv < 12 ? C.mid : C.deep;
+    }
+    px.set([col[0], col[1], col[2], 255], i * 4);
+  }
+  tctx.putImageData(img, 0, 0);
+}
+function hex(h) { h = h.replace('#', ''); return [0, 2, 4].map(o => parseInt(h.substr(o, 2), 16)); }
+
+const PIN = ["..XXXXX..",".XRRRRRX.","XRRRRRRRX","XRRXXXRRX","XRX...XRX","XRRXXXRRX","XRRRRRRRX",".XRRRRRX.","..XRRRX..","...XRX...","....X...."];
+function drawPin(px, py, u) {
+  const ox = px - 4.5 * u, oy = py - 11 * u;
+  PIN.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === '.') return;
+    ctx.fillStyle = ch === 'X' ? css('outline') : css('pin');
+    ctx.fillRect(Math.round(ox + x * u), Math.round(oy + y * u), u, u);
+  }));
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(Math.round(ox + 2 * u), Math.round(oy + 2 * u), u, u);
+}
+let placed = [];
+function drawLabel(text, x, y) {
+  ctx.font = '700 24px Silkscreen, monospace'; ctx.textBaseline = 'middle';
+  const w = ctx.measureText(text).width;
+  x = Math.max(10, Math.min(cv.width - w - 10, x)); y = Math.max(20, Math.min(cv.height - 20, y));
+  for (let tries = 0; tries < 6 && placed.some(r => x < r.x + r.w + 8 && x + w + 8 > r.x && Math.abs(y - r.y) < 34); tries++) y = y + (y < cv.height / 2 ? 36 : -36);
+  placed.push({ x, y, w });
+  ctx.fillStyle = css('outline');
+  for (const [dx, dy] of [[-3,0],[3,0],[0,-3],[0,3],[-3,-3],[3,3],[-3,3],[3,-3],[5,5],[4,5]]) ctx.fillText(text, x + dx, y + dy);
+  ctx.fillStyle = css('label'); ctx.fillText(text, x, y);
+}
+
+function frame(now) {
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(terrain, 0, 0, cv.width, cv.height);
+  if (opts.grid) {
+    ctx.fillStyle = 'rgba(255,255,255,.12)';
+    for (let x = 0; x < W; x += 16) ctx.fillRect(x * S, 0, 2, cv.height);
+    for (let y = 0; y < H; y += 16) ctx.fillRect(0, y * S, cv.width, 2);
+  }
+  const { route, ports, names } = world;
+  if (opts.route && route.length) {
+    const steps = []; for (let k = 3; k < route.length - 3; k += 5) steps.push(route[k]);
+    const per = opts.speed, total = steps.length;
+    const shown = reduced ? total : Math.min(total, Math.floor((now - anim.t0) / per));
+    for (let k = 0; k < shown; k++) {
+      const i = steps[k], x = (i % W) * S + S / 2, y = ((i / W) | 0) * S + S / 2;
+      const sz = 14;
+      ctx.fillStyle = css('outline'); ctx.fillRect(Math.round(x - sz / 2), Math.round(y - sz / 2), sz, sz);
+      ctx.fillStyle = css('route'); ctx.fillRect(Math.round(x - sz / 2) + 3, Math.round(y - sz / 2) + 3, sz - 6, sz - 6);
+    }
+    if (!reduced && shown < total && ((now / 150) | 0) % 2) {
+      const i = steps[shown], x = (i % W) * S, y = ((i / W) | 0) * S;
+      ctx.fillStyle = css('pin'); ctx.fillRect(x - 6, y - 6, 16, 16);
+    }
+    if (!reduced && now - anim.t0 > (total + 25) * per) anim.t0 = now;
+  }
+  placed = [];
+  ports.forEach((i, k) => {
+    const x = (i % W) * S + S / 2, y = ((i / W) | 0) * S + S / 2;
+    drawPin(x, y, 5);
+    const left = x > cv.width * .55;
+    ctx.font = '700 24px Silkscreen, monospace';
+    const w = ctx.measureText(names[k]).width;
+    drawLabel(names[k], left ? x - w - 34 : x + 32, y - 24);
+  });
+  requestAnimationFrame(frame);
+}
+
+function regen(newSeed) {
+  if (newSeed) seed = (Math.random() * 1e9) | 0;
+  buildWorld(); paintTerrain(); anim.t0 = performance.now();
+  $('#mapNote').textContent = world.ports.length
+    ? `World #${seed}: ${world.names.slice(0, world.ports.length).join(' to ')}, ${world.route.length} leagues of open water. Click the map to reroll.`
+    : `World #${seed} has no navigable coast at this sea level. Lower the sea or reroll.`;
+}
+
+/* ---------- DIALOG ---------- */
+const queue = [
+  ['First mate', 'Captain, the charts are drawn. Three ports, one route, and a sea the color of a grape soda.'],
+  ['First mate', 'Every pixel placed by hand. Well, by a hash function. Same thing at sea.'],
+  ['Navigator', 'Try the palette buttons up top. The whole ocean changes its mind.'],
+];
+let typing = null, full = '';
+function say(who, text) { queue.push([who, text]); if (!typing && !showing) next(); }
+let showing = false;
+function next() {
+  if (typing) { clearInterval(typing); typing = null; $('#dlgText').textContent = full; return; }
+  const item = queue.shift(); if (!item) { showing = false; return; }
+  showing = true;
+  $('#speaker').textContent = item[0]; full = item[1];
+  const el = $('#dlgText');
+  if (reduced) { el.textContent = full; return; }
+  let n = 0; el.textContent = '';
+  typing = setInterval(() => { n++; el.textContent = full.slice(0, n); if (n >= full.length) { clearInterval(typing); typing = null; } }, 28);
+}
+$('#dialog').addEventListener('click', next);
+$('#dialog').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
+
+/* ---------- HUD ---------- */
+const stats = { hull: 8, stores: 6, morale: 7 };
+function renderHud() {
+  for (const k in stats) {
+    $('#b-' + k).innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < stats[k] ? 'on' : ''}"></i>`).join('');
+    $('#v-' + k).textContent = stats[k] + '/10';
+  }
+}
+const clamp = v => Math.max(0, Math.min(10, v));
+const ACTS = {
+  sail:   () => { stats.morale = clamp(stats.morale + 2); stats.stores = clamp(stats.stores - 1); stats.hull = clamp(stats.hull - 1); return ['Bosun', 'Sails up! The crew sings badly but with conviction.']; },
+  repair: () => { stats.hull = clamp(stats.hull + 3); stats.stores = clamp(stats.stores - 2); return ['Carpenter', 'Patched the hull. Used the good planks. And some of the biscuits.']; },
+  fish:   () => { const c = 1 + ((Math.random() * 3) | 0); stats.stores = clamp(stats.stores + c); stats.morale = clamp(stats.morale - 1); return ['Cook', `Landed ${c} crate${c > 1 ? 's' : ''} of mackerel. Nobody is thrilled.`]; },
+};
+document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
+  const [who, line] = ACTS[b.dataset.act](); renderHud();
+  if (stats.stores === 0) say('Cook', 'The larder is empty, Captain. Go fishing.');
+  else say(who, line);
+}));
+
+/* ---------- CHART ---------- */
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+let knots = [12, 18, 9, 22, 16, 6, 20];
+function renderChart() {
+  const el = $('#chart'); el.innerHTML = '';
+  knots.forEach((k, d) => {
+    const col = document.createElement('div'); col.className = 'col'; col.tabIndex = 0;
+    col.setAttribute('aria-label', `${DAYS[d]}: ${k} knots`);
+    const n = Math.round(k / 2);
+    for (let b = 0; b < n; b++) { const i = document.createElement('i'); if (b >= 9) i.className = 'p'; else if (b >= 6) i.className = 'h'; col.appendChild(i); }
+    const show = () => { document.querySelectorAll('.col').forEach(c => c.classList.remove('sel')); col.classList.add('sel'); $('#readout').textContent = `${DAYS[d]}: ${k} knots logged. Week total ${knots.reduce((a, b) => a + b, 0)}.`; };
+    col.addEventListener('mouseenter', show); col.addEventListener('focus', show); col.addEventListener('click', show);
+    el.appendChild(col);
+  });
+}
+$('#reroll').addEventListener('click', () => { knots = knots.map(() => 4 + ((Math.random() * 19) | 0)); renderChart(); $('#readout').textContent = 'New example week. Hover or tab to a column.'; });
+
+/* ---------- CONTROLS ---------- */
+$('#sea').addEventListener('input', e => { opts.sea = +e.target.value; $('#seaVal').textContent = Math.round(opts.sea * 100); regen(false); });
+$('#optRoute').addEventListener('change', e => { opts.route = e.target.checked; anim.t0 = performance.now(); });
+$('#optDither').addEventListener('change', e => { opts.dither = e.target.checked; paintTerrain(); });
+$('#optGrid').addEventListener('change', e => { opts.grid = e.target.checked; });
+document.querySelectorAll('input[name=speed]').forEach(r => r.addEventListener('change', () => { opts.speed = +r.value; anim.t0 = performance.now(); }));
+$('#newWorld').addEventListener('click', () => regen(true));
+$('#replay').addEventListener('click', () => { anim.t0 = performance.now(); });
+cv.addEventListener('click', () => regen(true));
+cv.addEventListener('keydown', e => { if (e.key === 'Enter') regen(true); });
+
+/* ---------- PALETTE ---------- */
+const TOKENS = ['deep','mid','shallow','foam','land','high','peak','outline','label','pin','route','bg','panel','ink'];
+function renderSwatches() {
+  const el = $('#swatches'); el.innerHTML = '';
+  TOKENS.forEach(t => {
+    const v = css(t), b = document.createElement('button'); b.className = 'swatch';
+    b.innerHTML = `<div style="background:${v}"></div><span>${t}<br>${v}</span>`;
+    b.setAttribute('aria-label', `Copy ${t} ${v}`);
+    b.addEventListener('click', () => copy(v, `${t} ${v} copied`));
+    el.appendChild(b);
+  });
+}
+$('#copyCss').addEventListener('click', () => copy(':root {\n' + TOKENS.map(t => `  --${t}: ${css(t)};`).join('\n') + '\n}', 'CSS tokens copied'));
+
+/* ---------- PROMPT ---------- */
+const BASE = `HD 8-bit pixel art: high-resolution pixel art with crisp, hard-edged square pixels and no anti-aliasing, like a polished 16-bit console strategy game. Limited palette of about 16 colors: deep indigo-purple, muted teal, pale sky cyan, sage green, warm peach-orange, crimson-rose, cream, and near-black navy. Flat color fills with ordered Bayer and checkerboard dithering for every gradient and shadow. Bold 1-2 pixel near-black outlines around shapes. Chunky cream pixel-font lettering with a dark outline and hard drop shadow. Accents: red teardrop pin icons and cream square markers outlined in navy. Clean, readable composition, slightly muted retro colors. No blur, no soft gradients, no photorealism, no 3D rendering.`;
+function renderPrompt() { const s = $('#scene').value.trim(); $('#promptOut').value = BASE + (s ? `\n\nScene: ${s}.` : '\n\nScene: '); }
+$('#scene').addEventListener('input', renderPrompt);
+$('#copyPrompt').addEventListener('click', () => copy($('#promptOut').value, 'Prompt copied'));
+
+/* ---------- THEME ---------- */
+function setTheme(name, fromHash) {
+  if (!['atlantic','night','desert','glacier'].includes(name)) name = 'atlantic';
+  document.body.dataset.zoo = name; $('#t-' + name).checked = true;
+  if (!fromHash) try { history.replaceState(null, '', '#' + name); } catch {}
+  paintTerrain(); renderSwatches();
+}
+document.querySelectorAll('input[name=theme]').forEach(r => r.addEventListener('change', () => setTheme(r.value)));
+addEventListener('hashchange', () => setTheme(location.hash.slice(1), true));
+
+/* ---------- BOOT ---------- */
+$('#seaVal').textContent = Math.round(opts.sea * 100);
+buildWorld();
+document.body.dataset.zoo = (['atlantic','night','desert','glacier'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'atlantic');
+$('#t-' + document.body.dataset.zoo).checked = true;
+regen(false); renderSwatches(); renderHud(); renderChart(); renderPrompt(); next();
+requestAnimationFrame(t => { anim.t0 = t; frame(t); });
+})();
+</script>
+</body>
+</html>

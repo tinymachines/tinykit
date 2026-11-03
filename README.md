@@ -99,6 +99,8 @@ src/styles/           globals.css (the kit's sheets, in order) and tinykit.css (
 src/sw.ts             the kit's service worker; /api and /data pass straight through
 scripts/              apps.ts, data.sh (runs data.ts), check-site.ts (kit check runs it)
 deploy/               the nginx site and the API's systemd unit
+extensions/           standalone experiments beside the demo, not in its build (extensions/README.md); canvas/ is the
+                      8-bit theme zoo
 ```
 
 ## Updating the kit
