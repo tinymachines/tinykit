@@ -163,22 +163,27 @@ const head = process.env.KIT_LIVE_COMMIT || spawnSync("git", ["rev-parse", "--sh
 ok(own.health.ok === true && own.about.id === "tinykit" && own.about.site === "https://tinykit.tinymachines.ai" && own.about.commit === head && own.whoami.signed_in === false && own.docs === "TinyKit API",
    `TinyKit's own API: health, about (${own.about.id} at ${own.about.commit}, kitapi ${own.about.kitapi}), whoami (${JSON.stringify(own.whoami)}), docs "${own.docs}"`);
 // the API for programs (kit v0.3.87): about lists the endpoints, read from the routes; /api/mcp is an MCP server whose
-// tools are the reads, and a tool called with no token is nobody; /api/docs sends a browser to /developers, which says
-// how to get a token and connect an assistant, and draws every endpoint the API lists
+// tools are the reads, and a tool called with no token is nobody; /api/docs is the API's own guide (kit v0.3.101):
+// HTML to a browser, Markdown to a program, naming the MCP address and every endpoint; /developers is the same guide
+// inside the app, which says how to get a token and connect an assistant, and draws every endpoint the API lists
 type Ep = { method: string; path: string; scope: string; tool: string | null };
 const progs = await page.evaluate(async () => {
-  const about = await fetch("/api/v1/about", { cache: "no-store" }).then((r) => r.json()) as { endpoints?: Ep[]; links?: { mcp?: string } };
+  const about = await fetch("/api/v1/about", { cache: "no-store" }).then((r) => r.json()) as { endpoints?: Ep[]; links?: { mcp?: string; docs?: string; developers?: string } };
   const rpc = (method: string, params?: object) => fetch("/api/mcp", { method: "POST", credentials: "omit", headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) }) }).then((r) => r.json());
   const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "tinykit-check", version: "1" } });
   const tools = await rpc("tools/list");
   const who = await rpc("tools/call", { name: "whoami", arguments: {} });
-  const docs = await fetch("/api/docs", { redirect: "manual" }).then((r) => r.type === "opaqueredirect" || r.status === 302);
+  const md = await fetch("/api/docs", { headers: { accept: "*/*" } }).then(async (r) => ({ type: r.headers.get("content-type") ?? "", text: await r.text() }));
+  const html = await fetch("/api/docs", { headers: { accept: "text/html" } }).then(async (r) => ({ type: r.headers.get("content-type") ?? "", text: await r.text() }));
+  const docs = md.type.startsWith("text/markdown") && md.text.startsWith("# Use TinyKit from a program") && md.text.includes("/api/mcp") && md.text.includes("`GET /api/v1/about`")
+    && html.type.startsWith("text/html") && html.text.includes("<h1>Use TinyKit from a program</h1>") && !/<script/i.test(html.text)
+    && about.links?.docs === "/api/docs" && about.links?.developers === "/developers";
   return { endpoints: about.endpoints ?? [], mcp: about.links?.mcp, server: init.result?.serverInfo?.name, tools: (tools.result?.tools ?? []).map((t: { name: string }) => t.name), who: who.result?.structuredContent, docs };
 }) as { endpoints: Ep[]; mcp?: string; server?: string; tools: string[]; who?: { signed_in?: boolean }; docs: boolean };
 const reads = progs.endpoints.filter((e) => e.tool).map((e) => e.tool).sort();
 ok(progs.endpoints.length >= 3 && progs.mcp === "/api/mcp" && progs.server === "tinykit" && JSON.stringify(progs.tools.sort()) === JSON.stringify(reads) && progs.who?.signed_in === false && progs.docs,
-   `the API for programs: ${progs.endpoints.length} endpoints in about; /api/mcp answers as ${progs.server} with ${progs.tools.length} tools (${progs.tools.join(", ")}), whoami without a token is nobody; /api/docs goes to the page`);
+   `the API for programs: ${progs.endpoints.length} endpoints in about; /api/mcp answers as ${progs.server} with ${progs.tools.length} tools (${progs.tools.join(", ")}), whoami without a token is nobody; /api/docs is the API's own guide, Markdown to a program and HTML to a browser, named in about`);
 await page.goto(`${origin}/developers`, { waitUntil: "networkidle0" });
 for (let i = 0; i < 20 && !(await page.$('[data-k="endpoint"]')); i++) await sleep(250);
 const devPage = await page.evaluate(() => ({ steps: ["token", "mcp", "api", "endpoints"].filter((k) => document.querySelector(`[data-k="${k}"]`)).length,
