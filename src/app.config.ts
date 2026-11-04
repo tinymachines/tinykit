@@ -1,6 +1,7 @@
 // Who this app is: plain data, no kit code, so vite.config.ts can import it too (for the manifest and
 // /seo.json). src/app.ts hands it to the kit; main.tsx imports that first.
 import type { AppConfig } from "@tinymachines/kit/app";
+import { THEMES } from "./theme";
 
 declare const __APP_VERSION__: string;
 declare const __GIT_COMMIT__: string;
@@ -18,7 +19,7 @@ export const APP: AppConfig = {
   logoDark: "/logo-dark.svg",
   protocol: "web+tinykit",
   build,
-  theme: { default: "paper" },
+  theme: { default: "tinykit-paper", light: "tinykit-paper", dark: "tinykit-night", extra: THEMES },
   pages: [
     { path: "/", title: "TinyKit", card: "home", index: true, kicker: "the app kit, shown working",
       description: "The kit every tinymachines app is built on: the kiosk look, the frame and Menu, themes checked for contrast, install and offline, sharing with a QR code, passkey sign-in, and every sensor a web page can read. This site is a whole app on it." },
