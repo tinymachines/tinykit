@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1a1530">
+<title>World Grid</title>
+<style>
+@font-face { font-family: "Silkscreen"; font-weight: 400; font-display: swap; src: url("fonts/silkscreen-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Silkscreen"; font-weight: 700; font-display: swap; src: url("fonts/silkscreen-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "VT323"; font-weight: 400; font-display: swap; src: url("fonts/vt323-latin-400-normal.woff2") format("woff2"); }
+
+/* Layout: one fixed viewport; a world several screens wide slides under it; each filled cell is a port with a card.
+   The pixel sea chart and the route dots are low-res canvases scaled up inside the world, so they pan with it.
+   The oriole lives in the Cel Engine overlay on top and is steered by the host toward the current port's pin. */
+:root {
+  --deep: #462466; --mid: #5c94a8; --shallow: #9fd0e6; --foam: #c4e6f3;
+  --land: #8fa36a; --high: #f2b866; --peak: #c23b5a;
+  --outline: #1a1530; --label: #f6d79a; --pin: #e8384f; --route: #f7e9b8;
+  --panel: #2a2140; --panel-2: #342a4f; --ink: #e9e1f3; --muted: #a99cc0;
+  --cel-edge: #f7e9b8; --cel-vec: #9fd0e6; --cel-pivot: #e8384f;
+  --font-display: "Silkscreen", "Courier New", monospace;
+  --font-body: "VT323", "Courier New", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--outline); color: var(--ink); font-family: var(--font-body); font-size: 21px; line-height: 1.2; }
+
+#view { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#world { position: absolute; left: 0; top: 0; will-change: transform; }
+#world.snap { transition: transform 520ms cubic-bezier(.2, .9, .25, 1); }
+#sea, #trail { position: absolute; left: 0; top: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+
+.cell { position: absolute; padding: 9% 6% 7%; display: grid; }
+.card {
+  background: var(--panel); border: 4px solid var(--outline);
+  box-shadow: inset 0 0 0 3px var(--mid), 6px 6px 0 var(--outline);
+  padding: 14px 16px; display: grid; grid-template-rows: auto 1fr; gap: 12px; min-height: 0; overflow: hidden;
+  padding-top: max(14px, env(safe-area-inset-top, 0px));
+}
+.card h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(15px, 4vw, 20px); margin: 0; color: var(--label); letter-spacing: .5px;
+  text-shadow: 2px 0 0 var(--outline), -2px 0 0 var(--outline), 0 2px 0 var(--outline), 0 -2px 0 var(--outline), 3px 3px 0 var(--outline); text-wrap: balance; }
+.card h2 small { display: block; font-family: var(--font-body); font-weight: 400; font-size: 18px; color: var(--muted); text-shadow: none; letter-spacing: 0; margin-top: 4px; }
+.body { display: grid; gap: 10px; align-content: start; min-height: 0; overflow: auto; padding-bottom: 52px; }
+.note { color: var(--muted); margin: 0; font-size: 19px; }
+
+button {
+  font-family: var(--font-display); font-size: 12px; cursor: pointer;
+  background: var(--route); color: var(--outline);
+  border: 3px solid var(--outline); padding: 7px 10px; box-shadow: 0 4px 0 var(--outline); border-radius: 0;
+}
+button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--outline); }
+button:focus-visible, .chip:focus-visible, input:focus-visible { outline: 3px dashed var(--pin); outline-offset: 3px; }
+button.go { background: var(--pin); color: var(--route); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* pedal on the bench */
+.pedal { justify-self: center; width: min(62%, 190px); aspect-ratio: 3 / 4.6; background: var(--peak); border: 4px solid var(--outline);
+  box-shadow: inset -8px -8px 0 rgba(0,0,0,.25), inset 8px 8px 0 rgba(255,255,255,.12), 6px 6px 0 var(--outline);
+  display: grid; grid-template-rows: auto 1fr auto; padding: 10px; gap: 8px; }
+.knobs { display: flex; justify-content: space-around; }
+.knob { width: 26%; aspect-ratio: 1; background: var(--outline); position: relative; }
+.knob::after { content: ""; position: absolute; left: 50%; top: 4px; width: 4px; height: 40%; background: var(--route); transform-origin: 50% 90%; transform: translateX(-50%) rotate(var(--rot, 0deg)); }
+.plate { font-family: var(--font-display); font-size: 11px; color: var(--route); text-align: center; align-self: center; text-shadow: 2px 2px 0 var(--outline); }
+.stomp { justify-self: center; width: 36%; aspect-ratio: 1; border-radius: 50%; background: var(--high); border: 4px solid var(--outline); box-shadow: inset 0 -6px 0 rgba(0,0,0,.3); }
+.led { width: 12px; height: 12px; background: var(--pin); border: 2px solid var(--outline); box-shadow: 0 0 8px var(--pin); justify-self: end; }
+
+/* stats and bars */
+.stat { display: grid; grid-template-columns: 86px 1fr 44px; gap: 10px; align-items: center; }
+.stat b { font-family: var(--font-display); font-size: 11px; color: var(--label); }
+.stat span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; padding: 3px; background: var(--outline); }
+.bar i { height: 14px; background: var(--deep); }
+.bar i.on { background: var(--c); box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), inset 0 3px 0 rgba(255,255,255,.25); }
+
+/* parts bin */
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.chip { background: var(--panel-2); border: 3px solid var(--outline); box-shadow: 0 4px 0 var(--outline); padding: 8px; display: grid; gap: 6px; cursor: pointer; text-align: left; font-family: var(--font-body); font-size: 18px; color: var(--ink); }
+.chip.in { background: var(--land); color: var(--outline); }
+.chip .ic { height: 26px; background: var(--c); border: 2px solid var(--outline); width: 60%; }
+.chip .ic.round { border-radius: 50%; width: 26px; }
+.chip .ic.tall { width: 20px; height: 32px; }
+.chip small { display: block; color: inherit; opacity: .75; font-size: 16px; }
+
+/* circuit */
+.net { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 6px; background: var(--deep); border: 3px solid var(--outline); }
+.net i { aspect-ratio: 1; background: var(--panel); border: 2px solid var(--outline); display: block; }
+.net i.w { background: var(--route); } .net i.n { background: var(--pin); } .net i.g { background: var(--mid); }
+
+/* test rig */
+#scope { width: 100%; height: auto; display: block; image-rendering: pixelated; border: 3px solid var(--outline); background: var(--deep); }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; border: 3px solid var(--outline);
+  background: repeating-linear-gradient(90deg, var(--mid) 0 10px, var(--deep) 10px 12px); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 26px; background: var(--route); border: 3px solid var(--outline); box-shadow: 0 3px 0 var(--outline); }
+input[type=range]::-moz-range-thumb { width: 14px; height: 22px; background: var(--route); border: 3px solid var(--outline); border-radius: 0; }
+.ctl b { font-family: var(--font-display); font-size: 11px; color: var(--label); display: block; margin-bottom: 6px; }
+
+/* order desk */
+dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; }
+dt { color: var(--muted); } dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* fixed chrome */
+.edge { position: fixed; z-index: 5; background: var(--route); border: 3px solid var(--outline); box-shadow: 3px 3px 0 var(--outline);
+  width: 44px; height: 44px; display: grid; place-items: center; font-family: var(--font-display); font-size: 14px; color: var(--outline); opacity: .92; }
+.edge[hidden] { display: none; }
+#e-up { top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); }
+#e-down { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); }
+#e-left { left: calc(8px + env(safe-area-inset-left, 0px)); top: 50%; transform: translateY(-50%); }
+#e-right { right: calc(8px + env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); }
+
+#mini { position: fixed; z-index: 6; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  border: 3px solid var(--outline); box-shadow: 3px 3px 0 var(--outline); image-rendering: pixelated; width: 96px; height: 72px; touch-action: none; cursor: pointer; }
+#say { position: fixed; z-index: 6; left: calc(10px + env(safe-area-inset-left, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100% - 130px); background: var(--deep); border: 3px solid var(--route); box-shadow: 0 0 0 3px var(--outline);
+  padding: 6px 10px 8px; font-size: 19px; color: var(--foam); }
+#say b { display: block; font-family: var(--font-display); font-size: 10px; color: var(--outline); background: var(--label); width: max-content; padding: 2px 6px; margin-bottom: 3px; }
+#toast { position: fixed; z-index: 7; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  font-family: var(--font-display); font-size: 12px; background: var(--label); color: var(--outline); border: 3px solid var(--outline); padding: 8px 14px;
+  box-shadow: 4px 4px 0 var(--outline); opacity: 0; pointer-events: none; transition: opacity .15s; }
+#toast.show { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) { #world.snap { transition: none; } .cel-overlay { display: none; } #toast { transition: none; } }
+</style>
+</head>
+<body>
+<div id="view" aria-label="Pedal workshop. Swipe or use the arrow keys to move between stations.">
+  <div id="world">
+    <canvas id="sea" aria-hidden="true"></canvas>
+    <canvas id="trail" aria-hidden="true"></canvas>
+
+    <section class="cell" data-cell="1,1" data-name="BENCH" data-line="This is the bench. Your pedal sits here between trips.">
+      <div class="card">
+        <h2>The Bench<small>Fuzz Mk I, your current build</small></h2>
+        <div class="body">
+          <div class="pedal">
+            <div class="knobs"><span class="knob" style="--rot: -40deg"></span><span class="knob" style="--rot: 25deg"></span><span class="knob" style="--rot: 110deg"></span></div>
+            <div class="plate">FUZZ MK I</div>
+            <div class="stomp"></div>
+          </div>
+          <div class="stat"><b>Gain</b><span class="bar" style="--c: var(--pin)" data-fill="8"></span><span>8/10</span></div>
+          <div class="stat"><b>Tone</b><span class="bar" style="--c: var(--high)" data-fill="5"></span><span>5/10</span></div>
+          <div class="stat"><b>Parts</b><span class="bar" style="--c: var(--land)" data-fill="6" id="partsBar"></span><span id="partsN">6/10</span></div>
+          <p class="note">Left: circuit. Right: parts bin. Up: test rig. Down: order desk.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cell" data-cell="0,1" data-name="CIRCUIT" data-line="The circuit. Two transistors, one very angry signal.">
+      <div class="card">
+        <h2>Circuit<small>Two-stage fuzz, 6 by 6 netlist view</small></h2>
+        <div class="body">
+          <div class="net" id="net" aria-label="Circuit grid, example layout"></div>
+          <p class="note">Cream is wire, red is a node, teal is ground. Tap a cell to toggle wire. Example layout; the real editor goes here.</p>
+          <div class="row"><button id="netClear">Clear</button><button id="netSeed">Example</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cell" data-cell="2,1" data-name="PARTS" data-line="Parts bin. Tap what goes on the board.">
+      <div class="card">
+        <h2>Parts Bin<small>Tap to put a part on the board</small></h2>
+        <div class="body">
+          <div class="chips" id="chips"></div>
+          <p class="note" id="chipNote">6 of 10 on the board.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cell" data-cell="1,0" data-name="TEST RIG" data-line="Test rig. Turn the drive up and watch the wave flatten.">
+      <div class="card">
+        <h2>Test Rig<small>Input sine against the clipped output</small></h2>
+        <div class="body">
+          <canvas id="scope" width="192" height="96" aria-label="Oscilloscope, a sine wave and its clipped version"></canvas>
+          <div class="ctl"><b><label for="drive">Drive</label> <span id="driveVal">6</span></b><input type="range" id="drive" min="1" max="10" step="1" value="6"></div>
+          <div class="ctl"><b><label for="tone">Tone</label> <span id="toneVal">5</span></b><input type="range" id="tone" min="1" max="10" step="1" value="5"></div>
+          <p class="note">A placeholder: hard clipping at 1/drive. The Rust sim replaces this.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cell" data-cell="1,2" data-name="ORDER DESK" data-line="Order desk. When the board is done, it goes to the fab from here.">
+      <div class="card">
+        <h2>Order Desk<small>Send the board to the fab</small></h2>
+        <div class="body">
+          <dl>
+            <dt>Board</dt><dd>Fuzz Mk I, 2 layer, 48 by 36 mm</dd>
+            <dt>Parts</dt><dd id="orderParts">6 placed</dd>
+            <dt>Quantity</dt><dd>5 boards</dd>
+            <dt>Finish</dt><dd>HASL, green mask, cream silk</dd>
+          </dl>
+          <div class="row"><button class="go" id="order">Send to fab</button><button id="orderBack">Back to bench</button></div>
+          <p class="note">Nothing is sent from this prototype.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<button class="edge" id="e-up" data-dir="0,-1" aria-label="Go up">&#9650;</button>
+<button class="edge" id="e-down" data-dir="0,1" aria-label="Go down">&#9660;</button>
+<button class="edge" id="e-left" data-dir="-1,0" aria-label="Go left">&#9664;</button>
+<button class="edge" id="e-right" data-dir="1,0" aria-label="Go right">&#9654;</button>
+<canvas id="mini" width="48" height="36" aria-label="Minimap. Tap a station to travel there."></canvas>
+<div id="say" aria-live="polite"><b>Oriole</b><span id="sayText">Welcome aboard. Swipe to look around.</span></div>
+<div id="toast" role="status"></div>
+
+<script src="../../docs/cel-engine/cel-engine.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = n => getComputedStyle(document.body).getPropertyValue('--' + n).trim();
+const hex = h => { h = h.replace('#', ''); return [0, 2, 4].map(o => parseInt(h.substr(o, 2), 16)); };
+
+/* ---------- the grid ---------- */
+const COLS = 3, ROWS = 3;
+const cells = {};
+document.querySelectorAll('.cell').forEach(el => {
+  const [c, r] = el.dataset.cell.split(',').map(Number);
+  cells[`${c},${r}`] = { c, r, el, name: el.dataset.name, line: el.dataset.line };
+  el.style.left = (c * 100 / COLS) + '%'; el.style.top = (r * 100 / ROWS) + '%';
+  el.style.width = (100 / COLS) + '%'; el.style.height = (100 / ROWS) + '%';
+});
+const at = (c, r) => cells[`${c},${r}`];
+let cur = at(1, 1);
+
+const view = $('#view'), world = $('#world');
+let VW = 0, VH = 0;
+function layout() {
+  VW = view.clientWidth; VH = view.clientHeight;
+  world.style.width = (COLS * VW) + 'px'; world.style.height = (ROWS * VH) + 'px';
+  paintSea();
+  place(0, 0, false);
+}
+function place(dx, dy, snap) {
+  world.classList.toggle('snap', snap && !reduced);
+  world.style.transform = `translate3d(${-cur.c * VW + dx}px, ${-cur.r * VH + dy}px, 0)`;
+}
+
+/* ---------- the sea chart under everything ---------- */
+const CW = 96; let CH = 60;
+const sea = $('#sea'), sctx = sea.getContext('2d');
+const trail = $('#trail'), tctx = trail.getContext('2d');
+const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v + .5) / 16);
+const seed = 1977;
+function hash(x, y, s) { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 2147483647); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+function vnoise(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y, s) { let f = 0, amp = .5, fr = 1; for (let o = 0; o < 5; o++) { f += amp * vnoise(x * fr, y * fr, s + o * 97); amp *= .5; fr *= 2.03; } return f / .97; }
+const pinAt = (cell) => ({ x: cell.c * CW + Math.round(CW * .1), y: cell.r * CH + Math.round(CH * .12) });
+
+function paintSea() {
+  CH = Math.max(40, Math.round(CW * VH / VW));
+  const W = COLS * CW, H = ROWS * CH;
+  sea.width = trail.width = W; sea.height = trail.height = H;
+  const C = {}; for (const k of ['deep','mid','shallow','foam','land','high','peak','outline']) C[k] = hex(css(k));
+  // ports are land; a cell with no station is open sea
+  const elev = new Float32Array(W * H), land = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const c = Math.floor(x / CW), r = Math.floor(y / CH), port = !!at(c, r);
+    const ux = (x % CW) / CW - .5, uy = (y % CH) / CH - .5, rad = Math.hypot(ux * 1.1, uy * 1.3);
+    const e = fbm(x / 22, y / 22, seed) * .55 + (port ? .62 - rad * .9 : .18 - rad * .2);
+    elev[y * W + x] = e; land[y * W + x] = e > .5 ? 1 : 0;
+  }
+  const dist = new Int16Array(W * H).fill(-1), q = [];
+  for (let i = 0; i < W * H; i++) if (land[i]) { dist[i] = 0; q.push(i); }
+  for (let h = 0; h < q.length; h++) { const i = q[h], x = i % W, y = (i / W) | 0;
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (dist[j] < 0) { dist[j] = dist[i] + 1; q.push(j); } } }
+  const img = sctx.createImageData(W, H), px = img.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, b = BAYER[(y & 3) * 4 + (x & 3)]; let col;
+    if (land[i]) {
+      let coast = false;
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < W && ny < H && !land[ny * W + nx]) coast = true; }
+      const lv = elev[i] - .5 + (b - .5) * .04;
+      col = coast ? C.outline : lv < .09 ? C.land : lv < .17 ? C.high : (b > .5 ? C.peak : C.high);
+    } else {
+      const lv = dist[i] + (vnoise(x / 7, y / 7, seed + 5) - .5) * 5 * (dist[i] > 3 ? 1 : 0) + (b - .5) * 3;
+      col = lv < 1.6 ? C.foam : lv < 4 ? C.shallow : lv < 9 ? C.mid : C.deep;
+    }
+    px.set([col[0], col[1], col[2], 255], i * 4);
+  }
+  sctx.putImageData(img, 0, 0);
+  // pins at every port
+  const PIN = ["..XXX..", ".XRRRX.", "XRRXRRX", "XRRRRRX", ".XRRRX.", "..XRX..", "...X..."];
+  for (const cell of Object.values(cells)) {
+    const p = pinAt(cell);
+    PIN.forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch === '.') return; sctx.fillStyle = ch === 'X' ? css('outline') : css('pin'); sctx.fillRect(p.x - 3 + xx, p.y - 6 + yy, 1, 1); }));
+  }
+  drawMini();
+}
+
+/* route dots between two ports, revealed over time */
+let route = null;
+function startRoute(a, b) {
+  const pa = pinAt(a), pb = pinAt(b), n = Math.max(6, Math.round(Math.hypot(pb.x - pa.x, pb.y - pa.y) / 5));
+  const pts = []; for (let k = 1; k < n; k++) { const t = k / n; pts.push({ x: Math.round(pa.x + (pb.x - pa.x) * t), y: Math.round(pa.y + (pb.y - pa.y) * t) }); }
+  route = { pts, t0: performance.now(), dur: 480 };
+}
+function drawTrail(now) {
+  tctx.clearRect(0, 0, trail.width, trail.height);
+  if (!route) return;
+  const shown = reduced ? route.pts.length : Math.floor(((now - route.t0) / route.dur) * route.pts.length);
+  route.pts.slice(0, shown).forEach(p => { tctx.fillStyle = css('outline'); tctx.fillRect(p.x - 2, p.y - 2, 4, 4); tctx.fillStyle = css('route'); tctx.fillRect(p.x - 1, p.y - 1, 2, 2); });
+  if (now - route.t0 > route.dur + 2600) { route.fade ??= now; const a = 1 - Math.min(1, (now - route.fade) / 600); trail.style.opacity = a; if (a <= 0) { route = null; trail.style.opacity = 1; } }
+}
+
+/* ---------- minimap ---------- */
+const mini = $('#mini'), mctx = mini.getContext('2d');
+function drawMini() {
+  const w = mini.width / COLS, h = mini.height / ROWS;
+  mctx.fillStyle = css('deep'); mctx.fillRect(0, 0, mini.width, mini.height);
+  for (const cell of Object.values(cells)) {
+    mctx.fillStyle = cell === cur ? css('pin') : css('land');
+    mctx.fillRect(cell.c * w + 2, cell.r * h + 2, w - 4, h - 4);
+    mctx.fillStyle = css('outline'); mctx.fillRect(cell.c * w + 2, cell.r * h + h - 5, w - 4, 1);
+  }
+  const b = cur; mctx.strokeStyle = css('route'); mctx.lineWidth = 1; mctx.strokeRect(b.c * w + .5, b.r * h + .5, w - 1, h - 1);
+}
+mini.addEventListener('click', e => {
+  const r = mini.getBoundingClientRect(), c = Math.floor((e.clientX - r.left) / r.width * COLS), rr = Math.floor((e.clientY - r.top) / r.height * ROWS);
+  const t = at(c, rr); if (t && t !== cur) go(t);
+});
+
+/* ---------- travel ---------- */
+let busy = false;
+function go(to) {
+  if (busy || !to) return;
+  busy = true;
+  const from = cur; cur = to;
+  startRoute(from, to);
+  place(0, 0, true);
+  drawMini(); edges();
+  say(to.line);
+  bird && bird.transition('free');
+  setTimeout(() => { busy = false; }, reduced ? 0 : 540);
+}
+function step(dc, dr) { const t = at(cur.c + dc, cur.r + dr); if (t) go(t); else nudge(dc, dr); }
+function nudge(dc, dr) { if (reduced) return; place(-dc * 28, -dr * 28, true); setTimeout(() => place(0, 0, true), 140); toast('Open sea that way'); }
+function edges() { for (const b of document.querySelectorAll('.edge')) { const [dc, dr] = b.dataset.dir.split(',').map(Number); b.hidden = !at(cur.c + dc, cur.r + dr); } }
+document.querySelectorAll('.edge').forEach(b => b.addEventListener('click', () => { const [dc, dr] = b.dataset.dir.split(',').map(Number); step(dc, dr); }));
+addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea')) return;
+  const m = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] }[e.key];
+  if (m) { e.preventDefault(); step(...m); }
+});
+
+/* thumb: drag follows the finger, resists toward open sea, then snaps by distance or flick */
+let drag = null;
+view.addEventListener('pointerdown', e => {
+  if (busy || e.target.closest('button, input, .chip, .cel-hit, #mini')) return;
+  drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), dx: 0, dy: 0, axis: null, samples: [] };
+  view.setPointerCapture(e.pointerId); world.classList.remove('snap');
+});
+view.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  let dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  if (!drag.axis && Math.hypot(dx, dy) > 10) drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+  if (drag.axis === 'x') dy = 0; else if (drag.axis === 'y') dx = 0; else return;
+  const dc = Math.sign(-dx), dr = Math.sign(-dy);
+  if (dx && !at(cur.c + dc, cur.r)) dx *= .25;
+  if (dy && !at(cur.c, cur.r + dr)) dy *= .25;
+  drag.dx = dx; drag.dy = dy;
+  drag.samples.push({ t: performance.now(), x: e.clientX, y: e.clientY }); if (drag.samples.length > 6) drag.samples.shift();
+  place(dx, dy, false);
+});
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  const s0 = d.samples[0], s1 = d.samples[d.samples.length - 1];
+  const vx = s0 && s1 && s1.t > s0.t ? (s1.x - s0.x) / (s1.t - s0.t) : 0, vy = s0 && s1 && s1.t > s0.t ? (s1.y - s0.y) / (s1.t - s0.t) : 0;
+  if (d.axis === 'x' && (Math.abs(d.dx) > VW * .22 || Math.abs(vx) > .6)) { const t = at(cur.c + Math.sign(-(d.dx || -vx)), cur.r); if (t) return go(t); }
+  if (d.axis === 'y' && (Math.abs(d.dy) > VH * .18 || Math.abs(vy) > .6)) { const t = at(cur.c, cur.r + Math.sign(-(d.dy || -vy))); if (t) return go(t); }
+  place(0, 0, true);
+}
+view.addEventListener('pointerup', endDrag); view.addEventListener('pointercancel', endDrag);
+
+/* ---------- the oriole ---------- */
+let bird = null, engine = null;
+if (window.CelEngine && !reduced) {
+  // a root path the host steers: fly toward ch.goal, perch when there
+  CelEngine.paths.escort = (c, env, dt, p, ch) => {
+    const g = ch.goal; if (!g) return c;
+    const dx = g.x - c.x, dy = g.y - c.y, d = Math.hypot(dx, dy);
+    const k = Math.pow(.86, dt);
+    let vx = c.vx * k + dx * .016 * dt, vy = c.vy * k + dy * .016 * dt;
+    const s = Math.hypot(vx, vy), max = p.max ?? 9; if (s > max) { vx *= max / s; vy *= max / s; }
+    return CelEngine.paths.fly({ ...c, vx, vy }, env, dt, { ...p, drag: 1 }, ch);
+  };
+  CelEngine.paths.perch = (c, env, dt, p, ch) => {
+    const g = ch.goal; if (!g) return c;
+    return { ...c, x: g.x, y: g.y, vx: 0, vy: 0, air: 0, th: 0, face: 1 };
+  };
+  (async () => {
+    try {
+      engine = new CelEngine({ track: '.card' });
+      const def = await engine.load('../../docs/cel-engine/oriole.cel.json');
+      def.paths.escort = { fn: 'escort', mask: 'flight', max: 9 };
+      def.paths.perch = { fn: 'perch', mask: 'ground' };
+      bird = engine.spawn(def, { x: VW * .5, y: VH * .3 });
+      bird.setPath('escort');
+      engine.start();
+      bird.on('tap', () => say(pick(['Hey.', 'Careful, I bite.', 'The fab is down from the bench.', 'Swipe. Go on.'])));
+      bird.on('state', st => { if (st === 'free') bird.setPath('escort'); });
+    } catch (e) { console.warn('oriole stayed home', e); }
+  })();
+}
+function pick(a) { return a[(Math.random() * a.length) | 0]; }
+function steerBird() {
+  if (!bird) return;
+  const r = cur.el.querySelector('.card').getBoundingClientRect();
+  bird.goal = { x: r.left + 34, y: r.top - 6 };
+  const c = bird.c, d = Math.hypot(bird.goal.x - c.x, bird.goal.y - c.y);
+  if (bird.sm.name === 'free') {
+    if (d < 5 && bird.pathName === 'escort' && !busy) bird.setPath('perch');
+    else if ((d > 12 || busy) && bird.pathName === 'perch') bird.setPath('escort');
+  }
+}
+
+/* ---------- panels ---------- */
+let lastSay = 0;
+function say(t) { $('#sayText').textContent = t; lastSay = performance.now(); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 1100); }
+document.querySelectorAll('.bar[data-fill]').forEach(b => fillBar(b, +b.dataset.fill));
+function fillBar(b, n) { b.innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); }
+
+// parts
+const PARTS = [
+  ['2N3904', 'NPN transistor', 'peak', 'tall', true], ['2N3904', 'NPN transistor', 'peak', 'tall', true],
+  ['100k', 'resistor', 'high', '', true], ['470', 'resistor', 'high', '', true],
+  ['2.2uF', 'cap, film', 'shallow', 'round', true], ['10uF', 'cap, electrolytic', 'shallow', 'tall', true],
+  ['500k', 'pot, gain', 'land', 'round', false], ['100k', 'pot, tone', 'land', 'round', false],
+  ['1/4 in', 'jack, in and out', 'mid', '', false], ['3 mm', 'LED, red', 'pin', 'round', false],
+];
+const chips = $('#chips');
+PARTS.forEach((p, i) => {
+  const b = document.createElement('button'); b.className = 'chip' + (p[4] ? ' in' : ''); b.dataset.i = i;
+  b.innerHTML = `<span class="ic ${p[3]}" style="--c: var(--${p[2]})"></span>${p[0]}<small>${p[1]}</small>`;
+  b.setAttribute('aria-pressed', p[4]);
+  b.addEventListener('click', () => { p[4] = !p[4]; b.classList.toggle('in', p[4]); b.setAttribute('aria-pressed', p[4]); parts(); });
+  chips.appendChild(b);
+});
+function parts() {
+  const n = PARTS.filter(p => p[4]).length;
+  fillBar($('#partsBar'), n); $('#partsN').textContent = n + '/10'; $('#chipNote').textContent = `${n} of 10 on the board.`; $('#orderParts').textContent = n + ' placed';
+}
+
+// circuit
+const SEEDNET = 'w.wwww/n.w..w/wwwwnw/w..g.w/wnww.w/g....g';
+const net = $('#net');
+function buildNet(s) {
+  net.innerHTML = '';
+  s.split('/').join('').split('').forEach(ch => {
+    const i = document.createElement('i'); i.tabIndex = 0; i.className = { w: 'w', n: 'n', g: 'g' }[ch] || '';
+    const tog = () => { i.className = i.className ? '' : 'w'; };
+    i.addEventListener('click', tog); i.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
+    net.appendChild(i);
+  });
+}
+buildNet(SEEDNET);
+$('#netSeed').addEventListener('click', () => buildNet(SEEDNET));
+$('#netClear').addEventListener('click', () => buildNet('......'.repeat(6).split('').join('').match(/.{6}/g).join('/')));
+
+// scope
+const scope = $('#scope'), xctx = scope.getContext('2d');
+let drive = 6, tone = 5;
+$('#drive').addEventListener('input', e => { drive = +e.target.value; $('#driveVal').textContent = drive; });
+$('#tone').addEventListener('input', e => { tone = +e.target.value; $('#toneVal').textContent = tone; });
+function drawScope(now) {
+  const W = scope.width, H = scope.height, ph = now / 400;
+  xctx.fillStyle = css('deep'); xctx.fillRect(0, 0, W, H);
+  xctx.fillStyle = css('outline'); for (let x = 0; x < W; x += 16) xctx.fillRect(x, 0, 1, H); for (let y = 0; y < H; y += 16) xctx.fillRect(0, y, W, 1);
+  const clip = 1 / drive, soft = tone / 10;
+  for (let x = 0; x < W; x++) {
+    const v = Math.sin(x / 14 + ph);
+    let o = Math.max(-clip, Math.min(clip, v)) / clip; o = o * (1 - soft) + Math.tanh(v * drive) * soft;
+    xctx.fillStyle = css('mid'); xctx.fillRect(x, Math.round(H / 2 - v * 34), 1, 2);
+    xctx.fillStyle = css('label'); xctx.fillRect(x, Math.round(H / 2 - o * 34), 1, 3);
+  }
+}
+
+// order
+$('#order').addEventListener('click', () => { toast('Order queued (not really)'); say('Off it goes. Five boards, cream silkscreen. Nice.'); });
+$('#orderBack').addEventListener('click', () => go(at(1, 1)));
+
+/* ---------- loop ---------- */
+function frame(now) {
+  drawTrail(now);
+  steerBird();
+  if (cur.name === 'TEST RIG' || !drawScope.once) { drawScope(now); drawScope.once = true; }
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', layout);
+layout(); edges(); parts();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
