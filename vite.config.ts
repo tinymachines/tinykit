@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { execSync } from "child_process";
-import { readFileSync } from "fs";
+import { cpSync, readFileSync } from "fs";
 import { APP } from "./src/app.config";
 
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8"));
@@ -23,13 +23,17 @@ export default defineConfig({
     react(),
     // /seo.json: the page table for an account service that sends each address its own head
     { name: "kit-seo-json", apply: "build", generateBundle() { this.emitFile({ type: "asset", fileName: "seo.json", source: JSON.stringify({ site: APP.site, name: APP.name, pages: APP.pages }) }); } },
+    // the extensions (extensions/README.md) ride along as they are: plain pages copied into dist/ at the end of the
+    // build, served by nginx from the same root, outside the bundle, the service worker's precache (globIgnores
+    // below) and its shell (src/sw.ts passes /extensions and /docs). world/ fetches Cel Engine from docs/cel-engine.
+    { name: "tinykit-extensions", apply: "build", closeBundle() { for (const d of ["extensions", "docs/cel-engine"]) cpSync(d, `dist/${d}`, { recursive: true }); } },
     VitePWA({
       strategies: "injectManifest",
       srcDir: "src",
       filename: "sw.ts",
       registerType: "prompt",
       injectRegister: false,
-      injectManifest: { globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,wasm,json}"], maximumFileSizeToCacheInBytes: 50 * 1024 * 1024 },
+      injectManifest: { globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,wasm,json}"], globIgnores: ["**/node_modules/**", "extensions/**", "docs/**"], maximumFileSizeToCacheInBytes: 50 * 1024 * 1024 },
       manifest: {
         name: `${APP.name}: ${APP.tagline}`,
         short_name: APP.name,

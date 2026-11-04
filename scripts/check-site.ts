@@ -2,8 +2,8 @@
 // no error and the frame carries the name and the mark; the Menu lists the doors; Home lists every app in apps.json
 // (apps/*.yaml) with its commits and kit tag; the zoo renders every specimen with its markup read back; the busy portal
 // covers and settles; every widget on the bench is a defined custom element and the scrubber has the real data; the
-// sensors page has its tiles; the account service answers and offers passkeys; a theme pick survives a reload; the app
-// opens offline. Ends in ALL OK or a failure.
+// sensors page has its tiles; the account service answers and offers passkeys; the extensions (world, canvas) are
+// served beside the app with Cel Engine from /docs; a theme pick survives a reload; the app opens offline. Ends in ALL OK or a failure.
 //   bun run scripts/check-site.ts [origin]      default http://127.0.0.1:4441
 import { sun } from "@tinymachines/kit/lib/sky";
 import puppeteer, { type Page } from "puppeteer-core";
@@ -220,6 +220,29 @@ await page.goto(`${origin}/files`, { waitUntil: "networkidle0" });
 rows = [];
 for (let i = 0; i < 40 && !rows.some((r) => r.startsWith("shared note.txt")); i++) { await sleep(250); rows = await page.evaluate(() => [...document.querySelectorAll(".kfiles li .open")].map((b) => b.textContent ?? "")); }
 ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join("; ")})`);
+// 5. the extensions (extensions/README.md): plain pages copied into dist/ beside the app and served from the same
+// root, outside the bundle and the shell. world/ boots Cel Engine from docs/cel-engine (that copy is live too), the
+// oriole is on the page, and an arrow key travels to another station with the bird following; canvas/ draws its sea
+// chart in more than a few colours. Neither scrolls sideways on a phone, and neither raises an error.
+{
+  await page.goto(`${origin}/extensions/world/`, { waitUntil: "networkidle0" }); await sleep(800);
+  const cel = () => page.evaluate(() => document.querySelector("svg.cel-overlay g.cel-char")?.getAttribute("transform") ?? "");
+  const w0 = await page.evaluate(() => ({ title: document.title, cells: document.querySelectorAll(".cell").length, said: document.getElementById("sayText")?.textContent ?? "", wide: document.documentElement.scrollWidth > document.documentElement.clientWidth }));
+  const before = await cel();
+  await page.keyboard.press("ArrowUp"); await sleep(700);
+  const w1 = await page.evaluate(() => ({ said: document.getElementById("sayText")?.textContent ?? "", hidden: [...document.querySelectorAll<HTMLButtonElement>(".edge")].filter((b) => b.hidden).map((b) => b.id) }));
+  const after = await cel();
+  const def = await page.evaluate(async () => { const r = await fetch("../../docs/cel-engine/oriole.cel.json"); return r.ok ? Object.keys((await r.json()) as object).length : 0; });
+  ok(w0.title === "World Grid" && w0.cells === 5 && !w0.wide && !!before && after !== before && /^Test rig\./.test(w1.said) && w1.hidden.includes("e-up") && def > 3,
+     `extensions/world: ${w0.cells} stations, the oriole on the page and moving, ArrowUp reaches the test rig ("${w1.said.slice(0, 30)}", ${w1.hidden.length} edges to open sea hidden), Cel Engine served from /docs (${def} keys)`);
+  await page.goto(`${origin}/extensions/canvas/`, { waitUntil: "networkidle0" }); await sleep(600);
+  const c0 = await page.evaluate(() => { const cv = document.querySelector<HTMLCanvasElement>("canvas#map"); if (!cv) return { colours: 0, wide: true, zoo: "" };
+    const d = cv.getContext("2d")!.getImageData(0, 0, cv.width, cv.height).data, seen = new Set<number>();
+    for (let i = 0; i < d.length; i += 4) seen.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
+    return { colours: seen.size, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth, zoo: document.body.dataset.zoo ?? "" }; });
+  ok(c0.colours >= 6 && !c0.wide, `extensions/canvas: the sea chart draws in ${c0.colours} colours (theme ${c0.zoo || "default"}), fits a phone`);
+}
+
 await page.goto(`${origin}/theme`, { waitUntil: "networkidle0" });
 ok(await clickText(".theme-pick", "Night"), "the theme page offers Night"); await sleep(200);
 await page.goto(`${origin}/zoo`, { waitUntil: "domcontentloaded" });
@@ -231,6 +254,9 @@ offline = true; await page.setOfflineMode(true);
 await page.goto(`${origin}/zoo/widgets`, { waitUntil: "domcontentloaded" }).catch(() => null); await sleep(500);
 ok((await text("main h1")) === "Widget bench", `offline: the bench opens from the cache ("${await text("main h1")}")`);
 await page.setOfflineMode(false); offline = false;
+// with the worker installed, an extension's address is still its own page (the worker passes /extensions), not the shell
+await page.goto(`${origin}/extensions/world/`, { waitUntil: "networkidle0" });
+ok((await page.title()) === "World Grid", `with the worker on, /extensions/world/ is still its own page ("${await page.title()}")`);
 
 ok(errors.length === 0, errors.length ? `page errors: ${errors.join(" | ").slice(0, 600)}` : "no page errors anywhere");
 await browser.close();

@@ -2,8 +2,16 @@
 
 Experiments that sit beside the TinyKit demo and are not part of its build. Each folder here stands on its own:
 plain HTML, CSS and JS that opens straight from disk or any static host, with no bun install, no Vite and no kit
-import (one may fetch from `docs/`, as `world/` does for Cel Engine, so serve the repository root). Nothing in `src/` imports from here, `bun run check` does not drive these pages, and a change here needs no
-deploy.
+import (one may fetch from `docs/`, as `world/` does for Cel Engine, so serve the repository root). Nothing in `src/`
+imports from here and nothing here is bundled.
+
+They are live under the demo all the same: the build copies `extensions/` and `docs/cel-engine/` into `dist/` as they
+are (`vite.config.ts`, the `tinykit-extensions` plugin), so the deploy carries them and nginx serves them from the same
+root, at <https://tinykit.tinymachines.ai/extensions/world/> and <https://tinykit.tinymachines.ai/extensions/canvas/>
+(and Cel Engine's own host page at `/docs/cel-engine/`). The service worker passes `/extensions` and `/docs` straight
+through (`src/sw.ts`), so an installed app never answers them with its shell, and they are not in its precache. The
+check opens both pages (`scripts/check-site.ts`, section 5): the oriole on the world and moving when a key travels,
+the sea chart drawn, neither scrolling sideways on a phone, no errors. A change here ships with the next deploy.
 
 An extension that proves itself moves into the kit the usual way: rebuilt on the kit's tokens and widgets, checked
 and tagged there, then shown in the zoo.
