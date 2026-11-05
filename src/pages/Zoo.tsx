@@ -2,6 +2,8 @@
 // in the kit since v0.2.0; the idea and the Specimen are tinychase's widget zoo), fed this demo's own measured series:
 // commits a day in the kit and its apps, from their git logs at build time (public/data/activity.json, scripts/data.sh).
 import ZooPage, { type ZooData } from "@tinymachines/kit/pages/ZooPage";
+import { Markdown } from "@tinymachines/kit/components/Markdown";
+import { StreetMap } from "@tinymachines/kit/components/StreetMap";
 import WidgetBenchPage from "@tinymachines/kit/pages/WidgetBenchPage";
 import { useActivity, type Activity } from "../activity";
 import { fromMarkdown } from "@tinymachines/kit/lib/reading";
@@ -23,7 +25,8 @@ function zooData(a: Activity | null): ZooData | null {
 }
 
 export default function Zoo() {
-  return <ZooPage data={zooData(useActivity())} />;
+  // the demo shows every piece: the two specimens on the kit's optional peers (marked, maplibre-gl) are installed here
+  return <ZooPage data={zooData(useActivity())} extras={{ Markdown, StreetMap }} />;
 }
 
 export function Widgets() {

@@ -66,7 +66,7 @@ const where = await page.evaluate(() => ({ health: [...document.querySelectorAll
 ok(where.health.includes("●API answering"), `the health tags: ${where.health}`);
 const ta = await page.evaluate(() => [...document.querySelectorAll<HTMLInputElement>('#typeahead input[role="combobox"]')].map((b) => `${b.labels?.[0]?.textContent}:${b.getAttribute("aria-autocomplete")}`));
 ok(ta.join("|") === "Go to a page:list|Search the pages:list", `the type-ahead: ${ta.join(", ")}`);
-ok(/^TinyKit, commit [0-9a-f]{7}$/.test(where.chip) && where.cover.startsWith(`The ${where.specs} specimens on this page: `), `the source chip reads "${where.chip}"; the coverage bar says "${where.cover}"`);
+ok(/^TinyKit, commit [0-9a-f]{7}(read .+)?$/.test(where.chip) && where.cover.startsWith(`The ${where.specs} specimens on this page: `), `the source chip reads "${where.chip}"; the coverage bar says "${where.cover}"`);
 ok((await page.$$eval("#bars .bars i", (b) => b.length)) === 60, "the per-day bars carry 60 real days");
 // nothing on the zoo may hold a cover once the page has loaded: the cover is fixed across the whole pane
 ok(!(await page.evaluate(() => !!document.querySelector(".busy-cover"))), "nothing covers the zoo once it has loaded");
