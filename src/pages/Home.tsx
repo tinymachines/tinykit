@@ -85,6 +85,7 @@ export default function Home() {
                 <a className="card" href={href} onClick={href === "/" ? onLink : undefined}>
                   <b>{a.name}</b>
                   <span className="tk-what">{a.what}</span>
+                  {a.card?.line ? <span className="tk-line">{a.card.line}</span> : null}
                   <small>{a.commits60} commits in the last 60 days{a.kit ? ` · kit ${a.kit}` : ""}</small>
                   <Badge a={a} />
                 </a>

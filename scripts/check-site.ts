@@ -45,11 +45,18 @@ await page.goto(`${origin}/`, { waitUntil: "networkidle0" });
 await page.click("header .menu-btn"); await sleep(300);
 const doors = await page.evaluate(() => [...(document.getElementById("tc-menu")?.shadowRoot?.querySelectorAll("button, a") ?? [])].map((b) => b.textContent?.trim() ?? "").filter(Boolean));
 ok(doors.some((d) => d.startsWith("The kit")) && doors.some((d) => d.startsWith("You")), `the Menu lists the doors: ${doors.slice(0, 4).join(" | ")}`);
-const listed = (await (await fetch(`${origin}/data/apps.json`)).json()) as { apps: { name: string; logo: string | null; theme: { name: string; ground: string } | null; family: { name: string } | null }[] };
+const listed = (await (await fetch(`${origin}/data/apps.json`)).json()) as { apps: { id: string; name: string; logo: string | null; theme: { name: string; ground: string } | null; family: { name: string } | null; card?: { line?: string; generated: string } | null }[] };
 const cards = await page.$$eval(".tk-cards .card", (els) => els.map((e) => e.textContent ?? ""));
 ok(listed.apps.length > 0 && cards.length === listed.apps.length && listed.apps.every((a, i) => cards[i].startsWith(a.name)),
   `Home lists every app in apps.json, in order: ${listed.apps.map((a) => a.name).join(", ")}`);
 ok(cards.every((c) => /\d+ commits in the last 60 days · kit v[\d.]+/.test(c) || /In development, no site yet/.test(c)), "every app carries its commit count and the kit tag it pins, or says it is still in development");
+// the station cards (kit v0.3.131): data.ts reads each live site's /card.json; an app with one carries its own line here,
+// and this site publishes its own card (written by the kit after the build)
+const carded = listed.apps.filter((a) => a.card);
+const lines = await page.$$eval(".tk-cards .card .tk-line", (els) => els.map((e) => e.textContent ?? ""));
+const ownCard = (await (await fetch(`${origin}/card.json`)).json().catch(() => null)) as { kind?: string; id?: string; facts?: { k: string; v: string }[]; rooms?: unknown[] } | null;
+ok(carded.every((a) => /^\d{4}-\d{2}-\d{2}T/.test(a.card!.generated)) && lines.length === carded.filter((a) => a.card!.line).length && ownCard?.kind === "station" && ownCard.id === "tinykit" && (ownCard.facts ?? []).some((f) => f.k === "the kit" && /^v0\.3\.\d+$/.test(f.v)) && (ownCard.rooms ?? []).length >= 5,
+   `${carded.length} of ${listed.apps.length} apps publish a station card (${lines.length} with a line of their own shown); this site's own card is tinykit's with ${ownCard?.rooms?.length} rooms`);
 const badges = await page.$$eval(".tk-cards .card", (els) => els.map((e) => { const img = e.querySelector<HTMLImageElement>(".app-plate img"); return { mark: !!img && img.naturalWidth > 0, theme: e.querySelector(".app-chip.theme")?.textContent ?? null, fam: e.querySelector(".app-chip.family")?.textContent ?? null }; }));
 ok(listed.apps.every((a, i) => (!a.logo || badges[i].mark) && (a.theme?.name ?? null) === badges[i].theme && (a.family?.name ?? null) === badges[i].fam),
   `every app's badge is its mark, drawn, with the theme it opens in and its family hue: ${listed.apps.filter((a) => a.logo).length} marks, ${listed.apps.filter((a) => a.family).length} in the family`);

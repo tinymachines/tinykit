@@ -10,6 +10,7 @@
   .tk-cards .card:has(.app-plate) { padding-right: 66px; }
   .tk-cards .app-plate { position: absolute; top: 12px; right: 12px; }
   .tk-cards .tk-what { display: block; font: 15px/1.45 var(--sans); color: var(--ink2); }
+  .tk-cards .tk-line { display: block; margin: 2px 0 4px; font-size: 14px; color: var(--ink2); }   /* the app's own line from its station card (/card.json, kit v0.3.131) */
   .tk-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   main code { font: 0.9em var(--mono); }
 }
