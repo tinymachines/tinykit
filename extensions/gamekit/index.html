@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1a1530">
+<title>GameKit Room</title>
+<style>
+@font-face { font-family: "Silkscreen"; font-weight: 700; font-display: swap; src: url("fonts/silkscreen-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "VT323"; font-weight: 400; font-display: swap; src: url("fonts/vt323-latin-400-normal.woff2") format("woff2"); }
+
+/* Layout: one room, 16 by 12 tiles of 16 units, drawn as one SVG scaled to an integer multiple that fits the screen.
+   The characters are the cel engine's overlay confined to the room; the thumb pad sits under it on a phone. */
+:root {
+  --deep: #462466; --mid: #5c94a8; --shallow: #9fd0e6; --foam: #c4e6f3;
+  --land: #8fa36a; --high: #f2b866; --peak: #c23b5a; --dirt: #6b4a3a; --stone: #8d8aa8;
+  --outline: #1a1530; --label: #f6d79a; --pin: #e8384f; --route: #f7e9b8; --ink: #e9e1f3; --muted: #a99cc0;
+  --cel-edge: transparent; --cel-vec: #9fd0e6; --cel-pivot: #e8384f;
+  --font-display: "Silkscreen", monospace; --font-body: "VT323", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--outline); color: var(--ink); font-family: var(--font-body); font-size: 20px; display: grid; grid-template-rows: auto 1fr auto; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 6px; }
+h1 { font-family: var(--font-display); font-size: 15px; margin: 0; color: var(--label); text-shadow: 2px 2px 0 #000; }
+#status { color: var(--muted); font-variant-numeric: tabular-nums; }
+#frame { display: grid; place-items: center; min-height: 0; padding: 0 8px; }
+#room { display: block; image-rendering: pixelated; shape-rendering: crispEdges; border: 4px solid var(--outline); box-shadow: 0 0 0 3px var(--mid), 6px 6px 0 #000; background: var(--deep); touch-action: none; }
+#pad { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px)); touch-action: none; user-select: none; -webkit-user-select: none; }
+#pad button { font-family: var(--font-display); font-size: 16px; color: var(--outline); background: var(--route); border: 3px solid var(--outline); box-shadow: 0 5px 0 var(--outline); height: 64px; min-width: 64px; border-radius: 0; cursor: pointer; touch-action: none; }
+#pad button.on, #pad button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--outline); background: var(--label); }
+#pad button.jump { background: var(--pin); color: var(--route); min-width: 96px; }
+#pad button:focus-visible { outline: 3px dashed var(--pin); outline-offset: 3px; }
+@media (min-width: 900px) and (hover: hover) { #pad { grid-template-columns: 64px 64px auto; justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { .cel-overlay { display: none; } }
+</style>
+</head>
+<body>
+<header><h1>GameKit: one room</h1><span id="status">Loading</span></header>
+<div id="frame"><svg id="room" viewBox="0 0 256 192" aria-label="A room of tiles. The hero walks, jumps and bumps into a slime."></svg></div>
+<div id="pad" aria-label="Thumb pad">
+  <button data-k="left" aria-label="Left">&#9664;</button>
+  <button data-k="right" aria-label="Right">&#9654;</button>
+  <button data-k="jump" class="jump" aria-label="Jump">JUMP</button>
+</div>
+
+<script type="module">
+import CelEngine from "./cel-engine.js";
+const $ = s => document.querySelector(s);
+const css = n => getComputedStyle(document.body).getPropertyValue('--' + n).trim();
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+/* ---------- tiles: 8 by 8, two bits a pixel, the same shape the sprites app writes ----------
+   '.' is see-through; 1, 2, 3 index the tile's palette, a palette being three theme tokens. */
+const T = {
+  grass: { pal: ['land', 'high', 'outline'], px: [
+    '11111111', '12111211', '11111111', '33333333', '33131333', '31333313', '33333133', '33333333'] },
+  dirt: { pal: ['dirt', 'outline', 'high'], px: [
+    '11111111', '12111121', '11111111', '11121111', '11111111', '12111112', '11111211', '11111111'] },
+  stone: { pal: ['stone', 'outline', 'foam'], px: [
+    '11112111', '13111211', '11112111', '22222222', '12111113', '12111111', '12113111', '22222222'] },
+  water: { pal: ['mid', 'foam', 'deep'], px: [
+    '22211122', '11111111', '11111111', '11113111', '11111111', '31111111', '11111111', '11111113'] },
+  cloud: { pal: ['foam', 'shallow', 'outline'], px: [
+    '........', '...11...', '..1111..', '.111111.', '11111111', '22222222', '........', '........'] },
+  flag: { pal: ['pin', 'route', 'outline'], px: [
+    '3.......', '3111....', '31111...', '3111....', '3.......', '3.......', '3.......', '3.......'] },
+};
+/* the hero's panels, each a tile */
+const H = {
+  head: { pal: ['high', 'outline', 'route'], px: [
+    '..2222..', '.233332.', '23333332', '21133112', '21133112', '23333332', '.233332.', '..3333..'] },
+  torso: { pal: ['peak', 'outline', 'route'], px: [
+    '.222222.', '21111112', '21113112', '21111112', '21111112', '21111112', '.222222.', '........'] },
+  arm: { pal: ['peak', 'outline', 'high'], px: [
+    '.22.....', '.21.....', '.21.....', '.21.....', '.21.....', '.33.....', '........', '........'] },
+  leg: { pal: ['deep', 'outline', 'route'], px: [
+    '.22.....', '.21.....', '.21.....', '.21.....', '.21.....', '.21.....', '2332....', '........'] },
+};
+const S = {
+  slime: { pal: ['land', 'outline', 'route'], px: [
+    '...22...', '..2112..', '.211112.', '21311312', '21111112', '21111112', '21111112', '22222222'] },
+};
+
+/* a tile as SVG rects, one run per row and colour, inside a <symbol> */
+function tileSymbol(id, t) {
+  let out = `<symbol id="${id}" viewBox="0 0 8 8" width="8" height="8" overflow="visible">`;
+  t.px.forEach((row, y) => {
+    let x = 0;
+    while (x < 8) {
+      const ch = row[x]; if (ch === '.') { x++; continue; }
+      let w = 1; while (x + w < 8 && row[x + w] === ch) w++;
+      out += `<rect x="${x}" y="${y}" width="${w}" height="1" fill="var(--${t.pal[+ch - 1]})"/>`;
+      x += w;
+    }
+  });
+  return out + '</symbol>';
+}
+
+/* ---------- the room: 16 by 12 tiles of 16 units, each tile a symbol drawn at 2x ---------- */
+const COLS = 16, ROWS = 12, U = 16;
+const MAP = [
+  'C...............',
+  '.......C........',
+  '................',
+  '............F...',
+  '..........GGGG..',
+  '....GGG...DDDD..',
+  '....DDD.........',
+  '................',
+  '..............G.',
+  'GGGGGGGGG..WWGGG',
+  'DDDDDDDDD..WWDDD',
+  'SSSSSSSSSSSSSSSS',
+];
+const KIND = { G: 'grass', D: 'dirt', S: 'stone', W: 'water', C: 'cloud', F: 'flag' };
+const SOLID = new Set(['G', 'D', 'S']);
+const solid = (tx, ty) => tx < 0 || tx >= COLS || ty >= ROWS ? true : ty < 0 ? false : SOLID.has(MAP[ty][tx]);
+const water = (tx, ty) => ty >= 0 && ty < ROWS && tx >= 0 && tx < COLS && MAP[ty][tx] === 'W';
+
+const room = $('#room');
+room.innerHTML = `<defs>${Object.entries({ ...T, ...H, ...S }).map(([k, t]) => tileSymbol('t-' + k, t)).join('')}</defs>` +
+  `<rect width="256" height="192" fill="var(--deep)"/>` +
+  MAP.map((row, y) => [...row].map((ch, x) => KIND[ch] ? `<use href="#t-${KIND[ch]}" x="${x * U}" y="${y * U}" width="${U}" height="${U}"/>` : '').join('')).join('');
+
+/* fit the room to the screen at a whole number of screen pixels per unit */
+function fit() {
+  const f = $('#frame'), w = f.clientWidth - 16, h = f.clientHeight - 16;
+  const k = Math.max(1, Math.floor(Math.min(w / 256, h / 192) * devicePixelRatio) / devicePixelRatio);
+  room.style.width = (256 * k) + 'px'; room.style.height = (192 * k) + 'px';
+  return k;
+}
+
+/* ---------- a sprite is panels on a rig: each panel a tile, hung on its parent at a pivot ---------- */
+function rigFrom(panels, w, h) {
+  // panels: { id: { tile, at: [x, y], pivot: [x, y], parent? } } in sprite units (8 a tile); nested so a child turns with its parent
+  const kids = id => Object.entries(panels).filter(([, p]) => (p.parent ?? null) === id);
+  const draw = ([id, p]) => `<g id="${id}" data-pivot="${p.pivot[0]} ${p.pivot[1]}"><use href="#t-${p.tile}" x="${p.at[0]}" y="${p.at[1]}" width="8" height="8"/>${kids(id).map(draw).join('')}</g>`;
+  return { origin: [w / 2, h], feet: h, svg: kids(null).map(draw).join('') };
+}
+const HERO = {
+  name: 'hero', scale: 1, radius: 10, facing: 'right', box: { hw: 5, hh: 10 },
+  rigs: { walk: rigFrom({
+    torso:   { tile: 'torso', at: [4, 7], pivot: [8, 14] },
+    head:    { tile: 'head',  at: [4, 0], pivot: [8, 8], parent: 'torso' },
+    'arm-far':  { tile: 'arm', at: [2, 8],  pivot: [3, 9],  parent: 'torso' },
+    'arm-near': { tile: 'arm', at: [10, 8], pivot: [11, 9], parent: 'torso' },
+    'leg-far':  { tile: 'leg', at: [4, 13], pivot: [5, 14], parent: 'torso' },
+    'leg-near': { tile: 'leg', at: [8, 13], pivot: [9, 14], parent: 'torso' },
+  }, 16, 21) },
+  masks: { walk: ['torso', 'head', 'arm-far', 'arm-near', 'leg-far', 'leg-near'] },
+  links: {
+    'leg-near': { fn: 'swing', amp: 28 }, 'leg-far': { fn: 'swing', amp: 28, phase: 3.14 },
+    'arm-near': { fn: 'swing', amp: 22, phase: 3.14 }, 'arm-far': { fn: 'swing', amp: 22 },
+    head: { fn: 'nod' },
+  },
+  cels: {
+    idle:  { scale: [1, 1] },
+    run:   { scale: [1, 1], torso: 6 },
+    air:   { scale: [0.92, 1.1], 'arm-near': -140, 'arm-far': -140, 'leg-near': -20, 'leg-far': 20 },
+    hurt:  { scale: [1.2, 0.8], head: -20, torso: -14 },
+    cheer: { scale: [0.95, 1.08], 'arm-near': -170, 'arm-far': -170 },
+  },
+  paths: { walk: { fn: 'walk', mask: 'walk', speed: 1.6, jump: 5.2 }, hold: { fn: 'hold', mask: 'walk' } },
+  states: {
+    free:  { cel: 'idle', path: 'walk', blend: 6, on: { bump: 'hurt', stomp: 'bounce', goal: 'win' } },
+    hurt:  { cel: 'hurt', path: 'hold', blend: 3, ease: 'back', bounce: false, on: { after: [26, 'free'] } },
+    bounce: { cel: 'air', path: 'walk', blend: 3, on: { after: [12, 'free'] } },
+    win:   { cel: 'cheer', path: 'hold', blend: 8, ease: 'back', on: { after: [90, 'free'] } },
+  },
+  initial: { state: 'free', path: 'walk' },
+};
+const SLIME = {
+  name: 'slime', scale: 1, radius: 9, facing: 'right', box: { hw: 7, hh: 4 }, interactive: false,
+  rigs: { body: { origin: [8, 8], feet: 8, svg: `<g id="blob" data-pivot="8 8"><use href="#t-slime" width="8" height="8"/></g>` } },
+  masks: { body: ['blob'] },
+  links: { blob: { fn: 'wobble' } },
+  cels: { idle: { scale: [1, 1] }, flat: { scale: [1.5, 0.25] } },
+  paths: { patrol: { fn: 'patrol', mask: 'body', speed: 0.6 }, hold: { fn: 'hold', mask: 'body' } },
+  states: { free: { cel: 'idle', path: 'patrol', on: { stomp: 'flat' } }, flat: { cel: 'flat', path: 'hold', blend: 2, bounce: false, on: { after: [60, 'gone'] } }, gone: { cel: 'flat', path: 'hold', bounce: false } },
+  initial: { state: 'free', path: 'patrol' },
+};
+// a sprite's scale is the room's: one sprite unit is one room unit, times the screen's whole-number scale
+let K = 1, origin = { x: 0, y: 0 };
+const toRoom = (x, y) => ({ x: (x - origin.x) / K, y: (y - origin.y) / K });
+const toScreen = (x, y) => ({ x: origin.x + x * K, y: origin.y + y * K });
+
+/* ---------- primitives GameKit adds to the engine ---------- */
+// links: a limb that swings with the walk phase the path advances (c.wp), a head that nods with speed, a blob that wobbles
+CelEngine.links.swing = (n, c, env, dt, p) => ({ th: (p.amp ?? 20) * Math.sin(c.wp + (p.phase ?? 0)) * Math.min(1, Math.abs(c.vx) / 1.2) });
+CelEngine.links.nod = (n, c) => ({ th: 3 * Math.sin(c.wp) * Math.min(1, Math.abs(c.vx)) });
+CelEngine.links.wobble = (n, c) => ({ sx: 1 + 0.08 * Math.sin(c.t * 0.15), sy: 1 - 0.08 * Math.sin(c.t * 0.15) });
+
+// walk: the stick drives vx, gravity drives vy, the tile map stops both; a jump on the ground is an input event
+function moveInTiles(c, dx, dy, box) {
+  let { x, y } = toRoom(c.x, c.y); let grounded = false;
+  x += dx;
+  const left = x - box.hw, right = x + box.hw, top = y - box.hh * 2, bottom = y - 0.01;
+  if (dx > 0 && (solid(Math.floor(right / U), Math.floor(top / U)) || solid(Math.floor(right / U), Math.floor(bottom / U)))) x = Math.floor(right / U) * U - box.hw - 0.01;
+  if (dx < 0 && (solid(Math.floor(left / U), Math.floor(top / U)) || solid(Math.floor(left / U), Math.floor(bottom / U)))) x = (Math.floor(left / U) + 1) * U + box.hw + 0.01;
+  y += dy;
+  const l2 = x - box.hw + 0.5, r2 = x + box.hw - 0.5;
+  if (dy > 0 && (solid(Math.floor(l2 / U), Math.floor(y / U)) || solid(Math.floor(r2 / U), Math.floor(y / U)))) { y = Math.floor(y / U) * U; grounded = true; }
+  if (dy < 0 && (solid(Math.floor(l2 / U), Math.floor((y - box.hh * 2) / U)) || solid(Math.floor(r2 / U), Math.floor((y - box.hh * 2) / U)))) { y = (Math.floor((y - box.hh * 2) / U) + 1) * U + box.hh * 2; return { x, y, grounded, hitHead: true }; }
+  return { x, y, grounded };
+}
+CelEngine.paths.walk = (c, env, dt, p, ch) => {
+  const stick = env.stick?.x ?? 0, box = ch.def.box;
+  let vx = stick ? stick * (p.speed ?? 1.6) : c.vx * Math.pow(0.6, dt);
+  if (Math.abs(vx) < 0.05) vx = 0;
+  let vy = c.vy + 0.28 * dt;
+  if (c.onGround && env.events.some(e => e.name === 'jump')) { vy = -(p.jump ?? 5); ch.event('leap'); }
+  const m = moveInTiles(c, vx * dt, vy * dt, box);
+  if (m.hitHead) vy = 0.5;
+  if (m.grounded) vy = 0;
+  const s = toScreen(m.x, m.y), face = stick ? Math.sign(stick) : c.face;
+  const r = toRoom(c.x, c.y), inWater = water(Math.floor(r.x / U), Math.floor((r.y - 4) / U));
+  if (inWater) { vy = Math.min(vy, 1.2); vx *= 0.8; }
+  return { ...c, x: s.x, y: s.y, vx, vy, face, onGround: m.grounded, air: m.grounded ? 0 : 1, wp: c.wp + Math.abs(vx) * 0.28 * dt, th: 0 };
+};
+// patrol: walk one way at p.speed, turn at a wall or a drop
+CelEngine.paths.patrol = (c, env, dt, p, ch) => {
+  const box = ch.def.box; let dir = c.dir ?? 1, vy = c.vy + 0.28 * dt;
+  const r = toRoom(c.x, c.y), ahead = r.x + dir * (box.hw + 1);
+  if (solid(Math.floor(ahead / U), Math.floor((r.y - 4) / U)) || !solid(Math.floor(ahead / U), Math.floor((r.y + 2) / U))) dir = -dir;
+  const m = moveInTiles(c, dir * (p.speed ?? 0.6) * dt, vy * dt, box);
+  if (m.grounded) vy = 0;
+  const s = toScreen(m.x, m.y);
+  return { ...c, x: s.x, y: s.y, vx: dir * (p.speed ?? 0.6), vy, dir, face: dir, air: 0, th: 0 };
+};
+
+// an input source: the thumb pad and the arrow keys write env.stick and raise jump
+function padSource() {
+  const held = { left: false, right: false }; let jump = false, engine = null;
+  const keys = { ArrowLeft: 'left', ArrowRight: 'right', a: 'left', d: 'right', ArrowUp: 'jump', w: 'jump', ' ': 'jump' };
+  const set = (k, on) => { if (k === 'jump') { if (on && !held.jump) jump = true; held.jump = on; } else held[k] = on; for (const b of document.querySelectorAll('#pad button')) b.classList.toggle('on', !!held[b.dataset.k]); };
+  const kd = e => { const k = keys[e.key]; if (k && !e.repeat) { e.preventDefault(); set(k, true); } };
+  const ku = e => { const k = keys[e.key]; if (k) set(k, false); };
+  const pd = e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); b.setPointerCapture(e.pointerId); set(b.dataset.k, true); };
+  const pu = e => { const b = e.target.closest('button'); if (b) set(b.dataset.k, false); };
+  return {
+    name: 'pad',
+    attach(en) { engine = en; addEventListener('keydown', kd); addEventListener('keyup', ku); $('#pad').addEventListener('pointerdown', pd); $('#pad').addEventListener('pointerup', pu); $('#pad').addEventListener('pointercancel', pu); },
+    detach() { removeEventListener('keydown', kd); removeEventListener('keyup', ku); },
+    update(env) { env.stick = { x: (held.right ? 1 : 0) - (held.left ? 1 : 0), y: 0 }; if (jump) { engine.inputs.emit('jump'); jump = false; } },
+  };
+}
+
+/* ---------- the stage: the engine over the room, the characters, what happens between them ---------- */
+let engine, hero, slime, stomps = 0, bumps = 0;
+// where the room is on the screen, inside its border; measured every frame, since fonts loading and the keyboard move it
+function measure() { const r = room.getBoundingClientRect(); origin = { x: r.left + 4, y: r.top + 4 }; }
+function spawnAll() {
+  if (engine) engine.destroy();
+  K = fit();
+  measure();
+  engine = new CelEngine({ track: '.nothing', viewport: room, sources: [padSource()], zIndex: 3 });
+  const h = toScreen(40, 9 * U), s = toScreen(200, 9 * U);
+  hero = engine.spawn({ ...HERO, scale: K }, { x: h.x, y: h.y, vx: 0 }); hero.c.wp = 0; hero.c.onGround = false;
+  slime = engine.spawn({ ...SLIME, scale: K }, { x: s.x, y: s.y, vx: 0 }); slime.c.dir = -1;
+  hero.setPath('walk'); slime.setPath('patrol');
+  hero.on('state', st => { if (st === 'hurt') bumps++; if (st === 'win') status('You reached the flag. ' + score()); });
+  engine.start();
+  status('Walk to the flag. Stomp the slime, or do not. ' + score());
+}
+const score = () => `Stomps ${stomps}, bumps ${bumps}.`;
+function status(t) { $('#status').textContent = t; }
+
+// between characters: once a frame, the host looks at who overlaps whom and tells them by event name
+function meet() {
+  if (!hero || slime.sm.name !== 'free') return;
+  const a = toRoom(hero.c.x, hero.c.y), b = toRoom(slime.c.x, slime.c.y), ha = HERO.box, hb = SLIME.box;
+  const overlap = Math.abs(a.x - b.x) < ha.hw + hb.hw && a.y > b.y - hb.hh * 2 && a.y - ha.hh * 2 < b.y;
+  if (!overlap) return;
+  if (hero.c.vy > 0 && a.y < b.y - hb.hh) { slime.event('stomp'); hero.event('stomp'); hero.c.vy = -3.5; stomps++; status('Squish. ' + score()); }
+  else if (hero.sm.name === 'free') { hero.event('bump'); hero.c.vx = Math.sign(a.x - b.x) * 2.5 || 2.5; hero.c.vy = -2.2; status('Ouch. ' + score()); }
+}
+function checkFlag() {
+  if (!hero || hero.sm.name !== 'free') return;
+  const a = toRoom(hero.c.x, hero.c.y);
+  if (MAP[Math.floor((a.y - 8) / U)]?.[Math.floor(a.x / U)] === 'F') hero.event('goal');
+}
+function loop() { measure(); meet(); checkFlag(); requestAnimationFrame(loop); }
+
+document.fonts.ready.then(spawnAll);
+if (!reduced) requestAnimationFrame(loop);
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(spawnAll, 200); });
+</script>
+</body>
+</html>

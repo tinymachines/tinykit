@@ -21,5 +21,6 @@ shipped text, and real data where a page claims to show data (example data says 
 
 | Folder | What |
 | --- | --- |
+| `gamekit/` | One room of tiles, a hero of six tiles on a cel engine rig, a slime, a thumb pad: the proof of the kit's `docs/gamekit.md` |
 | `world/` | A thumb-driven world grid: full-screen stations on a 3 by 3 pixel sea chart, swipe to travel, a minimap, dotted routes, and the Cel Engine oriole flying between cards |
 | `canvas/` | HD 8-bit pixel-art widgets: a procedural sea chart on canvas, a dialog box, a HUD, a block chart, pixel controls, a palette and an image prompt builder, in four themes |
