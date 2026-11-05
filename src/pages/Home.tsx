@@ -2,23 +2,21 @@
 import { onLink } from "@tinymachines/kit/lib/router";
 import { ShareButton } from "@tinymachines/kit/components/ShareButton";
 import { ReadAloud } from "@tinymachines/kit/components/ReadAloud";
-import { current, isDark, useTheme } from "@tinymachines/kit/lib/theme";
+import { BUILT_IN, current, isDark, useTheme } from "@tinymachines/kit/lib/theme";
+import { AppPlate, FamilyChip, ThemeChip } from "@tinymachines/kit/components/AppPlate";
 import { app } from "@tinymachines/kit/app";
 import { useApps, type KitApp } from "../activity";
 
-// The app's mark on the ground of the theme it opens in, ringed in that theme's brand: the app as a new reader
-// first sees it. The theme itself in miniature (its name in its ink on its ground, its brand as a dot), and the app's
-// hue in the Meatball Labs family, where it has one. Colours here are the app's own data, not this page's tokens.
+// The app's badge: its mark on its own theme's ground (the kit's AppPlate, promoted from here), the theme it opens in
+// and its hue in the Meatball Labs family as chips (ThemeChip, FamilyChip). Their colours are the app's own data.
 function Badge({ a }: { a: KitApp }) {
-  const t = a.theme;
-  const mark = t?.dark && a.logoDark ? a.logoDark : a.logo;
-  if (!mark && !t && !a.family) return null;
+  if (!a.logo && !a.theme && !a.family) return null;
   return (
     <>
-      {mark ? <span className="tk-plate" style={t ? { background: t.ground, borderColor: t.brand } : undefined}><img src={mark} alt="" width={32} height={32} /></span> : null}
+      <AppPlate logo={a.logo} logoDark={a.logoDark} theme={a.theme} size={30} />
       <span className="tk-tags">
-        {t ? <span className="tk-theme" style={{ background: t.ground, color: t.ink, borderColor: t.sheet }} title={`Opens in ${t.name}`}><i style={{ background: t.brand }} />{t.name}</span> : null}
-        {a.family ? <span className="tk-fam" title={`${a.family.name}, its hue in the Meatball Labs family`}><i style={{ background: a.family.hex }} />{a.family.name}</span> : null}
+        {a.theme ? <ThemeChip swatch={a.theme} small /> : null}
+        {a.family ? <FamilyChip family={a.family} small /> : null}
       </span>
     </>
   );
@@ -51,10 +49,10 @@ export default function Home() {
 
       <section className="panel tk-sec">
         <h2>What you get</h2>
-        <dl className="tk-kv">
+        <dl className="kv">
           <dt>The look</dt><dd>Large type and high contrast, on purpose: a primary reader has low vision. Kicker, title, lede, sheet, panel, buttons, toggles, segmented controls, chips, stats. <a href="/zoo" onClick={onLink}>The zoo</a> shows them all.</dd>
           <dt>The frame</dt><dd>One header with one Menu button, one footer with who is signed in and the build. The Menu opens doors to rooms of pages; a page you cannot use yet stays listed with what it takes.</dd>
-          <dt>Themes</dt><dd>Four built in and any number made by the reader, every one checked for contrast (text 7:1, quiet text 4.5:1) before it can be kept or shared. <a href="/theme" onClick={onLink}>Try one.</a></dd>
+          <dt>Themes</dt><dd>{BUILT_IN.length} built in and any number made by the reader, every one checked for contrast (text 7:1, quiet text 4.5:1) before it can be kept or shared. <a href="/theme" onClick={onLink}>Try one.</a></dd>
           <dt>Install and offline</dt><dd>A service worker keeps every built file and waits for your Reload before updating. <a href="/app" onClick={onLink}>This app</a> reads what this device actually holds.</dd>
           <dt>Sharing</dt><dd>The phone's own Share menu, copy, save, every place a link can go, and a QR code written from the standard with no library.</dd>
           <dt>Sign-in</dt><dd>Passkeys, by hand (WebAuthn, no library), against an account service. <a href="/account" onClick={onLink}>Make one here</a>; it holds your name, your preferences and any files you add.</dd>
@@ -69,33 +67,37 @@ export default function Home() {
 
       <section className="panel tk-sec">
         <h2>Built on it, and in the works</h2>
-        <div className="tk-apps">
+        <ul className="grid3 tk-cards">
           {list?.apps.map((a) => {
             if (!a.site) return (
-              <div key={a.id} className="tk-app">
-                <b>{a.name}</b>
-                <span>{a.what}</span>
-                <small>In development, no site yet{a.last ? ` · last commit ${a.last}` : ""}</small>
-                <Badge a={a} />
-              </div>
+              <li key={a.id}>
+                <div className="card">
+                  <b>{a.name}</b>
+                  <span className="tk-what">{a.what}</span>
+                  <small>In development, no site yet{a.last ? ` · last commit ${a.last}` : ""}</small>
+                  <Badge a={a} />
+                </div>
+              </li>
             );
             const href = a.site === here ? "/" : a.site;
             return (
-              <a key={a.id} className="tk-app" href={href} onClick={href === "/" ? onLink : undefined}>
-                <b>{a.name}</b>
-                <span>{a.what}</span>
-                <small>{a.commits60} commits in the last 60 days{a.kit ? ` · kit ${a.kit}` : ""}</small>
-                <Badge a={a} />
-              </a>
+              <li key={a.id}>
+                <a className="card" href={href} onClick={href === "/" ? onLink : undefined}>
+                  <b>{a.name}</b>
+                  <span className="tk-what">{a.what}</span>
+                  <small>{a.commits60} commits in the last 60 days{a.kit ? ` · kit ${a.kit}` : ""}</small>
+                  <Badge a={a} />
+                </a>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </section>
 
       <section className="panel tk-sec">
         <h2>Start one</h2>
         <p>One command makes an app: a copy of the kit's example with your name in it, the kit pinned to its newest tag, a git repo, and its packages installed. <a href="/start" onClick={onLink}>The whole path</a>, from that to a live site.</p>
-        <pre className="tk-code">cd ~/projects/kit && ./scripts/new-app.sh myapp ~/projects/myapp https://myapp.example.com</pre>
+        <pre className="code">cd ~/projects/kit && ./scripts/new-app.sh myapp ~/projects/myapp https://myapp.example.com</pre>
       </section>
 
       <p className="src">TinyKit is the front of the house of <a href="https://sysforge.ai/#tinykit">SysForge</a>, the platform as a whole: its services and connections are the back, and TinyKit is the part a person holds. The kit is <code>@tinymachines/kit</code> (tinymachines/kit, private), TypeScript source for a Vite and React app with no build step of its own. {list?.kit ? <>Its newest tag is {list.kit}.</> : null} The commit counts and the tag each app pins are read from its checkout when this site is built.</p>

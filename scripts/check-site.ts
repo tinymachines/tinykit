@@ -46,11 +46,11 @@ await page.click("header .menu-btn"); await sleep(300);
 const doors = await page.evaluate(() => [...(document.getElementById("tc-menu")?.shadowRoot?.querySelectorAll("button, a") ?? [])].map((b) => b.textContent?.trim() ?? "").filter(Boolean));
 ok(doors.some((d) => d.startsWith("The kit")) && doors.some((d) => d.startsWith("You")), `the Menu lists the doors: ${doors.slice(0, 4).join(" | ")}`);
 const listed = (await (await fetch(`${origin}/data/apps.json`)).json()) as { apps: { name: string; logo: string | null; theme: { name: string; ground: string } | null; family: { name: string } | null }[] };
-const cards = await page.$$eval(".tk-app", (els) => els.map((e) => e.textContent ?? ""));
+const cards = await page.$$eval(".tk-cards .card", (els) => els.map((e) => e.textContent ?? ""));
 ok(listed.apps.length > 0 && cards.length === listed.apps.length && listed.apps.every((a, i) => cards[i].startsWith(a.name)),
   `Home lists every app in apps.json, in order: ${listed.apps.map((a) => a.name).join(", ")}`);
 ok(cards.every((c) => /\d+ commits in the last 60 days · kit v[\d.]+/.test(c) || /In development, no site yet/.test(c)), "every app carries its commit count and the kit tag it pins, or says it is still in development");
-const badges = await page.$$eval(".tk-app", (els) => els.map((e) => { const img = e.querySelector<HTMLImageElement>(".tk-plate img"); return { mark: !!img && img.naturalWidth > 0, theme: e.querySelector(".tk-theme")?.textContent ?? null, fam: e.querySelector(".tk-fam")?.textContent ?? null }; }));
+const badges = await page.$$eval(".tk-cards .card", (els) => els.map((e) => { const img = e.querySelector<HTMLImageElement>(".app-plate img"); return { mark: !!img && img.naturalWidth > 0, theme: e.querySelector(".app-chip.theme")?.textContent ?? null, fam: e.querySelector(".app-chip.family")?.textContent ?? null }; }));
 ok(listed.apps.every((a, i) => (!a.logo || badges[i].mark) && (a.theme?.name ?? null) === badges[i].theme && (a.family?.name ?? null) === badges[i].fam),
   `every app's badge is its mark, drawn, with the theme it opens in and its family hue: ${listed.apps.filter((a) => a.logo).length} marks, ${listed.apps.filter((a) => a.family).length} in the family`);
 

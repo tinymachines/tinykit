@@ -19,7 +19,7 @@ import DevelopersPage from "@tinymachines/kit/pages/DevelopersPage";
 import Home from "./pages/Home";
 import Zoo, { Widgets } from "./pages/Zoo";
 import Start from "./pages/Start";
-import NotHere from "./pages/NotHere";
+import NotHerePage from "@tinymachines/kit/pages/NotHerePage";
 
 export function App() {
   const path = usePath();
@@ -41,7 +41,7 @@ export function App() {
   else if (path === "/account") page = <Account />;
   else if (path === "/files") page = <FilesPage />;
   else if (path === "/developers") page = <DevelopersPage />;
-  else page = <NotHere path={path} />;
+  else page = <NotHerePage path={path} more={[{ href: "/zoo", label: "The widget zoo" }]} />;
   return (
     <>
       <SiteHeader path={path} />
