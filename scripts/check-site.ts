@@ -2,7 +2,7 @@
 // no error and the frame carries the name and the mark; the Menu lists the doors; Home lists every app in apps.json
 // (apps/*.yaml) with its commits and kit tag; the zoo renders every specimen with its markup read back; the busy portal
 // covers and settles; every widget on the bench is a defined custom element and the scrubber has the real data; the
-// sensors page has its tiles; the account service answers and offers passkeys; the extensions (world, canvas) are
+// sensors page has its tiles; the account service answers and offers passkeys; the extensions (world, canvas, gamekit) are
 // served beside the app with Cel Engine from /docs; a theme pick survives a reload; the app opens offline. Ends in ALL OK or a failure.
 //   bun run scripts/check-site.ts [origin]      default http://127.0.0.1:4441
 import { sun } from "@tinymachines/kit/lib/sky";
@@ -33,7 +33,7 @@ const text = (sel: string) => page.evaluate((s) => document.querySelector(s)?.te
 const clickText = (sel: string, t: string) => page.evaluate((s, t) => { const el = [...document.querySelectorAll<HTMLElement>(s)].find((e) => e.textContent?.includes(t)); el?.click(); return !!el; }, sel, t);
 
 // 1. every page
-for (const p of ["/", "/zoo", "/zoo/widgets", "/sensors", "/look", "/scan", "/start", "/theme", "/app", "/account", "/files", "/share", "/developers", "/nowhere"]) {
+for (const p of ["/", "/zoo", "/zoo/widgets", "/screens", "/sensors", "/look", "/scan", "/start", "/theme", "/app", "/account", "/files", "/share", "/developers", "/nowhere"]) {
   await page.goto(`${origin}${p}`, { waitUntil: "networkidle0" });
   const h1 = await text("main h1"), brand = await text("header .brand");
   const logo = await page.evaluate(() => (document.querySelector("header .brand img") as HTMLImageElement | null)?.naturalWidth ?? 0);
@@ -248,6 +248,29 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     for (let i = 0; i < d.length; i += 4) seen.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
     return { colours: seen.size, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth, zoo: document.body.dataset.zoo ?? "" }; });
   ok(c0.colours >= 6 && !c0.wide, `extensions/canvas: the sea chart draws in ${c0.colours} colours (theme ${c0.zoo || "default"}), fits a phone`);
+  // gamekit/ (the proof of the kit's docs/gamekit.md): the room's tiles placed, the status line up, and nothing scrolls sideways
+  await page.goto(`${origin}/extensions/gamekit/`, { waitUntil: "networkidle0" }); await sleep(800);
+  const gk = await page.evaluate(() => ({ title: document.title, tiles: document.querySelectorAll("#room use").length, status: document.getElementById("status")?.textContent ?? "", pad: document.querySelectorAll("#pad button").length,
+    wide: document.documentElement.scrollWidth > document.documentElement.clientWidth }));
+  ok(gk.title === "GameKit Room" && gk.tiles >= 40 && /Walk to the flag/.test(gk.status) && gk.pad >= 3 && !gk.wide,
+     `extensions/gamekit: ${gk.tiles} tiles placed, ${gk.pad} pad buttons, "${gk.status.slice(0, 40)}", fits a phone`);
+}
+// 6. /screens (kit v0.3.135, kit #68): the kit's six families and the three extensions, one a screen, three by three; the
+// extension screens frame their pages (the world one loads its own document), the kit's open the zoo's sections
+{
+  await page.goto(`${origin}/screens`, { waitUntil: "networkidle0" }); await sleep(800);
+  const sc = await page.evaluate(() => {
+    const g = document.querySelector<HTMLElement>('[data-k="screens"] [data-k="grid"]');
+    return { at: g?.dataset.at ?? "", cells: g?.querySelectorAll(".tc-grid-cell").length ?? 0, rows: g?.dataset.rows ?? "", dots: document.querySelectorAll('[data-k="minimap"] button').length,
+      frames: [...document.querySelectorAll<HTMLIFrameElement>('[data-k="screen"] iframe')].map((f) => f.getAttribute("src")).join(" "), wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+  });
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('[data-k="minimap"] button[data-id="world"]')?.click()); await sleep(1500);
+  for (let i = 0; i < 20; i++) { const t = await page.evaluate(() => { const f = document.querySelector<HTMLIFrameElement>('[aria-current="location"] iframe'); return f?.contentDocument?.title ?? ""; }); if (t) break; await sleep(300); }
+  const sw = await page.evaluate(() => { const g = document.querySelector<HTMLElement>('[data-k="screens"] [data-k="grid"]'), f = document.querySelector<HTMLIFrameElement>('[aria-current="location"] iframe');
+    return { at: g?.dataset.at ?? "", title: f?.contentDocument?.title ?? "", cells: f?.contentDocument?.querySelectorAll(".cell").length ?? 0, door: document.querySelector('[aria-current="location"] a.btn')?.getAttribute("href") ?? "" }; });
+  ok(sc.cells === 9 && sc.rows === "3" && sc.at === "foundations" && sc.dots === 9 && sc.frames === "/extensions/world/ /extensions/canvas/ /extensions/gamekit/" && !sc.wide
+     && sw.at === "world" && sw.title === "World Grid" && sw.cells === 5 && sw.door === "/extensions/world/",
+     `screens: ${sc.cells} screens in ${sc.rows} rows, ${sc.dots} on the minimap, the extensions framed (${sc.frames}); the world screen shows "${sw.title}" with ${sw.cells} stations and opens full at ${sw.door}`);
 }
 
 await page.goto(`${origin}/theme`, { waitUntil: "networkidle0" });

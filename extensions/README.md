@@ -10,8 +10,9 @@ are (`vite.config.ts`, the `tinykit-extensions` plugin), so the deploy carries t
 root, at <https://tinykit.tinymachines.ai/extensions/world/> and <https://tinykit.tinymachines.ai/extensions/canvas/>
 (and Cel Engine's own host page at `/docs/cel-engine/`). The service worker passes `/extensions` and `/docs` straight
 through (`src/sw.ts`), so an installed app never answers them with its shell, and they are not in its precache. The
-check opens both pages (`scripts/check-site.ts`, section 5): the oriole on the world and moving when a key travels,
-the sea chart drawn, neither scrolling sideways on a phone, no errors. A change here ships with the next deploy.
+check opens all three pages (`scripts/check-site.ts`, section 5): the oriole on the world and moving when a key travels,
+the sea chart drawn, the game room's tiles placed, none scrolling sideways on a phone, no errors. `/screens` (the kit's
+ScreensPage, v0.3.135) frames each one in a screen of its own beside the kit's six families. A change here ships with the next deploy.
 
 An extension that proves itself moves into the kit the usual way: rebuilt on the kit's tokens and widgets, checked
 and tagged there, then shown in the zoo.
