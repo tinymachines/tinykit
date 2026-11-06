@@ -2,7 +2,8 @@
 import { onLink } from "@tinymachines/kit/lib/router";
 import { ShareButton } from "@tinymachines/kit/components/ShareButton";
 import { ReadAloud } from "@tinymachines/kit/components/ReadAloud";
-import { BUILT_IN, current, isDark, useTheme } from "@tinymachines/kit/lib/theme";
+import { BUILT_IN } from "@tinymachines/kit/lib/theme";
+import { Hero } from "@tinymachines/kit/components/Hero";
 import { AppPlate, FamilyChip, ThemeChip } from "@tinymachines/kit/components/AppPlate";
 import { app } from "@tinymachines/kit/app";
 import { useApps, type KitApp } from "../activity";
@@ -23,20 +24,16 @@ function Badge({ a }: { a: KitApp }) {
 }
 
 export default function Home() {
-  useTheme();
-  const mark = isDark(current()) && app().logoDark ? app().logoDark : app().logo;
+  const name = app().name;
   const list = useApps();
   const here = app().site;
   return (
     <article className="tk-home">
-      <p className="kicker">TinyKit · <b>the app kit, shown working</b></p>
-      <div className="tk-hero">
-        <img src={mark} alt="" width={120} height={120} className="tk-mark" />
-        <div>
-          <h1>TinyKit</h1>
-          <p className="lede">SysForge&rsquo;s app kit, the one every tinymachines app is built on. One package of TypeScript source that gives an app its look, its frame and Menu, themes checked for contrast, install and offline, sharing with a QR code, passkey sign-in, and every sensor a web page can read. This site is a whole app on it, so everything here works.</p>
-        </div>
-      </div>
+      <p className="kicker">{name} · <b>the app kit, shown working</b></p>
+      <Hero>
+        <h1>{name}</h1>
+        <p className="lede">SysForge&rsquo;s app kit, the one every tinymachines app is built on. One package of TypeScript source that gives an app its look, its frame and Menu, themes checked for contrast, install and offline, sharing with a QR code, passkey sign-in, and every sensor a web page can read. This site is a whole app on it, so everything here works.</p>
+      </Hero>
       <p className="controls">
         <a className="btn" href="/zoo" onClick={onLink}>The widget zoo</a>
         <a className="btn quiet" href="/zoo/widgets" onClick={onLink}>Widget bench</a>
@@ -101,7 +98,7 @@ export default function Home() {
         <pre className="code">cd ~/projects/kit && ./scripts/new-app.sh myapp ~/projects/myapp https://myapp.example.com</pre>
       </section>
 
-      <p className="src">TinyKit is the front of the house of <a href="https://sysforge.ai/#tinykit">SysForge</a>, the platform as a whole: its services and connections are the back, and TinyKit is the part a person holds. The kit is <code>@tinymachines/kit</code> (tinymachines/kit, private), TypeScript source for a Vite and React app with no build step of its own. {list?.kit ? <>Its newest tag is {list.kit}.</> : null} The commit counts and the tag each app pins are read from its checkout when this site is built.</p>
+      <p className="src">{name} is the front of the house of <a href="https://sysforge.ai/#tinykit">SysForge</a>, the platform as a whole: its services and connections are the back, and {name} is the part a person holds. The kit is <code>@tinymachines/kit</code> (tinymachines/kit, private), TypeScript source for a Vite and React app with no build step of its own. {list?.kit ? <>Its newest tag is {list.kit}.</> : null} The commit counts and the tag each app pins are read from its checkout when this site is built.</p>
     </article>
   );
 }

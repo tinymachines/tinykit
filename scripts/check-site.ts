@@ -11,6 +11,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { APP } from "../src/app.config";
 
 const origin = (process.argv[2] ?? "http://127.0.0.1:4441").replace(/\/$/, "");
 let fails = 0;
@@ -38,9 +39,9 @@ for (const p of ["/", "/zoo", "/zoo/widgets", "/screens", "/sensors", "/look", "
   const h1 = await text("main h1"), brand = await text("header .brand");
   const logo = await page.evaluate(() => (document.querySelector("header .brand img") as HTMLImageElement | null)?.naturalWidth ?? 0);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-  ok(h1.length > 0 && brand === "TinyKit" && logo > 0 && !wide, `${p}: "${h1}", brand "${brand}", logo ${logo}px, ${wide ? "SCROLLS SIDEWAYS" : "fits a phone"}`);
+  ok(h1.length > 0 && brand === APP.name && logo > 0 && !wide, `${p}: "${h1}", brand "${brand}", logo ${logo}px, ${wide ? "SCROLLS SIDEWAYS" : "fits a phone"}`);
 }
-ok((await page.title()) === "Not here · TinyKit", `an unknown address says Not here (${await page.title()})`);
+ok((await page.title()) === `Not here · ${APP.name}`, `an unknown address says Not here (${await page.title()})`);
 await page.goto(`${origin}/`, { waitUntil: "networkidle0" });
 await page.click("header .menu-btn"); await sleep(300);
 const doors = await page.evaluate(() => [...(document.getElementById("tc-menu")?.shadowRoot?.querySelectorAll("button, a") ?? [])].map((b) => b.textContent?.trim() ?? "").filter(Boolean));
@@ -73,7 +74,7 @@ const where = await page.evaluate(() => ({ health: [...document.querySelectorAll
 ok(where.health.includes("●API answering"), `the health tags: ${where.health}`);
 const ta = await page.evaluate(() => [...document.querySelectorAll<HTMLInputElement>('#typeahead input[role="combobox"]')].map((b) => `${b.labels?.[0]?.textContent}:${b.getAttribute("aria-autocomplete")}`));
 ok(ta.join("|") === "Go to a page:list|Search the pages:list", `the type-ahead: ${ta.join(", ")}`);
-ok(/^TinyKit, commit [0-9a-f]{7}(read .+)?$/.test(where.chip) && where.cover.startsWith(`The ${where.specs} specimens on this page: `), `the source chip reads "${where.chip}"; the coverage bar says "${where.cover}"`);
+ok(new RegExp(`^${APP.name}, commit [0-9a-f]{7}(read .+)?$`).test(where.chip) && where.cover.startsWith(`The ${where.specs} specimens on this page: `), `the source chip reads "${where.chip}"; the coverage bar says "${where.cover}"`);
 ok((await page.$$eval("#bars .bars i", (b) => b.length)) === 60, "the per-day bars carry 60 real days");
 // nothing on the zoo may hold a cover once the page has loaded: the cover is fixed across the whole pane
 ok(!(await page.evaluate(() => !!document.querySelector(".busy-cover"))), "nothing covers the zoo once it has loaded");
@@ -167,14 +168,14 @@ const own = await page.evaluate(async () => {
 }) as { health: { ok?: boolean }; about: { id?: string; site?: string; commit?: string; kitapi?: string }; whoami: { signed_in?: boolean }; docs?: string };
 // kit live (v0.3.75) gives the live commit when HEAD is past it by .md files only: the API is held to that
 const head = process.env.KIT_LIVE_COMMIT || spawnSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).stdout.trim();
-ok(own.health.ok === true && own.about.id === "tinykit" && own.about.site === "https://tinykit.tinymachines.ai" && own.about.commit === head && own.whoami.signed_in === false && own.docs === "TinyKit API",
-   `TinyKit's own API: health, about (${own.about.id} at ${own.about.commit}, kitapi ${own.about.kitapi}), whoami (${JSON.stringify(own.whoami)}), docs "${own.docs}"`);
+ok(own.health.ok === true && own.about.id === "tinykit" && own.about.site === "https://tinykit.tinymachines.ai" && own.about.commit === head && own.whoami.signed_in === false && own.docs === `${APP.name} API`,
+   `${APP.name}'s own API: health, about (${own.about.id} at ${own.about.commit}, kitapi ${own.about.kitapi}), whoami (${JSON.stringify(own.whoami)}), docs "${own.docs}"`);
 // the API for programs (kit v0.3.87): about lists the endpoints, read from the routes; /api/mcp is an MCP server whose
 // tools are the reads, and a tool called with no token is nobody; /api/docs is the API's own guide (kit v0.3.101):
 // HTML to a browser, Markdown to a program, naming the MCP address and every endpoint; /developers is the same guide
 // inside the app, which says how to get a token and connect an assistant, and draws every endpoint the API lists
 type Ep = { method: string; path: string; scope: string; tool: string | null };
-const progs = await page.evaluate(async () => {
+const progs = await page.evaluate(async (name: string) => {
   const about = await fetch("/api/v1/about", { cache: "no-store" }).then((r) => r.json()) as { endpoints?: Ep[]; links?: { mcp?: string; docs?: string; developers?: string } };
   const rpc = (method: string, params?: object) => fetch("/api/mcp", { method: "POST", credentials: "omit", headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) }) }).then((r) => r.json());
@@ -183,11 +184,11 @@ const progs = await page.evaluate(async () => {
   const who = await rpc("tools/call", { name: "whoami", arguments: {} });
   const md = await fetch("/api/docs", { headers: { accept: "*/*" } }).then(async (r) => ({ type: r.headers.get("content-type") ?? "", text: await r.text() }));
   const html = await fetch("/api/docs", { headers: { accept: "text/html" } }).then(async (r) => ({ type: r.headers.get("content-type") ?? "", text: await r.text() }));
-  const docs = md.type.startsWith("text/markdown") && md.text.startsWith("# Use TinyKit from a program") && md.text.includes("/api/mcp") && md.text.includes("`GET /api/v1/about`")
-    && html.type.startsWith("text/html") && html.text.includes("<h1>Use TinyKit from a program</h1>") && !/<script/i.test(html.text)
+  const docs = md.type.startsWith("text/markdown") && md.text.startsWith(`# Use ${name} from a program`) && md.text.includes("/api/mcp") && md.text.includes("`GET /api/v1/about`")
+    && html.type.startsWith("text/html") && html.text.includes(`<h1>Use ${name} from a program</h1>`) && !/<script/i.test(html.text)
     && about.links?.docs === "/api/docs" && about.links?.developers === "/developers";
   return { endpoints: about.endpoints ?? [], mcp: about.links?.mcp, server: init.result?.serverInfo?.name, tools: (tools.result?.tools ?? []).map((t: { name: string }) => t.name), who: who.result?.structuredContent, docs };
-}) as { endpoints: Ep[]; mcp?: string; server?: string; tools: string[]; who?: { signed_in?: boolean }; docs: boolean };
+}, APP.name) as { endpoints: Ep[]; mcp?: string; server?: string; tools: string[]; who?: { signed_in?: boolean }; docs: boolean };
 const reads = progs.endpoints.filter((e) => e.tool).map((e) => e.tool).sort();
 ok(progs.endpoints.length >= 3 && progs.mcp === "/api/mcp" && progs.server === "tinykit" && JSON.stringify(progs.tools.sort()) === JSON.stringify(reads) && progs.who?.signed_in === false && progs.docs,
    `the API for programs: ${progs.endpoints.length} endpoints in about; /api/mcp answers as ${progs.server} with ${progs.tools.length} tools (${progs.tools.join(", ")}), whoami without a token is nobody; /api/docs is the API's own guide, Markdown to a program and HTML to a browser, named in about`);

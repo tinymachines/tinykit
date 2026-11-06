@@ -8,9 +8,10 @@ import WidgetBenchPage from "@tinymachines/kit/pages/WidgetBenchPage";
 import { useActivity, type Activity } from "../activity";
 import { fromMarkdown } from "@tinymachines/kit/lib/reading";
 import readme from "../../README.md?raw";
+import { APP } from "../app.config";
 
 // the bench's reader reads this app's own README as a book
-const READING = fromMarkdown(readme, "TinyKit's README");
+const READING = fromMarkdown(readme, `${APP.name}'s README`);
 
 function zooData(a: Activity | null): ZooData | null {
   if (!a) return null;

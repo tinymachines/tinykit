@@ -8,8 +8,11 @@ declare const __GIT_COMMIT__: string;
 declare const __BUILD_DATE__: string;
 const build = typeof __APP_VERSION__ === "string" ? { version: __APP_VERSION__, commit: __GIT_COMMIT__, date: __BUILD_DATE__ } : { version: "0.0.0", commit: "node", date: new Date().toISOString() };
 
+// the app's name, typed once (app.yaml's name: says the same; kit check holds them together)
+const NAME = "TinyKit";
+
 export const APP: AppConfig = {
-  name: "TinyKit",
+  name: NAME,
   tagline: "the app kit every tinymachines app is built on, shown working",
   site: "https://tinykit.tinymachines.ai",
   api: { port: 8150 },   // TinyKit's own API (api/, deploy/tinykit-api.service): FastAPI on the kit's kitapi, the base routes; sign-in stays the kit's
@@ -21,7 +24,7 @@ export const APP: AppConfig = {
   build,
   theme: { default: "tinykit-paper", light: "tinykit-paper", dark: "tinykit-night", extra: THEMES },
   pages: [
-    { path: "/", title: "TinyKit", card: "home", index: true, kicker: "the app kit, shown working",
+    { path: "/", title: NAME, card: "home", index: true, kicker: "the app kit, shown working",
       description: "The kit every tinymachines app is built on: the kiosk look, the frame and Menu, themes checked for contrast, install and offline, sharing with a QR code, passkey sign-in, and every sensor a web page can read. This site is a whole app on it." },
     { path: "/zoo", title: "Widget zoo", card: "plain", index: true, kicker: "every component",
       description: "Every component in the kit, rendered live with the exact markup that produced it, and marked shipped, draft or idea." },
@@ -40,18 +43,18 @@ export const APP: AppConfig = {
     { path: "/theme", title: "Themes", card: "theme", index: true, kicker: "theme",
       description: "Pick, build and share a theme, set the text size and the font. Every theme is checked for contrast before it can be kept." },
     { path: "/app", title: "This app", card: "plain", index: true, kicker: "app",
-      description: "Install TinyKit on your phone or computer. It works offline." },
-    { path: "/account", title: "Your account", card: "plain", index: false, kicker: "account", description: "Sign in to the TinyKit demo with a passkey." },
+      description: `Install ${NAME} on your phone or computer. It works offline.` },
+    { path: "/account", title: "Your account", card: "plain", index: false, kicker: "account", description: `Sign in to the ${NAME} demo with a passkey.` },
     { path: "/developers", title: "Use it from a program", card: "plain", index: true, kicker: "from a program",
-      description: "An AI assistant (MCP), a script or a spreadsheet using TinyKit as you, with a token: how to get one, how to connect, and every endpoint of its API." },
+      description: `An AI assistant (MCP), a script or a spreadsheet using ${NAME} as you, with a token: how to get one, how to connect, and every endpoint of its API.` },
     { path: "/files", title: "Your files", card: "plain", index: false, kicker: "files",
       description: "Your files, kept on this device and, signed in, in your account, so every device you sign in on has them." },
-    { path: "/share", title: "Shared with TinyKit", card: "plain", index: false, kicker: "share",
-      description: "What you have shared to TinyKit from other apps. It stays on your device." },
+    { path: "/share", title: `Shared with ${NAME}`, card: "plain", index: false, kicker: "share",
+      description: `What you have shared to ${NAME} from other apps. It stays on your device.` },
   ],
   outside: /^\/(api|data)\//,
   notHere: "the widget zoo, the widget bench, the sensors, looking around in AR, scanning a code, themes, sign-in and your files, all working.",
-  account: { push: "TinyKit is a demo: it sends a notification only when you ask for a test.", mail: "This is a demo: the account exists to show passkey sign-in working, and holds nothing but your name, your preferences and any files you add." },
+  account: { push: `${NAME} is a demo: it sends a notification only when you ask for a test.`, mail: "This is a demo: the account exists to show passkey sign-in working, and holds nothing but your name, your preferences and any files you add." },
   doors: [
     { id: "kit", title: "The kit", hint: "What it is, and every piece working.", pages: [
       { href: "/", title: "About", hint: "What the kit is and who uses it." },
@@ -67,7 +70,7 @@ export const APP: AppConfig = {
       { href: "/account", title: "Your account", hint: "A passkey.", me: true },
       { href: "/files", title: "Your files", hint: "Kept here and in your account." },
       { href: "/theme", title: "Themes", hint: "Colours, text size, the reading font." },
-      { href: "/share", title: "Shared with TinyKit", hint: "What other apps sent here." },
+      { href: "/share", title: `Shared with ${NAME}`, hint: "What other apps sent here." },
       { href: "/app", title: "This app", hint: "Install it, and it works offline." },
       { href: "/developers", title: "Use it from a program", hint: "An AI assistant or a script, with a token." },
     ] },

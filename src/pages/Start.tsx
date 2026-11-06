@@ -1,6 +1,7 @@
 // /start: the path from nothing to a live app, the kit's docs/new-app.md as one drawing (the kit's Plan); the steps
 // were written a second time as panels under it until 2026-11-05, and the two drifted (tinykit issue 3).
 import { onLink } from "@tinymachines/kit/lib/router";
+import { app } from "@tinymachines/kit/app";
 import { Plan } from "@tinymachines/kit/components/Plan";
 import type { Plan as PlanData } from "@tinymachines/kit/lib/plan";
 
@@ -28,9 +29,9 @@ const PLAN: PlanData = {
 export default function Start() {
   return (
     <article>
-      <p className="kicker">TinyKit · <b>start an app</b></p>
+      <p className="kicker">{app().name} · <b>start an app</b></p>
       <h1>Start an app</h1>
-      <p className="lede">From nothing to a live app on the kit. AstroStack took an afternoon by hand; hotbits, this site, Amy.io and Gopher came out of the command below.</p>
+      <p className="lede">From nothing to a live app on the kit. AstroStack took an afternoon by hand; HotBits, this site, Amy.io and Gopher came out of the command below.</p>
       <Plan plan={PLAN} />
       <section className="panel">
         <h2>Keep to the rules</h2>

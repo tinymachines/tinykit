@@ -2,9 +2,6 @@
 @layer kiosk {
   .tk-sec { margin-bottom: 12px; }
   .tk-sec h2 { margin: 0 0 8px; }
-  .tk-hero { display: flex; gap: 20px; align-items: flex-start; margin: 0 0 14px; }
-  .tk-hero .tk-mark { flex: 0 0 auto; width: 96px; height: 96px; background: var(--logo-plate, transparent); padding: var(--logo-pad, 0); border-radius: 12px; }
-  @media (max-width: 480px) { .tk-hero { flex-direction: column; } }
   /* the apps as the kit's cards, each with its badge (the kit's AppPlate and chips) at the top right */
   .tk-cards .card { position: relative; }
   .tk-cards .card:has(.app-plate) { padding-right: 66px; }
