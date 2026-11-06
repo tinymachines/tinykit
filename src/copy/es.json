@@ -115,7 +115,11 @@
     "plan": {
       "title": "De la nada a una app en línea",
       "subtitle": "los ocho pasos de abajo, en el orden en que se ejecutan",
-      "lanes": { "you": "Tú", "kit": "El kit", "host": "El servidor" },
+      "lanes": {
+        "you": "Tú",
+        "kit": "El kit",
+        "host": "El servidor"
+      },
       "make": {
         "title": "Crea la app",
         "detail": "Una copia del ejemplo con el nombre y el sitio completados, el kit fijado a su etiqueta más reciente, un repositorio git y los paquetes instalados."
@@ -140,9 +144,17 @@
       },
       "host": {
         "title": "El servidor",
-        "nginx": { "title": "El sitio de nginx" },
-        "dns": { "title": "DNS", "detail": "Los nombres de tinymachines.ai los pone el kit; otra zona, a mano." },
-        "setup": { "title": "Configuración", "detail": "La raíz web, el sitio, el certificado, la unidad de la API." }
+        "nginx": {
+          "title": "El sitio de nginx"
+        },
+        "dns": {
+          "title": "DNS",
+          "detail": "Los nombres de tinymachines.ai los pone el kit; otra zona, a mano."
+        },
+        "setup": {
+          "title": "Configuración",
+          "detail": "La raíz web, el sitio, el certificado, la unidad de la API."
+        }
       },
       "deploy": {
         "title": "Despliega",
@@ -202,5 +214,155 @@
   },
   "notHere": {
     "zoo": "El zoológico de widgets"
+  },
+  "app": {
+    "tagline": "el kit sobre el que se construye cada app de tinymachines, funcionando",
+    "notHere": "el zoológico de widgets, el banco de widgets, los sensores, mirar alrededor en RA, escanear un código, los temas, el inicio de sesión y tus archivos, todo funcionando.",
+    "pages": {
+      "/": {
+        "title": "TinyKit",
+        "description": "El kit sobre el que se construye cada app de tinymachines: el aspecto de quiosco, el marco y el Menú, temas revisados por contraste, instalación y uso sin conexión, compartir con un código QR, inicio de sesión con llave de acceso y todos los sensores que una página web puede leer. Este sitio es una app completa hecha con él.",
+        "kicker": "el kit de apps, funcionando"
+      },
+      "/zoo": {
+        "title": "Zoológico de widgets",
+        "description": "Cada componente del kit, en vivo y con el marcado exacto que lo produjo, marcado como publicado, borrador o idea.",
+        "kicker": "cada componente"
+      },
+      "/zoo/widgets": {
+        "title": "Banco de widgets",
+        "description": "Los widgets interactivos del kit, cada uno un solo archivo de JavaScript sin framework: ticker, selector de días, perilla, mantener para confirmar, brújula, nivel de burbuja, giroscopio y acelerómetro. Pruébalos; cada uno dice lo que leyó.",
+        "kicker": "los componentes web"
+      },
+      "/screens": {
+        "title": "Pantallas",
+        "description": "Las seis familias del kit y las tres extensiones de esta demo, cada una a pantalla completa: algunas piezas de cada familia en vivo, desliza o usa las flechas para pasar de una a otra, y una puerta al zoológico o a la extensión.",
+        "kicker": "una familia por pantalla"
+      },
+      "/sensors": {
+        "title": "Sensores",
+        "description": "Todo lo que tu teléfono puede detectar y una página web puede leer, en vivo: posición, movimiento, sonido, luz, batería, red. Nada se graba ni se envía.",
+        "kicker": "sensores"
+      },
+      "/look": {
+        "title": "Mira a tu alrededor",
+        "description": "Realidad aumentada en el kit: el cielo dibujado sobre la imagen de la cámara donde está para ti ahora (el sol y su recorrido de hoy, la luna en su fase, la estrella polar), y una cinta métrica en RA en los teléfonos que la tienen.",
+        "kicker": "mira alrededor"
+      },
+      "/scan": {
+        "title": "Escanear un código",
+        "description": "Lee un código QR con la cámara o desde una foto, en el teléfono, con un lector escrito a partir del estándar, y mira lo que contiene antes de abrir nada.",
+        "kicker": "escanear"
+      },
+      "/start": {
+        "title": "Empieza una app",
+        "description": "De la nada a una app en vivo con el kit: un comando la crea, un archivo dice quién es, y una revisión y tres scripts del servidor la ponen en línea.",
+        "kicker": "empezar"
+      },
+      "/theme": {
+        "title": "Temas",
+        "description": "Elige, crea y comparte un tema, ajusta el tamaño del texto y la letra. Cada tema se revisa por contraste antes de poder guardarlo.",
+        "kicker": "tema"
+      },
+      "/app": {
+        "title": "Esta app",
+        "description": "Instala TinyKit en tu teléfono o computadora. Funciona sin conexión.",
+        "kicker": "app"
+      },
+      "/account": {
+        "title": "Tu cuenta",
+        "description": "Entra a la demo de TinyKit con una llave de acceso.",
+        "kicker": "cuenta"
+      },
+      "/developers": {
+        "title": "Úsala desde un programa",
+        "description": "Un asistente de IA (MCP), un script o una hoja de cálculo que usa TinyKit como tú, con un token: cómo conseguir uno, cómo conectarse y cada punto de acceso de su API.",
+        "kicker": "desde un programa"
+      },
+      "/files": {
+        "title": "Tus archivos",
+        "description": "Tus archivos, guardados en este dispositivo y, con tu sesión iniciada, en tu cuenta, para que estén en cada dispositivo donde entres.",
+        "kicker": "archivos"
+      },
+      "/share": {
+        "title": "Compartido con TinyKit",
+        "description": "Lo que has compartido con TinyKit desde otras apps. Se queda en tu dispositivo.",
+        "kicker": "compartir"
+      }
+    },
+    "doors": {
+      "kit": {
+        "title": "El kit",
+        "hint": "Qué es, y cada pieza funcionando.",
+        "pages": {
+          "/": {
+            "title": "Acerca de",
+            "hint": "Qué es el kit y quién lo usa."
+          },
+          "/zoo": {
+            "title": "Zoológico de widgets",
+            "hint": "Cada componente, en vivo, con su marcado."
+          },
+          "/zoo/widgets": {
+            "title": "Banco de widgets",
+            "hint": "Los componentes web: perilla, mantener, brújula y más."
+          },
+          "/screens": {
+            "title": "Pantallas",
+            "hint": "Las familias y las extensiones, una por pantalla."
+          },
+          "/sensors": {
+            "title": "Sensores",
+            "hint": "Todo lo que el teléfono detecta y una página puede leer."
+          },
+          "/look": {
+            "title": "Mira a tu alrededor",
+            "hint": "El cielo sobre la imagen de la cámara, y una cinta métrica en RA."
+          },
+          "/scan": {
+            "title": "Escanear un código",
+            "hint": "Un código QR, con la cámara o desde una foto."
+          },
+          "/start": {
+            "title": "Empieza una app",
+            "hint": "Un comando, un archivo, una revisión, un servidor."
+          }
+        }
+      },
+      "you": {
+        "title": "Tú",
+        "hint": "Tu cuenta, cómo se ve la app, este dispositivo.",
+        "pages": {
+          "/account": {
+            "title": "Tu cuenta",
+            "hint": "Una llave de acceso."
+          },
+          "/files": {
+            "title": "Tus archivos",
+            "hint": "Guardados aquí y en tu cuenta."
+          },
+          "/theme": {
+            "title": "Temas",
+            "hint": "Colores, tamaño del texto, la letra de lectura."
+          },
+          "/share": {
+            "title": "Compartido con TinyKit",
+            "hint": "Lo que otras apps enviaron aquí."
+          },
+          "/app": {
+            "title": "Esta app",
+            "hint": "Instálala, y funciona sin conexión."
+          },
+          "/developers": {
+            "title": "Úsala desde un programa",
+            "hint": "Un asistente de IA o un script, con un token."
+          }
+        }
+      }
+    },
+    "account": {
+      "mail": "Esto es una demo: la cuenta existe para mostrar el inicio de sesión con llave de acceso funcionando, y no guarda nada más que tu nombre, tus preferencias y los archivos que añadas.",
+      "push": "TinyKit es una demo: solo envía una notificación cuando pides una de prueba."
+    }
   }
 }
