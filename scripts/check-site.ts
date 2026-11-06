@@ -50,7 +50,7 @@ const listed = (await (await fetch(`${origin}/data/apps.json`)).json()) as { app
 const cards = await page.$$eval(".tk-cards .card", (els) => els.map((e) => e.textContent ?? ""));
 ok(listed.apps.length > 0 && cards.length === listed.apps.length && listed.apps.every((a, i) => cards[i].startsWith(a.name)),
   `Home lists every app in apps.json, in order: ${listed.apps.map((a) => a.name).join(", ")}`);
-ok(cards.every((c) => /\d+ commits in the last 60 days · kit v[\d.]+/.test(c) || /In development, no site yet/.test(c)), "every app carries its commit count and the kit tag it pins, or says it is still in development");
+ok(cards.every((c) => /\d+ commits? in the last 60 days · kit v[\d.]+/.test(c) || /In development, no site yet/.test(c)), "every app carries its commit count and the kit tag it pins, or says it is still in development");
 // the station cards (kit v0.3.131): data.ts reads each live site's /card.json; an app with one carries its own line here,
 // and this site publishes its own card (written by the kit after the build)
 const carded = listed.apps.filter((a) => a.card);

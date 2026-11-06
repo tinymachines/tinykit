@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
+import { lang, useCopy } from "@tinymachines/kit/lib/copy";
 import { usePath, navigate } from "@tinymachines/kit/lib/router";
 import { useAccount } from "@tinymachines/kit/lib/account";
 import { describe } from "@tinymachines/kit/lib/seo";
@@ -24,16 +25,17 @@ import ScreensPage, { type ScreenExtra } from "@tinymachines/kit/pages/ScreensPa
 
 // /screens (kit v0.3.135, kit #68): the kit's six families one a screen, and this demo's three extension families beside
 // them (extensions/README.md), each its own page framed in its screen with a door to open it full: three by three.
-const SCREENS_EXTRA: ScreenExtra[] = [
-  { id: "world", title: "World grid", kicker: "A place made of screens", href: "/extensions/world/",
-    line: "Full-screen stations on a pixel sea chart, swipe to travel, a minimap, dotted routes, and the Cel Engine oriole flying between cards." },
-  { id: "canvas", title: "Canvas", kicker: "HD 8-bit, on canvas", href: "/extensions/canvas/",
-    line: "A procedural sea chart, a dialog box, a HUD, a block chart, pixel controls, a palette and an image prompt builder, in four themes." },
-  { id: "gamekit", title: "GameKit", kicker: "One room", href: "/extensions/gamekit/",
-    line: "A room of tiles, a hero of six tiles on a cel engine rig, a slime that patrols, a thumb pad: the proof of the kit's GameKit design." },
+const screensExtra = (t: ReturnType<typeof useCopy>): ScreenExtra[] => [
+  { id: "world", title: t("screens.world.title"), kicker: t("screens.world.kicker"), href: "/extensions/world/", line: t("screens.world.line") },
+  { id: "canvas", title: t("screens.canvas.title"), kicker: t("screens.canvas.kicker"), href: "/extensions/canvas/", line: t("screens.canvas.line") },
+  { id: "gamekit", title: t("screens.gamekit.title"), kicker: t("screens.gamekit.kicker"), href: "/extensions/gamekit/", line: t("screens.gamekit.line") },
 ];
 
 export function App() {
+  const t = useCopy();
+  // one list a language: ScreensPage lays out its cells again when `extra` changes
+  const l = lang();
+  const extra = useMemo(() => screensExtra(t), [t, l]);   // eslint-disable-line react-hooks/exhaustive-deps -- l: t reads the language
   const path = usePath();
   const load = useAccount((s) => s.load);
   useEffect(() => { void load(); }, [load]);
@@ -43,7 +45,7 @@ export function App() {
   if (path === "/") page = <Home />;
   else if (path === "/zoo") page = <Zoo />;
   else if (path === "/zoo/widgets") page = <Widgets />;
-  else if (path === "/screens") page = <ScreensPage extra={SCREENS_EXTRA} />;
+  else if (path === "/screens") page = <ScreensPage extra={extra} />;
   else if (path === "/start") page = <Start />;
   else if (path === "/theme") page = <ThemePage />;
   else if (path === "/sensors") page = <SensorsPage />;
@@ -54,7 +56,7 @@ export function App() {
   else if (path === "/account") page = <Account />;
   else if (path === "/files") page = <FilesPage />;
   else if (path === "/developers") page = <DevelopersPage />;
-  else page = <NotHerePage path={path} more={[{ href: "/zoo", label: "The widget zoo" }]} />;
+  else page = <NotHerePage path={path} more={[{ href: "/zoo", label: t("notHere.zoo") }]} />;
   return (
     <>
       <SiteHeader path={path} />

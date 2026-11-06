@@ -2,6 +2,9 @@
 // /seo.json). src/app.ts hands it to the kit; main.tsx imports that first.
 import type { AppConfig } from "@tinymachines/kit/app";
 import { THEMES } from "./theme";
+// the app's words (the kit's lib/copy, v0.3.138): English the source, Spanish in full
+import en from "./copy/en.json";
+import es from "./copy/es.json";
 
 declare const __APP_VERSION__: string;
 declare const __GIT_COMMIT__: string;
@@ -22,6 +25,7 @@ export const APP: AppConfig = {
   logoDark: "/logo-dark.svg",
   protocol: "web+tinykit",
   build,
+  copy: { en, es },
   theme: { default: "tinykit-paper", light: "tinykit-paper", dark: "tinykit-night", extra: THEMES },
   pages: [
     { path: "/", title: NAME, card: "home", index: true, kicker: "the app kit, shown working",

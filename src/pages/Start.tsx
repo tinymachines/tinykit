@@ -4,40 +4,47 @@ import { onLink } from "@tinymachines/kit/lib/router";
 import { app } from "@tinymachines/kit/app";
 import { Plan } from "@tinymachines/kit/components/Plan";
 import type { Plan as PlanData } from "@tinymachines/kit/lib/plan";
+import { useMemo } from "react";
+import { lang, useCopy } from "@tinymachines/kit/lib/copy";
 
-// the same path as one drawing (the kit's lib/plan.ts; docs/new-app.plan.ts in the kit is the same data)
-const PLAN: PlanData = {
-  title: "From nothing to a live app",
-  subtitle: "the eight steps below, in the order they run",
-  lanes: { you: "You", kit: "The kit", host: "The host" },
+// the same path as one drawing (the kit's lib/plan.ts; docs/new-app.plan.ts in the kit is the same data), its words
+// from the copy containers (the commands stay as they are)
+const plan = (t: ReturnType<typeof useCopy>): PlanData => ({
+  title: t("start.plan.title"),
+  subtitle: t("start.plan.subtitle"),
+  lanes: { you: t("start.plan.lanes.you"), kit: t("start.plan.lanes.kit"), host: t("start.plan.lanes.host") },
   steps: [
-    { title: "Make the app", detail: "A copy of the example with the name and site filled in, the kit pinned to its newest tag, a git repository, the packages installed.", lane: "kit", code: "./scripts/new-app.sh myapp ~/projects/myapp https://myapp.example.com" },
-    { id: "write", title: "Say who it is, write the pages", detail: "src/app.config.ts is plain data; pages go in src/pages/, in the kiosk vocabulary, colours from the tokens.", lane: "you" },
-    { title: "Register the site", detail: "The shared account service learns the host, so sign-in and Your files answer there.", lane: "host", code: "python -m accounts site add myapp --name \"My app\" --origin https://myapp.example.com" },
-    { title: "An API of its own, if the app needs one", detail: "A FastAPI service on a loopback port and its unit; api: { port } in the config, and the kit carries it.", lane: "kit", code: "./scripts/new-api.sh ~/projects/myapp 8130" },
-    { title: "Commit, then check", detail: "Typecheck, lint, build, then the built site in headless Chrome.", lane: "kit", code: "bun run check", gate: { pass: "ALL OK, and out/check-ok names the commit", fail: "fix it", back: "write" } },
-    { title: "The host", parallel: [
-      { title: "The nginx site", lane: "kit", code: "bun run nginx" },
-      { title: "DNS", detail: "tinymachines.ai names by the kit; another zone by hand.", lane: "host", code: "bun run dns" },
-      { title: "Setup", detail: "The web root, the site, the certificate, the API's unit.", lane: "host", code: "bun run setup" },
+    { title: t("start.plan.make.title"), detail: t("start.plan.make.detail"), lane: "kit", code: "./scripts/new-app.sh myapp ~/projects/myapp https://myapp.example.com" },
+    { id: "write", title: t("start.plan.write.title"), detail: t("start.plan.write.detail"), lane: "you" },
+    { title: t("start.plan.register.title"), detail: t("start.plan.register.detail"), lane: "host", code: "python -m accounts site add myapp --name \"My app\" --origin https://myapp.example.com" },
+    { title: t("start.plan.api.title"), detail: t("start.plan.api.detail"), lane: "kit", code: "./scripts/new-api.sh ~/projects/myapp 8130" },
+    { title: t("start.plan.check.title"), detail: t("start.plan.check.detail"), lane: "kit", code: "bun run check", gate: { pass: t("start.plan.check.pass"), fail: t("start.plan.check.fail"), back: "write" } },
+    { title: t("start.plan.host.title"), parallel: [
+      { title: t("start.plan.host.nginx.title"), lane: "kit", code: "bun run nginx" },
+      { title: t("start.plan.host.dns.title"), detail: t("start.plan.host.dns.detail"), lane: "host", code: "bun run dns" },
+      { title: t("start.plan.host.setup.title"), detail: t("start.plan.host.setup.detail"), lane: "host", code: "bun run setup" },
     ] },
-    { title: "Deploy", detail: "Build, rsync to the web root, compare the live service worker; restart the API and wait for its health.", lane: "kit", code: "bun run deploy" },
-    { title: "Live check, then push", detail: "The same check against the live site, then the commit goes up and the app joins the list on this site.", lane: "you", code: "bun run scripts/check-site.ts https://myapp.example.com\ngit push" },
+    { title: t("start.plan.deploy.title"), detail: t("start.plan.deploy.detail"), lane: "kit", code: "bun run deploy" },
+    { title: t("start.plan.live.title"), detail: t("start.plan.live.detail"), lane: "you", code: "bun run scripts/check-site.ts https://myapp.example.com\ngit push" },
   ],
-};
+});
 
 export default function Start() {
+  const t = useCopy();
+  // one plan a language: the kit's Plan redraws when the object changes
+  const l = lang();
+  const drawn = useMemo(() => plan(t), [t, l]);   // eslint-disable-line react-hooks/exhaustive-deps -- l: t reads the language
   return (
     <article>
-      <p className="kicker">{app().name} · <b>start an app</b></p>
-      <h1>Start an app</h1>
-      <p className="lede">From nothing to a live app on the kit. AstroStack took an afternoon by hand; HotBits, this site, Amy.io and Gopher came out of the command below.</p>
-      <Plan plan={PLAN} />
+      <p className="kicker">{app().name} · <b>{t("start.kicker")}</b></p>
+      <h1>{t("start.title")}</h1>
+      <p className="lede">{t("start.lede")}</p>
+      <Plan plan={drawn} />
       <section className="panel">
-        <h2>Keep to the rules</h2>
-        <p>bun only, no CDN at runtime, large type and high contrast, themes checked for contrast, and a page's claims measured, never assumed. A fix every app needs goes in the kit, checked and tagged there, never patched in one app.</p>
+        <h2>{t("start.rules.title")}</h2>
+        <p>{t("start.rules.text")}</p>
       </section>
-      <p className="src">The full guide is the kit's <code>docs/new-app.md</code>. See every piece working first in <a href="/zoo" onClick={onLink}>the zoo</a>.</p>
+      <p className="src">{t("start.src.guide")} <code>docs/new-app.md</code>{t("start.src.guideAfter")} {t("start.src.see")} <a href="/zoo" onClick={onLink}>{t("start.src.zoo")}</a>{t("start.src.seeAfter")}</p>
     </article>
   );
 }

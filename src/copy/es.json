@@ -1,0 +1,206 @@
+{
+  "home": {
+    "kicker": "el kit de apps, funcionando",
+    "lede": "El kit de apps de SysForge, sobre el que se construye cada app de tinymachines. Un solo paquete de código TypeScript que le da a una app su aspecto, su marco y su Menú, temas revisados por contraste, instalación y uso sin conexión, compartir con un código QR, inicio de sesión con llave de acceso y todos los sensores que una página web puede leer. Este sitio es una app completa hecha con él, así que todo lo que ves aquí funciona.",
+    "links": {
+      "zoo": "El zoológico de widgets",
+      "bench": "Banco de widgets",
+      "sensors": "Sensores",
+      "look": "Mira a tu alrededor",
+      "scan": "Escanear un código",
+      "share": "Compartir"
+    },
+    "get": {
+      "title": "Lo que obtienes",
+      "look": {
+        "term": "El aspecto",
+        "text": "Letra grande y alto contraste, a propósito: uno de los lectores principales tiene baja visión. Antetítulo, título, entradilla, hoja, panel, botones, interruptores, controles segmentados, etiquetas, cifras.",
+        "link": "El zoológico",
+        "after": "los muestra todos."
+      },
+      "frame": {
+        "term": "El marco",
+        "text": "Un encabezado con un solo botón de Menú y un pie de página que dice quién inició sesión y qué versión es. El Menú abre puertas a salas de páginas; una página que todavía no puedes usar sigue en la lista con lo que hace falta para usarla."
+      },
+      "themes": {
+        "term": "Temas",
+        "text": {
+          "one": "{n} integrado y todos los que haga el lector, cada uno revisado por contraste (texto 7:1, texto tenue 4.5:1) antes de poder guardarlo o compartirlo.",
+          "other": "{n} integrados y todos los que haga el lector, cada uno revisado por contraste (texto 7:1, texto tenue 4.5:1) antes de poder guardarlo o compartirlo."
+        },
+        "link": "Prueba uno."
+      },
+      "install": {
+        "term": "Instalación y sin conexión",
+        "text": "Un service worker guarda cada archivo compilado y espera a que toques Recargar antes de actualizar.",
+        "link": "Esta app",
+        "after": "lee lo que este dispositivo guarda de verdad."
+      },
+      "sharing": {
+        "term": "Compartir",
+        "text": "El propio menú Compartir del teléfono, copiar, guardar, cada lugar al que puede ir un enlace y un código QR escrito a partir del estándar, sin bibliotecas."
+      },
+      "signin": {
+        "term": "Inicio de sesión",
+        "text": "Llaves de acceso, hechas a mano (WebAuthn, sin bibliotecas), contra un servicio de cuentas.",
+        "link": "Crea una aquí",
+        "after": "; guarda tu nombre, tus preferencias y los archivos que agregues."
+      },
+      "lookAround": {
+        "term": "Mira a tu alrededor",
+        "text": "Realidad aumentada: el cielo dibujado sobre la imagen de la cámara, el sol y su recorrido de hoy, la luna en su fase, la Estrella Polar, calculados en el teléfono a partir de la hora y del lugar donde estás. También funciona en iPhone, donde no hay WebXR; en los teléfonos Android que tienen WebXR, una cinta métrica.",
+        "link": "Levanta tu teléfono."
+      },
+      "scan": {
+        "term": "Escanear un código",
+        "text": "Códigos QR leídos con la cámara o desde una foto, en el teléfono: un lector escrito a partir del estándar, como el generador de QR, para que el iPhone también los lea (se usa el lector propio de Android donde lo hay). Dice qué contiene un código antes de abrir nada: adónde lleva un enlace, una red Wi-Fi y su contraseña, un número de teléfono.",
+        "link": "Apúntalo a uno."
+      },
+      "speech": {
+        "term": "Voz",
+        "text": "El teléfono te lee una página, un bloque a la vez, marcando por dónde va (el botón de arriba); y el dictado, decirlo en lugar de escribirlo, en cualquier campo.",
+        "link": "Los dos están en el zoológico."
+      },
+      "notifications": {
+        "term": "Notificaciones",
+        "text": "Web Push a los dispositivos en los que la actives, una app a la vez, enviadas por el servicio de cuentas o por el servidor propio de una app. Con la sesión iniciada,",
+        "link": "actívalas y envíate una prueba",
+        "after": ". En iPhone, primero agrega la app a la pantalla de inicio."
+      },
+      "files": {
+        "term": "Tus archivos",
+        "text": "Se guardan en el dispositivo y se copian a la cuenta, así que los tienes en cada dispositivo donde inicies sesión; un cambio hecho en dos dispositivos antes de sincronizarse conserva los dos. Un selector para elegir, soltar o pegar archivos.",
+        "link": "Agrega uno."
+      },
+      "widgets": {
+        "term": "Sensores y widgets",
+        "text": "Componentes web simples, sin framework: brújula, nivel, giroscopio, acelerómetro, GPS, sonido, luz, batería, red, la linterna y etiquetas NFC (Android), un ticker, un dial, un mantener para confirmar.",
+        "sensors": "Sensores",
+        "between": ",",
+        "bench": "el banco",
+        "after": "."
+      }
+    },
+    "apps": {
+      "title": "Hechas con él, y en camino",
+      "dev": "En desarrollo, todavía sin sitio",
+      "devLast": "En desarrollo, todavía sin sitio · último commit {date}",
+      "commits": {
+        "one": "{n} commit en los últimos 60 días",
+        "other": "{n} commits en los últimos 60 días"
+      },
+      "commitsKit": {
+        "one": "{n} commit en los últimos 60 días · kit {tag}",
+        "other": "{n} commits en los últimos 60 días · kit {tag}"
+      }
+    },
+    "start": {
+      "title": "Empieza una",
+      "text": "Un comando crea una app: una copia del ejemplo del kit con tu nombre, el kit fijado a su etiqueta más reciente, un repositorio git y sus paquetes instalados.",
+      "link": "El camino completo",
+      "after": ", de ahí a un sitio en línea."
+    },
+    "src": {
+      "before": "{name} es la fachada de",
+      "after": ", la plataforma en su conjunto: sus servicios y conexiones son la trastienda, y {name} es la parte que una persona tiene en la mano. El kit es",
+      "kit": "(tinymachines/kit, privado), código TypeScript para una app de Vite y React, sin paso de compilación propio.",
+      "tag": "Su etiqueta más reciente es {tag}.",
+      "data": "Los conteos de commits y la etiqueta que fija cada app se leen de su copia local al compilar este sitio."
+    }
+  },
+  "start": {
+    "kicker": "empieza una app",
+    "title": "Empieza una app",
+    "lede": "De la nada a una app en línea con el kit. AstroStack llevó una tarde a mano; HotBits, este sitio, Amy.io y Gopher salieron del comando de abajo.",
+    "plan": {
+      "title": "De la nada a una app en línea",
+      "subtitle": "los ocho pasos de abajo, en el orden en que se ejecutan",
+      "lanes": { "you": "Tú", "kit": "El kit", "host": "El servidor" },
+      "make": {
+        "title": "Crea la app",
+        "detail": "Una copia del ejemplo con el nombre y el sitio completados, el kit fijado a su etiqueta más reciente, un repositorio git y los paquetes instalados."
+      },
+      "write": {
+        "title": "Di quién es y escribe las páginas",
+        "detail": "src/app.config.ts son datos simples; las páginas van en src/pages/, con el vocabulario del quiosco y los colores de los tokens."
+      },
+      "register": {
+        "title": "Registra el sitio",
+        "detail": "El servicio de cuentas compartido conoce el host, así que el inicio de sesión y Tus archivos responden ahí."
+      },
+      "api": {
+        "title": "Una API propia, si la app la necesita",
+        "detail": "Un servicio FastAPI en un puerto local y su unidad; api: { port } en la configuración, y el kit se encarga del resto."
+      },
+      "check": {
+        "title": "Haz commit y luego revisa",
+        "detail": "Typecheck, lint, compilación y luego el sitio compilado en Chrome sin interfaz.",
+        "pass": "ALL OK, y out/check-ok nombra el commit",
+        "fail": "corrígelo"
+      },
+      "host": {
+        "title": "El servidor",
+        "nginx": { "title": "El sitio de nginx" },
+        "dns": { "title": "DNS", "detail": "Los nombres de tinymachines.ai los pone el kit; otra zona, a mano." },
+        "setup": { "title": "Configuración", "detail": "La raíz web, el sitio, el certificado, la unidad de la API." }
+      },
+      "deploy": {
+        "title": "Despliega",
+        "detail": "Compila, sincroniza con rsync a la raíz web, compara el service worker en línea; reinicia la API y espera a que esté sana."
+      },
+      "live": {
+        "title": "Revisión en línea, luego push",
+        "detail": "La misma revisión contra el sitio en línea; luego el commit sube y la app se suma a la lista de este sitio."
+      }
+    },
+    "rules": {
+      "title": "Sigue las reglas",
+      "text": "Solo bun, nada de CDN en tiempo de ejecución, letra grande y alto contraste, temas revisados por contraste, y lo que afirma una página, medido, nunca supuesto. Un arreglo que necesita cada app va en el kit, revisado y etiquetado ahí, nunca parchado en una sola app."
+    },
+    "src": {
+      "guide": "La guía completa es la del kit,",
+      "guideAfter": ".",
+      "see": "Antes, mira cada pieza funcionando en",
+      "zoo": "el zoológico",
+      "seeAfter": "."
+    }
+  },
+  "zoo": {
+    "unitOne": "commit",
+    "unitOther": "commits",
+    "label": "Commits, últimos 60 días",
+    "across": "en el kit y sus apps",
+    "source": "Commits del registro git de cada repositorio, leídos al compilar este sitio ({when} UTC).",
+    "statApps": "Apps con el kit",
+    "statUnit": "y el kit",
+    "readme": "El README de {name}",
+    "ticker": {
+      "one": "{repo}: {n} commit",
+      "other": "{repo}: {n} commits"
+    },
+    "tickerTag": {
+      "one": "{repo}: {n} commit, en {tag}",
+      "other": "{repo}: {n} commits, en {tag}"
+    }
+  },
+  "screens": {
+    "world": {
+      "title": "Cuadrícula del mundo",
+      "kicker": "Un lugar hecho de pantallas",
+      "line": "Estaciones a pantalla completa sobre una carta náutica en píxeles: desliza para viajar, un minimapa, rutas punteadas y el oriol de Cel Engine volando entre tarjetas."
+    },
+    "canvas": {
+      "title": "Canvas",
+      "kicker": "8 bits en HD, sobre canvas",
+      "line": "Una carta náutica procedural, un cuadro de diálogo, un HUD, un gráfico de bloques, controles en píxeles, una paleta y un generador de indicaciones para imágenes, en cuatro temas."
+    },
+    "gamekit": {
+      "title": "GameKit",
+      "kicker": "Una sala",
+      "line": "Una sala de baldosas, un héroe de seis baldosas sobre un esqueleto de Cel Engine, un slime que patrulla, un pad para el pulgar: la prueba del diseño GameKit del kit."
+    }
+  },
+  "notHere": {
+    "zoo": "El zoológico de widgets"
+  }
+}

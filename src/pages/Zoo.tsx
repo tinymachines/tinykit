@@ -9,29 +9,34 @@ import { useActivity, type Activity } from "../activity";
 import { fromMarkdown } from "@tinymachines/kit/lib/reading";
 import readme from "../../README.md?raw";
 import { APP } from "../app.config";
+import { useMemo } from "react";
+import { t, useCopy } from "@tinymachines/kit/lib/copy";
 
-// the bench's reader reads this app's own README as a book
-const READING = fromMarkdown(readme, `${APP.name}'s README`);
 
 function zooData(a: Activity | null): ZooData | null {
   if (!a) return null;
   return {
     days: a.days,
-    unit: ["commit", "commits"],
-    label: "Commits, last 60 days",
-    across: "across the kit and its apps",
-    source: `Commits from each repository's git log, read when this site was built (${a.generated.slice(0, 16).replace("T", " ")} UTC).`,
-    stat: { k: "Apps on the kit", v: Object.keys(a.repos).length - 1, unit: "and the kit" },
+    unit: [t("zoo.unitOne"), t("zoo.unitOther")],
+    label: t("zoo.label"),
+    across: t("zoo.across"),
+    source: t("zoo.source", { when: a.generated.slice(0, 16).replace("T", " ") }),
+    stat: { k: t("zoo.statApps"), v: Object.keys(a.repos).length - 1, unit: t("zoo.statUnit") },
   };
 }
 
 export default function Zoo() {
+  useCopy();   // zooData's words follow the reader's language
   // the demo shows every piece: the two specimens on the kit's optional peers (marked, maplibre-gl) are installed here
   return <ZooPage data={zooData(useActivity())} extras={{ Markdown, StreetMap }} />;
 }
 
 export function Widgets() {
+  const tr = useCopy();
   const a = useActivity();
-  const lines = a ? Object.entries(a.repos).map(([k, r]) => `${k}: ${r.commits60} commits${r.tag ? `, at ${r.tag}` : ""}`) : [];
-  return <WidgetBenchPage data={zooData(a)} ticker={lines} text={READING} />;
+  const lines = a ? Object.entries(a.repos).map(([k, r]) => (r.tag ? tr("zoo.tickerTag", { repo: k, n: r.commits60, tag: r.tag }) : tr("zoo.ticker", { repo: k, n: r.commits60 }))) : [];
+  // the bench's reader reads this app's own README as a book
+  const title = tr("zoo.readme", { name: APP.name });
+  const reading = useMemo(() => fromMarkdown(readme, title), [title]);
+  return <WidgetBenchPage data={zooData(a)} ticker={lines} text={reading} />;
 }
