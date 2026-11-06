@@ -183,15 +183,17 @@ const progs = await page.evaluate(async (name: string) => {
   const tools = await rpc("tools/list");
   const who = await rpc("tools/call", { name: "whoami", arguments: {} });
   const md = await fetch("/api/docs", { headers: { accept: "*/*" } }).then(async (r) => ({ type: r.headers.get("content-type") ?? "", text: await r.text() }));
-  const html = await fetch("/api/docs", { headers: { accept: "text/html" } }).then(async (r) => ({ type: r.headers.get("content-type") ?? "", text: await r.text() }));
+  // a browser is sent to the guide inside the app, in its theme (kit v0.3.136); ?page=1 is the API's own plain page
+  const html = await fetch("/api/docs?page=1", { headers: { accept: "text/html" } }).then(async (r) => ({ type: r.headers.get("content-type") ?? "", text: await r.text() }));
+  const sent = await fetch("/api/docs", { headers: { accept: "text/html" } }).then((r) => (r.redirected ? new URL(r.url).pathname : ""));
   const docs = md.type.startsWith("text/markdown") && md.text.startsWith(`# Use ${name} from a program`) && md.text.includes("/api/mcp") && md.text.includes("`GET /api/v1/about`")
     && html.type.startsWith("text/html") && html.text.includes(`<h1>Use ${name} from a program</h1>`) && !/<script/i.test(html.text)
-    && about.links?.docs === "/api/docs" && about.links?.developers === "/developers";
+    && sent === "/developers" && about.links?.docs === "/api/docs" && about.links?.developers === "/developers";
   return { endpoints: about.endpoints ?? [], mcp: about.links?.mcp, server: init.result?.serverInfo?.name, tools: (tools.result?.tools ?? []).map((t: { name: string }) => t.name), who: who.result?.structuredContent, docs };
 }, APP.name) as { endpoints: Ep[]; mcp?: string; server?: string; tools: string[]; who?: { signed_in?: boolean }; docs: boolean };
 const reads = progs.endpoints.filter((e) => e.tool).map((e) => e.tool).sort();
 ok(progs.endpoints.length >= 3 && progs.mcp === "/api/mcp" && progs.server === "tinykit" && JSON.stringify(progs.tools.sort()) === JSON.stringify(reads) && progs.who?.signed_in === false && progs.docs,
-   `the API for programs: ${progs.endpoints.length} endpoints in about; /api/mcp answers as ${progs.server} with ${progs.tools.length} tools (${progs.tools.join(", ")}), whoami without a token is nobody; /api/docs is the API's own guide, Markdown to a program and HTML to a browser, named in about`);
+   `the API for programs: ${progs.endpoints.length} endpoints in about; /api/mcp answers as ${progs.server} with ${progs.tools.length} tools (${progs.tools.join(", ")}), whoami without a token is nobody; /api/docs is the API's own guide, Markdown to a program, a browser sent to /developers, named in about`);
 await page.goto(`${origin}/developers`, { waitUntil: "networkidle0" });
 for (let i = 0; i < 20 && !(await page.$('[data-k="endpoint"]')); i++) await sleep(250);
 const devPage = await page.evaluate(() => ({ steps: ["token", "mcp", "api", "endpoints"].filter((k) => document.querySelector(`[data-k="${k}"]`)).length,
