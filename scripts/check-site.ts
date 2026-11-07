@@ -55,6 +55,20 @@ ok((await page.title()) === `Not here · ${APP.name}`, `an unknown address says 
   const man = await fetch(`${origin}${pad.manifest}`).then((r) => r.json()).catch(() => ({}));
   ok(res?.status() === 200 && fleetN > 0 && pad.n === fleetN && !pad.frame && pad.bg === "rgb(0, 0, 0)" && !pad.scroll && man.start_url === "/pad" && man.scope === "/pad" && pad.title === "Apps",
      `the full-screen pad: /pad answers ${res?.status()}, ${pad.n} of ${fleetN} apps on ${pad.bg}, no header or footer, no scroll; installs as "${pad.title}" from ${pad.manifest} (start ${man.start_url})`);
+  // launch.tinymachines.ai: the same build, the pad at its root and at any path, with the launcher's manifest (start and
+  // scope /, so iOS adds it to a home screen); here launch.localhost (Chrome sends *.localhost to this machine), live the host itself
+  const u = new URL(origin), lo = /^(127\.0\.0\.1|localhost)$/.test(u.hostname);
+  const launch = lo ? `${u.protocol}//launch.localhost:${u.port}` : u.hostname === "tinykit.tinymachines.ai" ? "https://launch.tinymachines.ai" : "";
+  if (launch) {
+    const seen: { path: string; n: number; frame: boolean; manifest: string }[] = [];
+    for (const path of ["/", "/zoo"]) {
+      await page.goto(`${launch}${path}`, { waitUntil: "networkidle0" }); await sleep(300);
+      seen.push({ path, ...(await page.evaluate(() => ({ n: document.querySelectorAll('[data-k="pad-page"] a.tc-pad-app').length, frame: !!document.querySelector(".tc-head, .tc-foot, main h1"), manifest: document.head.querySelector('link[rel="manifest"]')?.getAttribute("href") ?? "" }))) });
+    }
+    const lm = await fetch(`${lo ? origin : launch}/launch.manifest.json`).then((r) => r.json()).catch(() => ({}));
+    ok(seen.every((s) => s.n === fleetN && !s.frame && s.manifest === "/launch.manifest.json") && lm.start_url === "/" && lm.scope === "/" && lm.name === "Apps",
+       `the launcher at ${launch}: the pad alone at / and /zoo (${seen.map((s) => s.n).join(", ")} apps, no frame), installing from ${seen[0]?.manifest} (start ${lm.start_url}, scope ${lm.scope})`);
+  }
 }
 await page.goto(`${origin}/`, { waitUntil: "networkidle0" });
 await page.click("header .menu-btn"); await sleep(300);

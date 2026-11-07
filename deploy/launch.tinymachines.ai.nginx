@@ -1,0 +1,32 @@
+# launch.tinymachines.ai: the full-screen app pad at a site's root (kit #82; Brad, 2026-11-07: iOS adds a web app to
+# the home screen only from a site's root). It serves TinyKit's own build (/var/www/tinykit.tinymachines.ai), so every
+# TinyKit deploy updates it too; on this host TinyKit's src/main.tsx draws the pad at every path, with nothing around
+# it. Static only: no /api here (the pad reads nothing but fleet.json and the marks). Installed by hand as a real file
+# in sites-enabled (certbot adds the 443 lines there); this copy has no 443 lines.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name launch.tinymachines.ai;
+    root /var/www/tinykit.tinymachines.ai;
+    index index.html;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/css text/plain text/javascript application/javascript application/json application/manifest+json image/svg+xml;
+
+    location /api/ { return 404; }
+    # a location with an add_header of its own loses the server's (nginx adds headers from one level only), so the two
+    # above are said again wherever Cache-Control is
+    location = /index.html { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    location = /sw.js { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    location = /launch.manifest.json { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    location = /fleet.json { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; try_files $uri =404; }
+    location / { try_files $uri $uri/ /index.html; }
+}
