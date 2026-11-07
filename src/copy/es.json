@@ -293,6 +293,11 @@
         "title": "Apps",
         "description": "Cada app del kit, a pantalla completa sobre negro, nada más: ábrela en tu teléfono y añádela a tu pantalla de inicio.",
         "kicker": "cada app"
+      },
+      "/zoo/buttons": {
+        "title": "Botones",
+        "description": "Cada botón del kit, un mismo modelo: sólido, discreto y de peligro, cada estado de pasar el ratón a ocupado, al menos 44 píxeles, en cada tema, cada uno medido donde está.",
+        "kicker": "cada botón"
       }
     },
     "doors": {
@@ -335,6 +340,10 @@
           "/pad": {
             "title": "Apps, a pantalla completa",
             "hint": "Cada app, para tu pantalla de inicio."
+          },
+          "/zoo/buttons": {
+            "title": "Botones",
+            "hint": "Cada botón, cada estado, cada tema."
           }
         }
       },

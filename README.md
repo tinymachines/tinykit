@@ -17,6 +17,7 @@ page can read. Use it to see a piece before you use it, and as the reference app
 | `/screens` | The kit's six families and this demo's three extensions (world, canvas, gamekit), one a full screen each on the kit's Grid: a few of each family's pieces live, the extensions framed, swipe or arrow between them, a door into the zoo or the extension (kit v0.3.135) |
 | `/sensors` | The kit's sensor wall |
 | `/start` | How to start an app on the kit, in eight steps, the last an API of its own |
+| `/zoo/buttons` | Every button in the kit, one model (solid, quiet, danger; rest, hover, focus, press, pressed, busy, dimmed), at least 44px, in every built-in theme, each measured with what a screen reader hears (the kit's ButtonsPage, kit #78, v0.3.153) |
 | `/pad` | Every app on the kit, full screen on black with no header or footer, for the home screen: it installs as its own app, "Apps" (the kit's PadPage, kit #82, v0.3.150; icons and `pad.manifest.json` from the kit's `scripts/pad-icons.py`) |
 | https://launch.tinymachines.ai | The same pad at a host's root, for an iPhone's home screen (iOS adds a web app only from a root): the same build and web root as this site (`deploy/launch.tinymachines.ai.nginx`, its own certificate); on that host `src/main.tsx` draws the pad at every path and installs it from `launch.manifest.json` (start and scope `/`) |
 | `/theme`, `/app`, `/share`, `/account` | The kit's own pages: themes, install and offline, the share inbox, passkey sign-in |

@@ -14,7 +14,7 @@
     "serve": "kit serve"
   },
   "dependencies": {
-    "@tinymachines/kit": "git+ssh://git@github.com/tinymachines/kit.git#v0.3.152",
+    "@tinymachines/kit": "git+ssh://git@github.com/tinymachines/kit.git#v0.3.153",
     "maplibre-gl": "5.24.0",
     "marked": "^18.1.1",
     "react": "^19.1.0",

@@ -34,7 +34,7 @@ const text = (sel: string) => page.evaluate((s) => document.querySelector(s)?.te
 const clickText = (sel: string, t: string) => page.evaluate((s, t) => { const el = [...document.querySelectorAll<HTMLElement>(s)].find((e) => e.textContent?.includes(t)); el?.click(); return !!el; }, sel, t);
 
 // 1. every page
-for (const p of ["/", "/zoo", "/zoo/widgets", "/screens", "/sensors", "/look", "/scan", "/start", "/theme", "/app", "/account", "/files", "/share", "/developers", "/nowhere"]) {
+for (const p of ["/", "/zoo", "/zoo/widgets", "/zoo/buttons", "/screens", "/sensors", "/look", "/scan", "/start", "/theme", "/app", "/account", "/files", "/share", "/developers", "/nowhere"]) {
   await page.goto(`${origin}${p}`, { waitUntil: "networkidle0" });
   const h1 = await text("main h1"), brand = await text("header .brand");
   const logo = await page.evaluate(() => (document.querySelector("header .brand img") as HTMLImageElement | null)?.naturalWidth ?? 0);
