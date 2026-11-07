@@ -12,6 +12,7 @@ import ThemePage from "@tinymachines/kit/pages/ThemePage";
 import SensorsPage from "@tinymachines/kit/pages/SensorsPage";
 import LookPage from "@tinymachines/kit/pages/LookPage";
 import ScanPage from "@tinymachines/kit/pages/ScanPage";
+import PadPage from "@tinymachines/kit/pages/PadPage";
 import SharePage from "@tinymachines/kit/pages/SharePage";
 import AppPage from "@tinymachines/kit/pages/AppPage";
 import Account from "@tinymachines/kit/pages/Account";
@@ -46,6 +47,7 @@ export function App() {
   else if (path === "/zoo") page = <Zoo />;
   else if (path === "/zoo/widgets") page = <Widgets />;
   else if (path === "/screens") page = <ScreensPage extra={extra} />;
+  else if (path === "/pad") page = <PadPage />;   // kit #82: every app, full screen, for the home screen (no frame)
   else if (path === "/start") page = <Start />;
   else if (path === "/theme") page = <ThemePage />;
   else if (path === "/sensors") page = <SensorsPage />;

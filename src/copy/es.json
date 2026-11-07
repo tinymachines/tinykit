@@ -288,6 +288,11 @@
         "title": "Compartido con TinyKit",
         "description": "Lo que has compartido con TinyKit desde otras apps. Se queda en tu dispositivo.",
         "kicker": "compartir"
+      },
+      "/pad": {
+        "title": "Apps",
+        "description": "Cada app del kit, a pantalla completa sobre negro, nada más: ábrela en tu teléfono y añádela a tu pantalla de inicio.",
+        "kicker": "cada app"
       }
     },
     "doors": {
@@ -326,6 +331,10 @@
           "/start": {
             "title": "Empieza una app",
             "hint": "Un comando, un archivo, una revisión, un servidor."
+          },
+          "/pad": {
+            "title": "Apps, a pantalla completa",
+            "hint": "Cada app, para tu pantalla de inicio."
           }
         }
       },

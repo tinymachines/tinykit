@@ -42,6 +42,20 @@ for (const p of ["/", "/zoo", "/zoo/widgets", "/screens", "/sensors", "/look", "
   ok(h1.length > 0 && brand === APP.name && logo > 0 && !wide, `${p}: "${h1}", brand "${brand}", logo ${logo}px, ${wide ? "SCROLLS SIDEWAYS" : "fits a phone"}`);
 }
 ok((await page.title()) === `Not here · ${APP.name}`, `an unknown address says Not here (${await page.title()})`);
+// kit #82: the full-screen app pad, for the home screen. /pad loaded directly, no header or footer, true black, every
+// app in fleet.json with no scroll, and the pad's own manifest (start and scope /pad) and iOS name "Apps"
+{
+  const fleetN = await fetch(`${origin}/fleet.json`).then((r) => (r.ok ? r.json() : null)).then((f) => f?.apps?.length ?? 0).catch(() => 0);
+  const res = await page.goto(`${origin}/pad`, { waitUntil: "networkidle0" });
+  await sleep(300);
+  const pad = await page.evaluate(() => ({
+    n: document.querySelectorAll('[data-k="pad-page"] a.tc-pad-app').length, frame: !!document.querySelector(".tc-head, .tc-foot"),
+    bg: getComputedStyle(document.documentElement).backgroundColor, scroll: document.documentElement.scrollHeight > innerHeight + 1,
+    manifest: document.head.querySelector('link[rel="manifest"]')?.getAttribute("href") ?? "", title: document.head.querySelector('meta[name="apple-mobile-web-app-title"]')?.getAttribute("content") ?? "" }));
+  const man = await fetch(`${origin}${pad.manifest}`).then((r) => r.json()).catch(() => ({}));
+  ok(res?.status() === 200 && fleetN > 0 && pad.n === fleetN && !pad.frame && pad.bg === "rgb(0, 0, 0)" && !pad.scroll && man.start_url === "/pad" && man.scope === "/pad" && pad.title === "Apps",
+     `the full-screen pad: /pad answers ${res?.status()}, ${pad.n} of ${fleetN} apps on ${pad.bg}, no header or footer, no scroll; installs as "${pad.title}" from ${pad.manifest} (start ${man.start_url})`);
+}
 await page.goto(`${origin}/`, { waitUntil: "networkidle0" });
 await page.click("header .menu-btn"); await sleep(300);
 const doors = await page.evaluate(() => [...(document.getElementById("tc-menu")?.shadowRoot?.querySelectorAll("button, a") ?? [])].map((b) => b.textContent?.trim() ?? "").filter(Boolean));

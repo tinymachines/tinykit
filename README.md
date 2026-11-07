@@ -17,6 +17,7 @@ page can read. Use it to see a piece before you use it, and as the reference app
 | `/screens` | The kit's six families and this demo's three extensions (world, canvas, gamekit), one a full screen each on the kit's Grid: a few of each family's pieces live, the extensions framed, swipe or arrow between them, a door into the zoo or the extension (kit v0.3.135) |
 | `/sensors` | The kit's sensor wall |
 | `/start` | How to start an app on the kit, in eight steps, the last an API of its own |
+| `/pad` | Every app on the kit, full screen on black with no header or footer, for the home screen: it installs as its own app, "Apps" (the kit's PadPage, kit #82, v0.3.150; icons and `pad.manifest.json` from the kit's `scripts/pad-icons.py`) |
 | `/theme`, `/app`, `/share`, `/account` | The kit's own pages: themes, install and offline, the share inbox, passkey sign-in |
 
 The ticker, the scrubber and the per-day bars carry real data: commits a day in the kit and its apps over the last 60
