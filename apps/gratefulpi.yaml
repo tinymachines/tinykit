@@ -1,0 +1,7 @@
+id: gratefulpi
+name: GratefulPi
+site: https://gratefulpi.tinymachines.ai
+path: ~/projects/gratefulpi/site
+what: "A fan's index of the Grateful Dead's live tapes in the Internet Archive."
+show: true
+order: 92
