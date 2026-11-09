@@ -1,0 +1,7 @@
+id: links
+name: Links
+site: https://links.tinymachines.ai
+path: ~/projects/links
+what: "A link or a file, shortened and shared: the short link, Copy, Share and a QR code."
+show: true
+order: 94
