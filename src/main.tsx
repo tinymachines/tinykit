@@ -1,7 +1,7 @@
-import "./app";   // first: defineApp() runs before any kit module reads its config
+import "./app.ts";   // first: defineApp() runs before any kit module reads its config
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./App";
+import { App } from "./App.tsx";
 import PadPage from "@tinymachines/kit/pages/PadPage";
 import "./styles/globals.css";
 import { registerSW } from "@tinymachines/kit/lib/pwa";
