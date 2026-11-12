@@ -34,7 +34,7 @@ const text = (sel: string) => page.evaluate((s) => document.querySelector(s)?.te
 const clickText = (sel: string, t: string) => page.evaluate((s, t) => { const el = [...document.querySelectorAll<HTMLElement>(s)].find((e) => e.textContent?.includes(t)); el?.click(); return !!el; }, sel, t);
 
 // 1. every page
-for (const p of ["/", "/zoo", "/zoo/widgets", "/zoo/buttons", "/screens", "/sensors", "/look", "/scan", "/start", "/theme", "/app", "/account", "/files", "/share", "/developers", "/nowhere"]) {
+for (const p of ["/", "/zoo", "/zoo/widgets", "/zoo/buttons", "/zoo/melt", "/screens", "/sensors", "/look", "/scan", "/start", "/theme", "/app", "/account", "/files", "/share", "/developers", "/nowhere"]) {
   await page.goto(`${origin}${p}`, { waitUntil: "networkidle0" });
   const h1 = await text("main h1"), brand = await text("header .brand");
   const logo = await page.evaluate(() => (document.querySelector("header .brand img") as HTMLImageElement | null)?.naturalWidth ?? 0);
@@ -42,6 +42,22 @@ for (const p of ["/", "/zoo", "/zoo/widgets", "/zoo/buttons", "/screens", "/sens
   ok(h1.length > 0 && brand === APP.name && logo > 0 && !wide, `${p}: "${h1}", brand "${brand}", logo ${logo}px, ${wide ? "SCROLLS SIDEWAYS" : "fits a phone"}`);
 }
 ok((await page.title()) === `Not here · ${APP.name}`, `an unknown address says Not here (${await page.title()})`);
+// tinykit #4: MeltKit (kit v0.3.178, pages/MeltPage). The kit's own check drives every control; here, that the page is
+// this site's and works on it: the player melts through its filter while the desk beside it does not, the strength
+// moves, and the tie-dye ring turns round every button on the stage, each still 44px
+{
+  await page.goto(`${origin}/zoo/melt`, { waitUntil: "networkidle0" }); await sleep(500);
+  const mk = () => page.evaluate(() => {
+    const st = document.querySelector<HTMLElement>('[data-k="melt-stage"]');
+    const b = st?.querySelector<HTMLElement>(".btn");
+    return { filter: st?.style.filter ?? "", desk: document.querySelector(".mk-desk") ? getComputedStyle(document.querySelector(".mk-desk")!).filter : "", live: Number(st?.dataset.live ?? 0),
+      angle: b ? getComputedStyle(b).getPropertyValue("--td-angle").trim() : "", ring: b ? /conic-gradient/.test(getComputedStyle(b).backgroundImage) : false,
+      h: Math.min(...[...(st?.querySelectorAll("button") ?? [])].map((x) => x.getBoundingClientRect().height)) };
+  });
+  const a0 = await mk(); await sleep(400); const a1 = await mk();
+  ok(/kit-melt/.test(a0.filter) && a0.desk === "none" && a0.live > 0 && a0.live !== a1.live && a0.ring && a0.angle !== a1.angle && a0.h >= 44,
+     `MeltKit: /zoo/melt melts its player (${a0.filter}, ${a0.live} then ${a1.live} px), not its desk (${a0.desk}); the ring turns (${a0.angle} then ${a1.angle}), buttons at least ${a0.h.toFixed(0)}px`);
+}
 // kit #82: the full-screen app pad, for the home screen. /pad loaded directly, no header or footer, true black, every
 // app in fleet.json with no scroll, and the pad's own manifest (start and scope /pad) and iOS name "Apps"
 {
