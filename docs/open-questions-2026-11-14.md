@@ -1,5 +1,17 @@
 # Open questions for Brad, 2026-11-14
 
+**Answered 2026-11-14: "yes to all your recommendations, go". All five are live:**
+
+1. `/brains` keeps the oldest run of a setup and seed (apex, d0f4542).
+2. `cite_steps` is a factor with the pool inside it: none, any lemma, earlier lemmas only (same commit).
+3. traffic's own lines no longer name the machine (f810336): the manifest line, the tagline, two page descriptions
+   and the Menu hint, in three languages. It can join `tm://` once the session that runs it adds it.
+4. Common English is tinykit's fourth language (62c50cc), 257 strings. Kit v0.3.185 renames the two places in every
+   language: "Try the widgets" ("Try the parts" in Common English) and "Look at the sky".
+5. Live panels are steady in hotbits (e7ca7f1) and aloft (f220c96); kit #90 is closed.
+
+What follows is the doc as asked.
+
 Five questions from the tinykit session, each with a recommendation, then three things that wait on a word from
 you in other sessions. A short answer per number is enough ("1 yes, 2 yes, 3 reword, ...").
 
