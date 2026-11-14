@@ -14,6 +14,7 @@ import LookPage from "@tinymachines/kit/pages/LookPage";
 import ScanPage from "@tinymachines/kit/pages/ScanPage";
 import PadPage from "@tinymachines/kit/pages/PadPage";
 import ButtonsPage from "@tinymachines/kit/pages/ButtonsPage";
+import LinksPage from "@tinymachines/kit/pages/LinksPage";
 import MeltPage from "@tinymachines/kit/pages/MeltPage";
 import SharePage from "@tinymachines/kit/pages/SharePage";
 import AppPage from "@tinymachines/kit/pages/AppPage";
@@ -48,6 +49,7 @@ export function App() {
   if (path === "/") page = <Home />;
   else if (path === "/zoo") page = <Zoo />;
   else if (path === "/zoo/widgets") page = <Widgets />;
+  else if (path === "/zoo/links") page = <LinksPage />;   // kit #89, #90: one look for links, and panels that grow once and stay
   else if (path === "/zoo/buttons") page = <ButtonsPage />;   // kit #78: every button, every state, every theme
   else if (path === "/zoo/melt") page = <MeltPage />;   // tinykit #4: MeltKit, the melt and the tie-dye ring (kit v0.3.178)
   else if (path === "/screens") page = <ScreensPage extra={extra} />;
