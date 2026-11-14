@@ -1,0 +1,533 @@
+{
+  "home": {
+    "kicker": "the app kit, shown working",
+    "lede": "This is SysForge’s kit. A kit is a set of ready-made parts for building apps. Every tinymachines app is built with it. The kit gives an app its look, its Menu and its color themes. An app built with it can be installed and works without the internet. You can share with a QR code and sign in without a password. The app can use the sensors in your phone, like the compass. This site is a whole app built with the kit, so everything here works.",
+    "links": {
+      "zoo": "The parts zoo",
+      "bench": "Try the parts",
+      "sensors": "Sensors",
+      "look": "Look at the sky",
+      "scan": "Scan a code",
+      "share": "Share"
+    },
+    "get": {
+      "title": "What you get",
+      "look": {
+        "term": "The look",
+        "text": "The text is large and easy to read, on purpose. One of our main readers does not see well. You get headings, buttons, switches and more.",
+        "link": "The zoo",
+        "after": "shows them all."
+      },
+      "frame": {
+        "term": "The frame",
+        "text": "Every page has one bar at the top with one Menu button. A bar at the bottom shows who is signed in and the app's version. The Menu takes you to every page. A page you cannot use yet is still listed. It tells you what you need first."
+      },
+      "themes": {
+        "term": "Themes",
+        "text": {
+          "one": "{n} color theme comes with the kit. You can make as many more as you like. Each theme is checked so the text is easy to read. Only then can you keep it or share it.",
+          "other": "{n} color themes come with the kit. You can make as many more as you like. Each theme is checked so the text is easy to read. Only then can you keep it or share it."
+        },
+        "link": "Try one."
+      },
+      "install": {
+        "term": "Install, use with no internet",
+        "text": "The app saves its files on your device. So it works without the internet. A new version waits until you press Reload.",
+        "link": "This app",
+        "after": "shows what is saved on this device."
+      },
+      "sharing": {
+        "term": "Sharing",
+        "text": "Share with your phone's own Share menu. You can also copy a link or save it. Or show a QR code, a square code that a phone camera can read."
+      },
+      "signin": {
+        "term": "Sign-in",
+        "text": "You sign in with your fingerprint, face or screen lock. You need no password. This way to sign in is called a passkey.",
+        "link": "Make one here",
+        "after": ". Your account keeps your name, your settings and any files you add."
+      },
+      "lookAround": {
+        "term": "Look at the sky",
+        "text": "This shows the sky drawn over your camera's view. You see the sun and its path today. You see the moon's shape today and the North Star. Your phone works this out from the time and where you stand. It works on iPhone and Android. Some Android phones also get a tape measure.",
+        "link": "Hold your phone up."
+      },
+      "scan": {
+        "term": "Scan a code",
+        "text": "Read a QR code with your camera or from a photo. Your phone does the reading itself. It works on iPhone and Android. It tells you what the code holds before anything opens. For a link, you see where it goes. For Wi-Fi, you see the network and its password. You may also see a phone number.",
+        "link": "Point it at one."
+      },
+      "speech": {
+        "term": "Speech",
+        "text": "Your phone can read a page out loud, one part at a time. It marks the part it is reading. Use the button above. You can also talk instead of typing, in any text box.",
+        "link": "Both are in the zoo."
+      },
+      "notifications": {
+        "term": "Notifications",
+        "text": "A notification is a short message an app sends to your device. You choose which devices get them, one app at a time. Once you are signed in,",
+        "link": "turn it on and send yourself a test",
+        "after": ". On iPhone, add the app to the Home Screen first."
+      },
+      "files": {
+        "term": "Your files",
+        "text": "Your files are kept on this device and copied to your account. So every device you sign in on has them. If two devices change a file before the copies match, both versions are kept. You can choose files, drag them in or paste them.",
+        "link": "Add one."
+      },
+      "widgets": {
+        "term": "Sensors and parts",
+        "text": "These parts show what your phone can sense. There are things like a compass, a level and GPS. On Android, you also get the flashlight and a reader for NFC tags. NFC tags are small tags you tap with your phone. Other parts are moving text, a dial and a button you hold to confirm. Try them all on two pages,",
+        "sensors": "Sensors",
+        "between": " and",
+        "bench": "Try the parts",
+        "after": "."
+      }
+    },
+    "apps": {
+      "title": "Built with the kit, or still being built",
+      "dev": "Still being built, no site yet",
+      "devLast": "Still being built, no site yet · last change {date}",
+      "commits": {
+        "one": "{n} change in the last 60 days",
+        "other": "{n} changes in the last 60 days"
+      },
+      "commitsKit": {
+        "one": "{n} change in the last 60 days · kit version {tag}",
+        "other": "{n} changes in the last 60 days · kit version {tag}"
+      }
+    },
+    "start": {
+      "title": "Start an app",
+      "text": "If you build apps, you can start one with one command. You type it on a computer. The new app is a copy of the kit's example app, with your name in it. It uses the newest kit version. It keeps a history of your changes. Everything it needs is already installed.",
+      "link": "See every step",
+      "after": ", from that command to a site people can visit."
+    },
+    "src": {
+      "before": "{name} is one part of",
+      "after": ". SysForge is the whole system. Most of it works out of sight. {name} is the part you see and hold. The kit is named",
+      "kit": "and its code is private. The public cannot download it.",
+      "tag": "Its newest version is {tag}.",
+      "data": "This site counts each app's changes and reads its kit version each time this site is updated. The numbers come from each app's own files."
+    }
+  },
+  "zoo": {
+    "unitOne": "change",
+    "unitOther": "changes",
+    "label": "Changes, last 60 days",
+    "across": "across the kit and its apps",
+    "source": "These counts come from each project's own record of changes. They were read when this site was updated. That was {when} in UTC, the world's standard clock.",
+    "statApps": "Apps built with the kit",
+    "statUnit": "and the kit",
+    "readme": "{name}'s guide",
+    "ticker": {
+      "one": "{repo} had {n} change",
+      "other": "{repo} had {n} changes"
+    },
+    "tickerTag": {
+      "one": "{repo} had {n} change, now at version {tag}",
+      "other": "{repo} had {n} changes, now at version {tag}"
+    }
+  },
+  "screens": {
+    "world": {
+      "title": "World grid",
+      "kicker": "A world you swipe through",
+      "line": "A sea map with places to visit. Each place fills the screen. Swipe to travel between them. A small map shows where you are, and a bird flies along."
+    },
+    "canvas": {
+      "title": "Canvas",
+      "kicker": "Sharp pixel art",
+      "line": "A sea map, a box for words, a score bar and a chart made of blocks. All are drawn in pixels. You also get pixel buttons and a color picker, in four themes."
+    },
+    "gamekit": {
+      "title": "GameKit",
+      "kicker": "One room",
+      "line": "One room of a game. A hero walks, a slime goes back and forth, and a thumb pad moves the hero. It shows the kit can make a game."
+    }
+  },
+  "notHere": {
+    "zoo": "The parts zoo"
+  },
+  "kit": {
+    "zoo": {
+      "bench": "Try the parts",
+      "btnPage": {
+        "zoo": "parts zoo",
+        "title": "Buttons",
+        "kind": "Kind",
+        "lede": "The kit is a set of ready-made parts for building apps. Every button in the kit follows the same rules. There are four kinds of button. Each one is at least 44 pixels tall. A pixel is one tiny dot on the screen. 44 of them is big enough for a thumb. Each button works the same way in every color theme. Every button on this page is real. The page measures each button's height right where it sits. It also shows what a screen reader says for it. A screen reader is a tool that reads the screen out loud.",
+        "measured": "{h} pixels tall at its smallest. A screen reader says {said}.",
+        "model": {
+          "title": "How it works",
+          "body": "Ink is for the one action that matters most on a screen. Solid is for the everyday actions beside it. Quiet is an outline, and it is for the rest. Solid and quiet are made to sit side by side. Danger is for the one press that loses something. Every kind can look the same few ways, like pressed, busy or turned off.",
+          "live": "Try the buttons to see them change. With a mouse, move the pointer over one. With a keyboard, press Tab to go to one. Or press one. The mouse look and the pressed look show only while they happen."
+        },
+        "states": {
+          "rest": "At rest",
+          "pressed": "Pressed, on",
+          "busy": "Busy",
+          "disabled": "Turned off"
+        },
+        "kinds": {
+          "title": "Every kind",
+          "body": "Here are the other things in the kit that you can press. Each one works, and its code is shown with it. Each one follows the same rules. It is at least 44 pixels tall. It has a name. It shows a ring when you reach it with the Tab key. It changes under a pointer only when you use a mouse.",
+          "ink": {
+            "name": "Ink",
+            "label": "Save"
+          },
+          "solid": {
+            "name": "Solid",
+            "label": "Edit"
+          },
+          "quiet": {
+            "name": "Quiet",
+            "label": "Cancel"
+          },
+          "danger": {
+            "name": "Danger",
+            "label": "Delete"
+          },
+          "quietDanger": {
+            "name": "Quiet danger",
+            "label": "Forget"
+          }
+        },
+        "rules": {
+          "size": "At least 44 pixels tall and 44 pixels wide, so your thumb can find it.",
+          "hover": "A button fills with color when a mouse pointer is over it. On a touch screen it does not. So a button you tapped does not stay colored after you lift your finger.",
+          "focus": "With a keyboard, the Tab key moves you from button to button. A ring shows which button you are on. This is the focus ring. It is 3 pixels wide and has its own color. It sits outside the button, so the button's color never hides it.",
+          "press": "The button moves down one pixel while you hold it. So you can feel that your tap worked.",
+          "pressed": "An on and off button tells a screen reader when it is on. The code name for this is aria-pressed. You can see it too. Ink gets a ring inside it. Solid gets darker and gets an edge. Quiet fills with color and gets a solid edge.",
+          "busy": "A button says it is busy while its work runs. It also fades a little. The code name for this is aria-busy. If you press it again, the second press waits.",
+          "disabled": "A button that is turned off fades to less than half. Words near it say why. Color is never the only sign.",
+          "danger": "A Danger button is the warning color. Its words are the color of the page's boxes. Every theme is checked so those words are easy to read.",
+          "words": "Every button has words. The words are a verb that says what it does. A button that is only a picture has a hidden name. The code name for that is aria-label."
+        },
+        "themes": {
+          "title": "In every color theme",
+          "body": "Here are the kinds in each theme that comes with the kit. Each one uses that theme's own colors. Each number says how well the text or the ring stands out. A higher number is easier to read. The kit checks every theme against these numbers.",
+          "ratios": "Text on ink {ink} · on solid {solid} · danger {alert} · focus ring {ring}"
+        },
+        "specs": {
+          "btn": {
+            "title": "The button",
+            "used": "every app",
+            "note": "The one main action gets the plain button. Everyday actions beside it get the solid one. The rest get the outline. A link that looks like a button is still a link. It takes you somewhere. In code these are a.btn or button.btn, .btn.solid and .btn.quiet.",
+            "go": "Do the thing",
+            "else": "Something else",
+            "solid": "Edit"
+          },
+          "toggle": {
+            "title": "On and off",
+            "used": "talk instead of typing, the Sensors page, the Set tab in the deck below",
+            "note": "This button stays on until you press it again. In code, aria-pressed is true or false. Press it to see it change.",
+            "label": "Keep listening"
+          },
+          "danger": {
+            "title": "Danger",
+            "used": "for deleting, signing out everywhere, forgetting",
+            "note": "In code this is .btn.danger, as solid or quiet. Some actions cannot be undone. For those, use the press and hold button below.",
+            "label": "Delete this",
+            "quiet": "Forget this device"
+          },
+          "work": {
+            "title": "A button that does work",
+            "used": "Show more, loading newer items",
+            "note": "The button shows it is busy while the work runs. Then a line of text says what happened. In code this is WorkButton.",
+            "label": "Show more",
+            "working": "Loading",
+            "done": "Ten more shown."
+          },
+          "share": {
+            "title": "Share",
+            "used": "the pages of every app",
+            "note": "This opens your phone's share menu with a link to what is on screen. In code this is ShareButton."
+          },
+          "seg": {
+            "title": "Pick one of a few",
+            "used": "the Zoo, how fast to read out loud, how much detail to show",
+            "note": "You pick one of a few choices. Each choice is a button. The one you picked looks pressed. In code this is Seg, from Fields.",
+            "label": "Show by",
+            "day": "Day",
+            "week": "Week",
+            "month": "Month"
+          },
+          "chips": {
+            "title": "Chips",
+            "used": "filters on lists",
+            "note": "Chips are small choices in a row. Each one is 44 pixels tall. In code this is .chips.",
+            "label": "Which",
+            "all": "All",
+            "new": "New",
+            "kept": "Kept"
+          },
+          "pills": {
+            "title": "Pills",
+            "used": "filters with counts",
+            "note": "Pills let you pick several choices at once. Each one shows a count. All clears your picks. In code this is Pills.",
+            "label": "Kinds",
+            "all": "All",
+            "a": "Notes",
+            "b": "Photos",
+            "c": "Links"
+          },
+          "linkish": {
+            "title": "A button that looks like a link",
+            "used": "Undo, a code scanned before",
+            "note": "This is a small button inside a line of text. It still gives your thumb 44 pixels to press. In code this is .linkish.",
+            "label": "Undo"
+          },
+          "hold": {
+            "title": "Press and hold",
+            "used": "deleting a passkey, a file, an account",
+            "note": "Use this for actions that cannot be undone. The button fills while you hold it. If you let go early, nothing happens. Holding Space or Enter works the same way. In code this is tc-hold. A passkey lets you sign in with your fingerprint, face or screen lock.",
+            "label": "Hold to delete"
+          },
+          "press": {
+            "title": "A button that changes something",
+            "used": "every send, approve and delete",
+            "note": "The words on the button stay the same. While it works, a message over the page says what is happening. The button stays busy until the work is done. Then a line of text says what happened. That line stays until you press again. It stays even when the page updates itself. In code this is PressButton.",
+            "label": "Approve",
+            "done": "Approved, order 12."
+          },
+          "close": {
+            "title": "Close",
+            "used": "the Share panel, every pop-up box",
+            "note": "This is a plain square with an X in it. It is 44 pixels tall and 44 pixels wide. A screen reader calls it Close. In code this is CloseButton.",
+            "label": "Close the example",
+            "again": "Open it again",
+            "body": "A box with its close button."
+          }
+        },
+        "deck": {
+          "title": "On a picture, the control deck",
+          "body": "This is for a full screen view over a camera or a map. It comes from Look around in the aloft app. Three shortcut buttons sit in three slots. Each one is a small picture above its name. A tab named Set sits on the edge of the frame. More opens a drawer that holds every option, in groups. An on and off button lights up its slot while it is on. The Dome button shows its size, small, medium or large. Above the controls, a box says what is in view. Timelapse shows a small counter that ticks. Every control sits on a plate that looks like frosted glass. The plate is made the same way in every theme.",
+          "label": "The example's controls",
+          "drawer": "Every option in the example",
+          "drawerNote": "Every option that is not in the three slots is here.",
+          "said": "You last pressed {what}.",
+          "none": "Nothing pressed yet.",
+          "readLabel": "Info",
+          "head": "Facing west, 12° up.",
+          "key": "In view",
+          "macros": {
+            "capture": {
+              "label": "Capture",
+              "hint": "save this view as a picture"
+            },
+            "zoom_in": {
+              "label": "Zoom in",
+              "hint": "twice as close"
+            },
+            "zoom_out": {
+              "label": "Zoom out",
+              "hint": "twice as far"
+            },
+            "level": {
+              "label": "Level",
+              "hint": "keeps the horizon level"
+            },
+            "labels": {
+              "label": "Labels",
+              "hint": "a name on every point"
+            },
+            "reset": {
+              "label": "Reset view",
+              "hint": "back to where it started"
+            },
+            "dome": {
+              "label": "Dome",
+              "hint": "how much of the sky you see"
+            },
+            "auto": {
+              "label": "Timelapse",
+              "hint": "a picture every five seconds"
+            }
+          },
+          "rows": {
+            "0": {
+              "name": "DAL451",
+              "rest": "33,000 ft"
+            },
+            "1": {
+              "name": "N712QS",
+              "rest": "8,500 ft"
+            },
+            "2": {
+              "name": "UAL88",
+              "rest": "37,000 ft"
+            },
+            "3": {
+              "name": "SWA1204",
+              "rest": "12,200 ft"
+            },
+            "4": {
+              "name": "N44KT",
+              "rest": "3,100 ft"
+            },
+            "5": {
+              "name": "AAL19",
+              "rest": "29,000 ft"
+            }
+          },
+          "close": "Close the drawer",
+          "dome": {
+            "small": "small",
+            "medium": "medium",
+            "large": "large"
+          },
+          "on": "on",
+          "off": "off",
+          "groups": {
+            "view": "View",
+            "show": "Show",
+            "auto": "Timelapse"
+          },
+          "hud": {
+            "label": "Timelapse",
+            "head": "Picture {n} of {max}",
+            "foot": "Next in {s} sec",
+            "meter": "Pictures",
+            "kept": "Picture {n} saved.",
+            "started": "Timelapse started.",
+            "stopped": "Timelapse stopped."
+          }
+        },
+        "walk": {
+          "title": "Using the keyboard",
+          "body": "You can reach and press every button here without a mouse or a finger. Press Tab and watch the ring move. The kit's check fails any button that has no ring. It also fails a ring that is cut off by the box around it.",
+          "keys": {
+            "tab": {
+              "key": "Tab, Shift+Tab",
+              "does": "goes to the next button, or back"
+            },
+            "press": {
+              "key": "Enter, Space",
+              "does": "presses it"
+            },
+            "arrows": {
+              "key": "Arrows",
+              "does": "move inside a group, like the deck's slots, a dial or the grid"
+            },
+            "escape": {
+              "key": "Escape",
+              "does": "closes the drawer, the tray or the Menu, and takes you back to what opened it"
+            }
+          },
+          "on": "The ring is on {what}.",
+          "none": "Press Tab. The name of the button with the ring shows here."
+        }
+      }
+    }
+  },
+  "app": {
+    "tagline": "ready-made parts for building apps, shown working",
+    "notHere": "the parts for building apps, the sensors, scanning a code and more, all working.",
+    "pages": {
+      "/": {
+        "kicker": "parts for building apps, shown working",
+        "description": "The kit is a set of ready-made parts for building apps. Every tinymachines app is built with it. This site is a whole app built with the kit."
+      },
+      "/zoo": {
+        "title": "Parts zoo",
+        "kicker": "every part",
+        "description": "Every part in the kit, shown working. Each one comes with the computer code a builder would copy."
+      },
+      "/zoo/widgets": {
+        "title": "Try the parts",
+        "kicker": "parts you can try",
+        "description": "Parts you can press, turn and tilt, like a dial, a compass and a level. Try them. Each one shows what it picked up."
+      },
+      "/zoo/buttons": {
+        "kicker": "every button",
+        "description": "Every button in the kit, in every color theme. Each one is big enough to press and easy to read."
+      },
+      "/zoo/melt": {
+        "kicker": "a melting picture",
+        "description": "A music player with a melting picture and a tie-dye ring, from the Grateful Pi app. You can change how it looks while it plays."
+      },
+      "/screens": {
+        "kicker": "one group on each screen",
+        "description": "See the kit's parts in groups. Each group fills one screen. Swipe or use the arrow keys to move between them."
+      },
+      "/sensors": {
+        "description": "See what your phone can sense, right now. Things like where it is, how it moves, sound and light. Nothing is saved or sent."
+      },
+      "/look": {
+        "description": "The sky drawn over your camera's view. You see the sun and its path today, the moon and the North Star. Some phones also get a tape measure."
+      },
+      "/scan": {
+        "description": "Read a QR code with your camera or from a photo. You see what it holds before anything opens."
+      },
+      "/pad": {
+        "description": "Every app built with the kit, full screen. Open one on your phone and add it to your Home Screen."
+      },
+      "/theme": {
+        "description": "Pick, make and share a color theme. Set the text size and the font. Every theme is checked so the text is easy to read."
+      },
+      "/app": {
+        "description": "Put TinyKit on your phone or computer. It works without the internet."
+      },
+      "/account": {
+        "description": "Sign in to TinyKit with your fingerprint, face or screen lock. No password. This is called a passkey."
+      },
+      "/files": {
+        "description": "Your files are kept on this device. When you sign in, they are also kept in your account."
+      },
+      "/share": {
+        "description": "Things you shared to TinyKit from other apps. They stay on your device."
+      }
+    },
+    "doors": {
+      "kit": {
+        "hint": "What it is, and every part working.",
+        "pages": {
+          "/zoo": {
+            "title": "Parts zoo",
+            "hint": "Every part of the kit, shown working."
+          },
+          "/zoo/widgets": {
+            "title": "Try the parts",
+            "hint": "A dial, a compass, a level and more."
+          },
+          "/zoo/buttons": {
+            "hint": "Every button in every color theme."
+          },
+          "/zoo/melt": {
+            "hint": "A music player with a melting picture."
+          },
+          "/screens": {
+            "hint": "The kit's parts, one group on each screen."
+          },
+          "/sensors": {
+            "hint": "What your phone can sense."
+          },
+          "/look": {
+            "hint": "The sky over your camera's view."
+          },
+          "/scan": {
+            "hint": "A QR code, by camera or from a photo."
+          },
+          "/pad": {
+            "hint": "Every app, for your Home Screen."
+          }
+        }
+      },
+      "you": {
+        "pages": {
+          "/account": {
+            "hint": "Sign in with your fingerprint or face."
+          },
+          "/theme": {
+            "hint": "Colors, text size and font."
+          },
+          "/app": {
+            "hint": "Install it. It works without the internet."
+          }
+        }
+      }
+    },
+    "account": {
+      "push": "TinyKit is a demo. It sends a notification only when you ask for a test.",
+      "mail": "This is a demo. The account shows how to sign in without a password. It holds only your name, your settings and any files you add."
+    }
+  }
+}

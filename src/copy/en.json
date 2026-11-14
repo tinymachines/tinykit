@@ -4,9 +4,9 @@
     "lede": "SysForge’s app kit, the one every tinymachines app is built on. One package of TypeScript source that gives an app its look, its frame and Menu, themes checked for contrast, install and offline, sharing with a QR code, passkey sign-in, and every sensor a web page can read. This site is a whole app on it, so everything here works.",
     "links": {
       "zoo": "The widget zoo",
-      "bench": "Widget bench",
+      "bench": "Try the widgets",
       "sensors": "Sensors",
-      "look": "Look around",
+      "look": "Look at the sky",
       "scan": "Scan a code",
       "share": "Share"
     },
@@ -47,7 +47,7 @@
         "after": "; it holds your name, your preferences and any files you add."
       },
       "lookAround": {
-        "term": "Look around",
+        "term": "Look at the sky",
         "text": "Augmented reality: the sky drawn on the camera’s picture, the sun and its path today, the moon in its phase, the North Star, worked out on the phone from the time and where you stand. Works on iPhone too, where there is no WebXR; on Android phones that have WebXR, a tape measure.",
         "link": "Hold your phone up."
       },
@@ -77,7 +77,7 @@
         "text": "Plain web components with no framework: compass, level, gyroscope, accelerometer, GPS, sound, light, battery, network, the flashlight and NFC tags (Android), a ticker, a dial, a hold-to-confirm.",
         "sensors": "Sensors",
         "between": ",",
-        "bench": "the bench",
+        "bench": "Try the widgets",
         "after": "."
       }
     },

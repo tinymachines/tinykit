@@ -4,9 +4,9 @@
     "lede": "El kit de apps de SysForge, sobre el que se construye cada app de tinymachines. Un solo paquete de código TypeScript que le da a una app su aspecto, su marco y su Menú, temas revisados por contraste, instalación y uso sin conexión, compartir con un código QR, inicio de sesión con llave de acceso y todos los sensores que una página web puede leer. Este sitio es una app completa hecha con él, así que todo lo que ves aquí funciona.",
     "links": {
       "zoo": "El zoológico de widgets",
-      "bench": "Banco de widgets",
+      "bench": "Prueba los widgets",
       "sensors": "Sensores",
-      "look": "Mira a tu alrededor",
+      "look": "Mira el cielo",
       "scan": "Escanear un código",
       "share": "Compartir"
     },
@@ -47,7 +47,7 @@
         "after": "; guarda tu nombre, tus preferencias y los archivos que agregues."
       },
       "lookAround": {
-        "term": "Mira a tu alrededor",
+        "term": "Mira el cielo",
         "text": "Realidad aumentada: el cielo dibujado sobre la imagen de la cámara, el sol y su recorrido de hoy, la luna en su fase, la Estrella Polar, calculados en el teléfono a partir de la hora y del lugar donde estás. También funciona en iPhone, donde no hay WebXR; en los teléfonos Android que tienen WebXR, una cinta métrica.",
         "link": "Levanta tu teléfono."
       },
@@ -77,7 +77,7 @@
         "text": "Componentes web simples, sin framework: brújula, nivel, giroscopio, acelerómetro, GPS, sonido, luz, batería, red, la linterna y etiquetas NFC (Android), un ticker, un dial, un mantener para confirmar.",
         "sensors": "Sensores",
         "between": ",",
-        "bench": "el banco",
+        "bench": "Prueba los widgets",
         "after": "."
       }
     },
@@ -217,7 +217,7 @@
   },
   "app": {
     "tagline": "el kit sobre el que se construye cada app de tinymachines, funcionando",
-    "notHere": "el zoológico de widgets, el banco de widgets, los sensores, mirar alrededor en RA, escanear un código, los temas, el inicio de sesión y tus archivos, todo funcionando.",
+    "notHere": "el zoológico de widgets, probar los widgets, los sensores, mirar el cielo en RA, escanear un código, los temas, el inicio de sesión y tus archivos, todo funcionando.",
     "pages": {
       "/": {
         "title": "TinyKit",
@@ -230,7 +230,7 @@
         "kicker": "cada componente"
       },
       "/zoo/widgets": {
-        "title": "Banco de widgets",
+        "title": "Prueba los widgets",
         "description": "Los widgets interactivos del kit, cada uno un solo archivo de JavaScript sin framework: ticker, selector de días, perilla, mantener para confirmar, brújula, nivel de burbuja, giroscopio y acelerómetro. Pruébalos; cada uno dice lo que leyó.",
         "kicker": "los componentes web"
       },
@@ -245,9 +245,9 @@
         "kicker": "sensores"
       },
       "/look": {
-        "title": "Mira a tu alrededor",
+        "title": "Mira el cielo",
         "description": "Realidad aumentada en el kit: el cielo dibujado sobre la imagen de la cámara donde está para ti ahora (el sol y su recorrido de hoy, la luna en su fase, la estrella polar), y una cinta métrica en RA en los teléfonos que la tienen.",
-        "kicker": "mira alrededor"
+        "kicker": "mira el cielo"
       },
       "/scan": {
         "title": "Escanear un código",
@@ -314,7 +314,7 @@
             "hint": "Cada componente, en vivo, con su marcado."
           },
           "/zoo/widgets": {
-            "title": "Banco de widgets",
+            "title": "Prueba los widgets",
             "hint": "Los componentes web: perilla, mantener, brújula y más."
           },
           "/screens": {
@@ -326,7 +326,7 @@
             "hint": "Todo lo que el teléfono detecta y una página puede leer."
           },
           "/look": {
-            "title": "Mira a tu alrededor",
+            "title": "Mira el cielo",
             "hint": "El cielo sobre la imagen de la cámara, y una cinta métrica en RA."
           },
           "/scan": {

@@ -6,6 +6,8 @@ import { THEMES } from "./theme";
 import en from "./copy/en.json";
 import es from "./copy/es.json";
 import ja from "./copy/ja.json";
+// Common English (2026-11-14): the same pages in short sentences and everyday words; a key it lacks reads in English
+import enPlain from "./copy/en-plain.json";
 
 declare const __APP_VERSION__: string;
 declare const __GIT_COMMIT__: string;
@@ -26,14 +28,14 @@ export const APP: AppConfig = {
   logoDark: "/logo-dark.svg",
   protocol: "web+tinykit",
   build,
-  copy: { en, es, ja },
+  copy: { en, "en-plain": enPlain, es, ja },
   theme: { default: "tinykit-paper", light: "tinykit-paper", dark: "tinykit-night", extra: THEMES },
   pages: [
     { path: "/", title: NAME, card: "home", index: true, kicker: "the app kit, shown working",
       description: "The kit every tinymachines app is built on: the kiosk look, the frame and Menu, themes checked for contrast, install and offline, sharing with a QR code, passkey sign-in, and every sensor a web page can read. This site is a whole app on it." },
     { path: "/zoo", title: "Widget zoo", card: "plain", index: true, kicker: "every component",
       description: "Every component in the kit, rendered live with the exact markup that produced it, and marked shipped, draft or idea." },
-    { path: "/zoo/widgets", title: "Widget bench", card: "plain", index: true, kicker: "the web components",
+    { path: "/zoo/widgets", title: "Try the widgets", card: "plain", index: true, kicker: "the web components",
       description: "The kit's interactive widgets, each one plain JavaScript file with no framework: ticker, day scrubber, dial, hold to confirm, compass, bubble level, gyroscope and accelerometer. Try them; each reports what it read." },
     { path: "/zoo/buttons", title: "Buttons", card: "plain", index: true, kicker: "every button",
       description: "Every button in the kit, one model: solid, quiet and danger, every state from hover to busy, at least 44 pixels, in every theme, each measured where it stands." },
@@ -43,7 +45,7 @@ export const APP: AppConfig = {
       description: "The kit's six families and this demo's three extensions, one a full screen each: a few of each family's pieces live, swipe or arrow between them, and a door into the zoo or the extension." },
     { path: "/sensors", title: "Sensors", card: "plain", index: true, kicker: "sensors",
       description: "Everything your phone can sense that a web page may read, live: position, motion, sound, light, battery, network. Nothing is recorded or sent." },
-    { path: "/look", title: "Look around", card: "plain", index: true, kicker: "look around",
+    { path: "/look", title: "Look at the sky", card: "plain", index: true, kicker: "look at the sky",
       description: "Augmented reality on the kit: the sky drawn on the camera's picture where it is for you now (the sun and its path today, the moon in its phase, the North Star), and a tape measure in AR on phones that have it." },
     { path: "/scan", title: "Scan a code", card: "plain", index: true, kicker: "scan",
       description: "Read a QR code with the camera or from a photo, on the phone, with a reader written from the standard, and see what it holds before anything opens." },
@@ -65,18 +67,18 @@ export const APP: AppConfig = {
   ],
   outside: /^\/(api|data)\//,
   frame: { pages: { "/pad": "none" } },   // kit #82: the full-screen app pad has no header or footer
-  notHere: "the widget zoo, the widget bench, the sensors, looking around in AR, scanning a code, themes, sign-in and your files, all working.",
+  notHere: "the widget zoo, trying the widgets, the sensors, looking at the sky in AR, scanning a code, themes, sign-in and your files, all working.",
   account: { push: `${NAME} is a demo: it sends a notification only when you ask for a test.`, mail: "This is a demo: the account exists to show passkey sign-in working, and holds nothing but your name, your preferences and any files you add." },
   doors: [
     { id: "kit", title: "The kit", hint: "What it is, and every piece working.", pages: [
       { href: "/", title: "About", hint: "What the kit is and who uses it." },
       { href: "/zoo", title: "Widget zoo", hint: "Every component, live, with its markup." },
-      { href: "/zoo/widgets", title: "Widget bench", hint: "The web components: dial, hold, compass and more." },
+      { href: "/zoo/widgets", title: "Try the widgets", hint: "The web components: dial, hold, compass and more." },
       { href: "/zoo/buttons", title: "Buttons", hint: "Every button, every state, every theme." },
       { href: "/zoo/melt", title: "MeltKit", hint: "The melt and the tie-dye ring, tuned live." },
       { href: "/screens", title: "Screens", hint: "The families and the extensions, one a screen." },
       { href: "/sensors", title: "Sensors", hint: "Everything the phone can sense that a page may read." },
-      { href: "/look", title: "Look around", hint: "The sky on the camera's picture, and a tape measure in AR." },
+      { href: "/look", title: "Look at the sky", hint: "The sky on the camera's picture, and a tape measure in AR." },
       { href: "/scan", title: "Scan a code", hint: "A QR code, with the camera or from a photo." },
       { href: "/start", title: "Start an app", hint: "One command, one file, a check, a host." },
       { href: "/pad", title: "Apps, full screen", hint: "Every app, for your home screen." },
@@ -95,7 +97,7 @@ export const APP: AppConfig = {
     { id: "widgets", label: "Widgets", href: "/zoo/widgets" },
     { id: "screens", label: "Screens", href: "/screens" },
     { id: "sensors", label: "Sensors", href: "/sensors" },
-    { id: "look", label: "Look around", href: "/look" },
+    { id: "look", label: "Look at the sky", href: "/look" },
     { id: "scan", label: "Scan", href: "/scan" },
     { id: "start", label: "Start", href: "/start" },
     { id: "theme", label: "Themes", href: "/theme" },

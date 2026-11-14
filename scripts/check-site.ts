@@ -325,11 +325,39 @@ ok(await clickText(".theme-pick", "Night"), "the theme page offers Night"); awai
 await page.goto(`${origin}/zoo`, { waitUntil: "domcontentloaded" });
 const early = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 ok(early === "rgb(15, 22, 32)", `a theme pick survives a reload with no light flash (${early})`);
+// Common English (src/copy/en-plain.json, 2026-11-14): the Menu offers it by name, and with it picked Home's links, the
+// Menu's doors and <html lang> follow; a page it does not rewrite (Start an app) stays in English; then back to English
+{
+  const pickLang = (l: string) => page.evaluate(async (l) => {
+    document.querySelector<HTMLElement>(".tc-head .menu-btn")?.click(); await new Promise((r) => setTimeout(r, 300));
+    const r = document.getElementById("tc-menu")!.shadowRoot!;
+    const tile = r.querySelector<HTMLElement & { value: string }>(".look tc-params.lang tc-param");
+    const opts = tile?.getAttribute("options") ?? "";
+    if (tile) { tile.value = l; tile.dispatchEvent(new Event("change", { bubbles: true })); }
+    await new Promise((r) => setTimeout(r, 300));
+    const doors = [...r.querySelectorAll(".door b")].map((b) => b.textContent ?? "").join("|");
+    document.querySelector<HTMLElement>(".tc-head .menu-btn")?.click(); await new Promise((r) => setTimeout(r, 200));
+    return { opts, doors };
+  }, l);
+  await page.goto(`${origin}/`, { waitUntil: "networkidle0" }); await sleep(300);
+  const links = () => page.evaluate(() => [...document.querySelectorAll("main a.btn")].map((a) => a.textContent?.trim() ?? ""));
+  const enLinks = await links();
+  const plain = await pickLang("en-plain"); await sleep(300);
+  const plainLinks = await links(), plainLang = await page.evaluate(() => document.documentElement.lang);
+  await page.goto(`${origin}/start`, { waitUntil: "networkidle0" }); await sleep(300);
+  const startH1 = await text("main h1");
+  await page.goto(`${origin}/`, { waitUntil: "networkidle0" }); await sleep(300);
+  await pickLang("en"); await sleep(300);
+  const backLinks = await links();
+  ok(plain.opts.includes("Common English") && plainLang === "en-plain" && plainLinks.includes("Try the parts") && plainLinks.includes("The parts zoo") && !enLinks.includes("Try the parts")
+     && enLinks.includes("Try the widgets") && startH1 === "Start an app" && backLinks.includes("Try the widgets"),
+     `Common English: the Menu offers it, Home's links read ${plainLinks.slice(0, 3).join(", ")} (English: ${enLinks.slice(0, 3).join(", ")}), <html lang="${plainLang}">, Start an app stays "${startH1}", and English comes back`);
+}
 await page.goto(`${origin}/app`, { waitUntil: "networkidle0" }); await sleep(1500);
 await page.reload({ waitUntil: "networkidle0" }); await sleep(1000);
 offline = true; await page.setOfflineMode(true);
 await page.goto(`${origin}/zoo/widgets`, { waitUntil: "domcontentloaded" }).catch(() => null); await sleep(500);
-ok((await text("main h1")) === "Widget bench", `offline: the bench opens from the cache ("${await text("main h1")}")`);
+ok((await text("main h1")) === "Try the widgets", `offline: the bench opens from the cache ("${await text("main h1")}")`);
 await page.setOfflineMode(false); offline = false;
 // with the worker installed, an extension's address is still its own page (the worker passes /extensions), not the shell
 await page.goto(`${origin}/extensions/world/`, { waitUntil: "networkidle0" });
