@@ -12,6 +12,7 @@ import ThemePage from "@tinymachines/kit/pages/ThemePage";
 import SensorsPage from "@tinymachines/kit/pages/SensorsPage";
 import LookPage from "@tinymachines/kit/pages/LookPage";
 import ScanPage from "@tinymachines/kit/pages/ScanPage";
+import MeshPage from "@tinymachines/kit/pages/MeshPage";
 import PadPage from "@tinymachines/kit/pages/PadPage";
 import ButtonsPage from "@tinymachines/kit/pages/ButtonsPage";
 import LinksPage from "@tinymachines/kit/pages/LinksPage";
@@ -59,6 +60,7 @@ export function App() {
   else if (path === "/sensors") page = <SensorsPage />;
   else if (path === "/look") page = <LookPage />;
   else if (path === "/scan") page = <ScanPage />;
+  else if (path === "/mesh") page = <MeshPage topics={[".pulse"]} />;   // kit v0.3.186 (kit #70): TinyKit's server says how many pages are on the mesh
   else if (path === "/share") page = <SharePage />;
   else if (path === "/app") page = <AppPage />;
   else if (path === "/account") page = <Account />;

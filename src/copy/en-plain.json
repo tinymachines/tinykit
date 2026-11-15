@@ -474,6 +474,11 @@
       },
       "/share": {
         "description": "Things you shared to TinyKit from other apps. They stay on your device."
+      },
+      "/mesh": {
+        "title": "The mesh",
+        "description": "See the mesh work. It is one line from this page to our server. It shows how many TinyKit pages are on the line now. You can send a note to your own devices.",
+        "kicker": "mesh"
       }
     },
     "doors": {
@@ -508,6 +513,10 @@
           },
           "/pad": {
             "hint": "Every app, for your Home Screen."
+          },
+          "/mesh": {
+            "title": "The mesh",
+            "hint": "Apps and people send notes, live."
           }
         }
       },

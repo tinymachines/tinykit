@@ -298,6 +298,11 @@
         "title": "Botones",
         "description": "Cada botón del kit, un mismo modelo: sólido, discreto y de peligro, cada estado de pasar el ratón a ocupado, al menos 44 píxeles, en cada tema, cada uno medido donde está.",
         "kicker": "cada botón"
+      },
+      "/mesh": {
+        "title": "La malla",
+        "description": "La malla en marcha: una línea con la pasarela del kit, cuántas páginas de TinyKit están en ella ahora, una nota a tus propios dispositivos o al servidor de TinyKit, y lo que llega.",
+        "kicker": "malla"
       }
     },
     "doors": {
@@ -344,6 +349,10 @@
           "/zoo/buttons": {
             "title": "Botones",
             "hint": "Cada botón, cada estado, cada tema."
+          },
+          "/mesh": {
+            "title": "La malla",
+            "hint": "Mensajes entre apps, servidores y personas, en vivo."
           }
         }
       },

@@ -9,3 +9,7 @@ line: "TinyKit: the kit itself, every piece working."
 show: true
 order: 60
 api: { port: 8150 }
+# The hosts the page may load from besides its own and the kit's CDN (the kit's bin/csp.ts). The mesh's gateway is
+# the account service's (kit #70): /mesh opens a socket to it.
+origins:
+  - accounts.tinymachines.ai

@@ -34,7 +34,7 @@ const text = (sel: string) => page.evaluate((s) => document.querySelector(s)?.te
 const clickText = (sel: string, t: string) => page.evaluate((s, t) => { const el = [...document.querySelectorAll<HTMLElement>(s)].find((e) => e.textContent?.includes(t)); el?.click(); return !!el; }, sel, t);
 
 // 1. every page
-for (const p of ["/", "/zoo", "/zoo/widgets", "/zoo/buttons", "/zoo/melt", "/screens", "/sensors", "/look", "/scan", "/start", "/theme", "/app", "/account", "/files", "/share", "/developers", "/nowhere"]) {
+for (const p of ["/", "/zoo", "/zoo/widgets", "/zoo/buttons", "/zoo/melt", "/screens", "/sensors", "/look", "/scan", "/mesh", "/start", "/theme", "/app", "/account", "/files", "/share", "/developers", "/nowhere"]) {
   await page.goto(`${origin}${p}`, { waitUntil: "networkidle0" });
   const h1 = await text("main h1"), brand = await text("header .brand");
   const logo = await page.evaluate(() => (document.querySelector("header .brand img") as HTMLImageElement | null)?.naturalWidth ?? 0);
@@ -362,6 +362,22 @@ await page.setOfflineMode(false); offline = false;
 // with the worker installed, an extension's address is still its own page (the worker passes /extensions), not the shell
 await page.goto(`${origin}/extensions/world/`, { waitUntil: "networkidle0" });
 ok((await page.title()) === "World Grid", `with the worker on, /extensions/world/ is still its own page ("${await page.title()}")`);
+
+// 7. the mesh (kit v0.3.186, kit #70): /mesh opens a line to the kit's gateway as a guest and listens to TinyKit's
+// pulse topic. On the live site TinyKit's server is on the mesh too, so a pulse arrives saying how many of TinyKit's
+// pages are on it (this one at least); a check of a local build has no server with the site key, so only the line is held to
+await page.goto(`${origin}/mesh`, { waitUntil: "domcontentloaded" });
+await page.waitForSelector('[data-k="line"][data-status="live"]', { timeout: 15_000 }).catch(() => null);
+const meshLine = await page.evaluate(() => ({ status: document.querySelector('[data-k="line"]')?.getAttribute("data-status") ?? "", address: document.querySelector('[data-k="address"]')?.textContent ?? "",
+  topics: [...document.querySelectorAll(".mesh-topics code")].map((c) => c.textContent) }));
+ok(meshLine.status === "live" && /^guest:/.test(meshLine.address) && meshLine.topics.join() === "tinykit.pulse", `/mesh: the line is ${meshLine.status}, as ${meshLine.address}, listening to ${meshLine.topics.join()}`);
+if (origin.startsWith("https://")) {
+  await page.waitForSelector('.mesh-heard li[data-kind="pulse"]', { timeout: 40_000 }).catch(() => null);
+  const pulse = await text('.mesh-heard li[data-kind="pulse"]');
+  const pages = Number(pulse.match(/"pages":(\d+)/)?.[1] ?? -1);
+  ok(/from server:tinykit to topic:tinykit\.pulse/.test(pulse) && pages >= 1, `TinyKit's server says how many pages are on the mesh: ${pages} ("${pulse.slice(0, 70)}")`);
+}
+await page.goto(`${origin}/`, { waitUntil: "domcontentloaded" });
 
 ok(errors.length === 0, errors.length ? `page errors: ${errors.join(" | ").slice(0, 600)}` : "no page errors anywhere");
 await browser.close();
