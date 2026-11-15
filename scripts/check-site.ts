@@ -372,8 +372,10 @@ const meshLine = await page.evaluate(() => ({ status: document.querySelector('[d
   topics: [...document.querySelectorAll(".mesh-topics code")].map((c) => c.textContent) }));
 ok(meshLine.status === "live" && /^guest:/.test(meshLine.address) && meshLine.topics.join() === "tinykit.pulse", `/mesh: the line is ${meshLine.status}, as ${meshLine.address}, listening to ${meshLine.topics.join()}`);
 if (origin.startsWith("https://")) {
-  await page.waitForSelector('.mesh-heard li[data-kind="pulse"]', { timeout: 40_000 }).catch(() => null);
-  const pulse = await text('.mesh-heard li[data-kind="pulse"]');
+  // the newest pulse that counts this page: an older one (from before this visit, caught up on arrival) may say 0
+  const counted = () => page.evaluate(() => [...document.querySelectorAll('.mesh-heard li[data-kind="pulse"]')].map((li) => li.textContent ?? "").find((x) => Number(x.match(/"pages":(\d+)/)?.[1] ?? 0) >= 1) ?? "");
+  let pulse = "";
+  for (let i = 0; i < 80 && !pulse; i++) { pulse = await counted(); if (!pulse) await sleep(500); }
   const pages = Number(pulse.match(/"pages":(\d+)/)?.[1] ?? -1);
   ok(/from server:tinykit to topic:tinykit\.pulse/.test(pulse) && pages >= 1, `TinyKit's server says how many pages are on the mesh: ${pages} ("${pulse.slice(0, 70)}")`);
 }
