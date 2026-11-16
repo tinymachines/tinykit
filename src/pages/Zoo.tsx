@@ -4,6 +4,7 @@
 import ZooPage, { type ZooData } from "@tinymachines/kit/pages/ZooPage";
 import { Markdown } from "@tinymachines/kit/components/Markdown";
 import { StreetMap } from "@tinymachines/kit/components/StreetMap";
+import { Notebook } from "@tinymachines/kit/components/Notebook";
 import WidgetBenchPage from "@tinymachines/kit/pages/WidgetBenchPage";
 import { useActivity, type Activity } from "../activity";
 import { fromMarkdown } from "@tinymachines/kit/lib/reading";
@@ -28,7 +29,7 @@ function zooData(a: Activity | null): ZooData | null {
 export default function Zoo() {
   useCopy();   // zooData's words follow the reader's language
   // the demo shows every piece: the two specimens on the kit's optional peers (marked, maplibre-gl) are installed here
-  return <ZooPage data={zooData(useActivity())} extras={{ Markdown, StreetMap }} />;
+  return <ZooPage data={zooData(useActivity())} extras={{ Markdown, StreetMap, Notebook }} />;
 }
 
 export function Widgets() {
