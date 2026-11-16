@@ -198,6 +198,11 @@
       "title": "GameKit",
       "kicker": "One room",
       "line": "A room of tiles, a hero of six tiles on a cel engine rig, a slime that patrols, a thumb pad: the proof of the kit's GameKit design."
+    },
+    "bench": {
+      "title": "Bench",
+      "kicker": "The instrument look",
+      "line": "Panels that each ask one question, live on a sieve to a million: a played signal against a guard that was not fitted to it, a lamp, a matrix, a lab log, in a dark theme and a paper one."
     }
   },
   "notHere": {

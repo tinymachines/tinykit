@@ -141,6 +141,11 @@
       "title": "GameKit",
       "kicker": "One room",
       "line": "One room of a game. A hero walks, a slime goes back and forth, and a thumb pad moves the hero. It shows the kit can make a game."
+    },
+    "bench": {
+      "title": "Bench",
+      "kicker": "The look of a lab instrument",
+      "line": "Panels that show real numbers the page works out as you watch. Each one checks its answer against a second answer. It comes in a dark look and a light one."
     }
   },
   "notHere": {

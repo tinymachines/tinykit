@@ -42,7 +42,7 @@ export const APP: AppConfig = {
     { path: "/zoo/melt", title: "MeltKit", card: "plain", index: true, kicker: "melt and tie-dye",
       description: "The melt and the tie-dye ring from Grateful Pi: a player melted and ringed, a desk that tunes it live, where presses really land, and the settings to copy into an app." },
     { path: "/screens", title: "Screens", card: "plain", index: true, kicker: "one family a screen",
-      description: "The kit's six families and this demo's three extensions, one a full screen each: a few of each family's pieces live, swipe or arrow between them, and a door into the zoo or the extension." },
+      description: "The kit's six families and this demo's four extensions, one a full screen each: a few of each family's pieces live, swipe or arrow between them, and a door into the zoo or the extension." },
     { path: "/sensors", title: "Sensors", card: "plain", index: true, kicker: "sensors",
       description: "Everything your phone can sense that a web page may read, live: position, motion, sound, light, battery, network. Nothing is recorded or sent." },
     { path: "/look", title: "Look at the sky", card: "plain", index: true, kicker: "look at the sky",

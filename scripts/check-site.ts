@@ -312,7 +312,7 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
   ok(bn.title === "Bench" && bn.pi === "78,498" && /^ANCHORS HOLD/.test(bn.status) && bn.lamp === "lamp kill" && /x₀ = 100,000/.test(bn.probe) && bn.panels >= 6 && bn.small === 0 && !bn.wide,
      `extensions/bench: ${bn.panels} panels, π(10⁶) = ${bn.pi} and "${bn.status.slice(0, 12)}", {0, 2, 4} strikes the lamp, End moves the probe ("${bn.probe.slice(0, 13)}"), ${bn.small} texts under 11px, fits a phone`);
 }
-// 6. /screens (kit v0.3.135, kit #68): the kit's six families and the three extensions, one a screen, three by three; the
+// 6. /screens (kit v0.3.135, kit #68): the kit's six families and the four extensions, one a screen, three across; the
 // extension screens frame their pages (the world one loads its own document), the kit's open the zoo's sections
 {
   await page.goto(`${origin}/screens`, { waitUntil: "networkidle0" }); await sleep(800);
@@ -325,7 +325,7 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
   for (let i = 0; i < 20; i++) { const t = await page.evaluate(() => { const f = document.querySelector<HTMLIFrameElement>('[aria-current="location"] iframe'); return f?.contentDocument?.title ?? ""; }); if (t) break; await sleep(300); }
   const sw = await page.evaluate(() => { const g = document.querySelector<HTMLElement>('[data-k="screens"] [data-k="grid"]'), f = document.querySelector<HTMLIFrameElement>('[aria-current="location"] iframe');
     return { at: g?.dataset.at ?? "", title: f?.contentDocument?.title ?? "", cells: f?.contentDocument?.querySelectorAll(".cell").length ?? 0, door: document.querySelector('[aria-current="location"] a.btn')?.getAttribute("href") ?? "" }; });
-  ok(sc.cells === 9 && sc.rows === "3" && sc.at === "foundations" && sc.dots === 9 && sc.frames === "/extensions/world/ /extensions/canvas/ /extensions/gamekit/" && !sc.wide
+  ok(sc.cells === 10 && sc.rows === "4" && sc.at === "foundations" && sc.dots === 10 && sc.frames === "/extensions/world/ /extensions/canvas/ /extensions/gamekit/ /extensions/bench/" && !sc.wide
      && sw.at === "world" && sw.title === "World Grid" && sw.cells === 5 && sw.door === "/extensions/world/",
      `screens: ${sc.cells} screens in ${sc.rows} rows, ${sc.dots} on the minimap, the extensions framed (${sc.frames}); the world screen shows "${sw.title}" with ${sw.cells} stations and opens full at ${sw.door}`);
 }

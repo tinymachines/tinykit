@@ -210,6 +210,11 @@
       "title": "GameKit",
       "kicker": "Una sala",
       "line": "Una sala de baldosas, un héroe de seis baldosas sobre un esqueleto de Cel Engine, un slime que patrulla, un pad para el pulgar: la prueba del diseño GameKit del kit."
+    },
+    "bench": {
+      "title": "Bench",
+      "kicker": "El aspecto de instrumento",
+      "line": "Paneles que hacen una sola pregunta cada uno, en vivo sobre una criba hasta un millón: una señal frente a una guarda que no se ajustó a ella, una lámpara, una matriz, un registro de laboratorio, en tema oscuro y en papel."
     }
   },
   "notHere": {
