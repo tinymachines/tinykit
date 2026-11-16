@@ -10,8 +10,9 @@ are (`vite.config.ts`, the `tinykit-extensions` plugin), so the deploy carries t
 root, at <https://tinykit.tinymachines.ai/extensions/world/> and <https://tinykit.tinymachines.ai/extensions/canvas/>
 (and Cel Engine's own host page at `/docs/cel-engine/`). The service worker passes `/extensions` and `/docs` straight
 through (`src/sw.ts`), so an installed app never answers them with its shell, and they are not in its precache. The
-check opens all three pages (`scripts/check-site.ts`, section 5): the oriole on the world and moving when a key travels,
-the sea chart drawn, the game room's tiles placed, none scrolling sideways on a phone, no errors. `/screens` (the kit's
+check opens all four pages (`scripts/check-site.ts`, section 5): the oriole on the world and moving when a key travels,
+the sea chart drawn, the game room's tiles placed, the bench's anchors holding and its lamp struck by a dead pattern,
+none scrolling sideways on a phone, no errors. `/screens` (the kit's
 ScreensPage, v0.3.135) frames each one in a screen of its own beside the kit's six families. A change here ships with the next deploy.
 
 An extension that proves itself moves into the kit the usual way: rebuilt on the kit's tokens and widgets, checked
@@ -24,4 +25,5 @@ shipped text, and real data where a page claims to show data (example data says 
 | --- | --- |
 | `gamekit/` | One room of tiles, a hero of six tiles on a cel engine rig, a slime, a thumb pad: the proof of the kit's `docs/gamekit.md` |
 | `world/` | A thumb-driven world grid: full-screen stations on a 3 by 3 pixel sea chart, swipe to travel, a minimap, dotted routes, and the Cel Engine oriole flying between cards |
+| `bench/` | The instrument look of the mathematics exhibits: one stylesheet, one script and a specimen sheet with every part live on a sieve to a million, in a dark and a light theme |
 | `canvas/` | HD 8-bit pixel-art widgets: a procedural sea chart on canvas, a dialog box, a HUD, a block chart, pixel controls, a palette and an image prompt builder, in four themes |

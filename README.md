@@ -105,7 +105,8 @@ scripts/              apps.ts, data.sh (runs data.ts), check-site.ts (kit check 
 deploy/               the nginx site and the API's systemd unit
 extensions/           standalone experiments beside the demo, outside its bundle but copied into dist/ and live at
                       /extensions/<name>/ (extensions/README.md); canvas/ is the 8-bit theme zoo, world/ the
-                      thumb-driven world grid (Cel Engine from docs/cel-engine, live at /docs/cel-engine/)
+                      thumb-driven world grid (Cel Engine from docs/cel-engine, live at /docs/cel-engine/), bench/ the
+                      instrument look of the mathematics exhibits (a stylesheet, a script, a specimen sheet)
 ```
 
 ## Updating the kit

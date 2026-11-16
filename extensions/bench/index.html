@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%2307090c%27/%3E%3Cpath d=%27M2 11 L5 6 L8 9 L11 4 L14 7%27 fill=%27none%27 stroke=%27%233fe0d0%27 stroke-width=%271.6%27/%3E%3C/svg%3E">
+<title>Bench</title>
+<link rel="stylesheet" href="bench.css">
+</head>
+<body class="bench">
+<header>
+  <div>
+    <div class="eyebrow">TinyKit extension · the instrument look</div>
+    <h1>Bench <span>·</span> specimen sheet</h1>
+    <div class="sub">every part live on one sieve to 1,000,000 · computed in this page at load · nothing typed in</div>
+    <div class="facts">
+      <span class="fact">primes ≤ 10⁶ <b id="fPrimes">…</b></span>
+      <span class="fact">sieve <b id="fMs">…</b></span>
+      <span class="fact">parts <b>20</b></span>
+      <span class="fact">type floor <b>11px</b></span>
+    </div>
+  </div>
+  <div class="controls" id="themeBox" role="group" aria-label="Theme">
+    <span class="lbl">theme</span>
+    <button class="btn" data-v="bench">bench</button>
+    <button class="btn" data-v="paper">paper</button>
+  </div>
+</header>
+
+<h2 class="sec"><span><span class="n">01</span> · channels</span><span>one panel, one question</span></h2>
+
+<section class="panel" id="chPi">
+  <div class="phead">
+    <span class="chan">CH·π</span>
+    <h3 class="ptitle">The count against the integral · <span class="m">li(x) − π(x)</span></h3>
+    <span class="readout" id="probeRead">x₀ = …</span>
+  </div>
+  <div class="controls">
+    <span class="lbl">range</span>
+    <span id="rangeBox" role="group" aria-label="Range" style="display:contents">
+      <button class="btn" data-v="10000">10k</button>
+      <button class="btn" data-v="100000">100k</button>
+      <button class="btn" data-v="1000000">1M</button>
+    </span>
+    <span class="lbl" style="margin-left:8px">show</span>
+    <button class="chip" id="tSig" aria-pressed="true"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 10 L5 5 L8 8 L13 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>signal</button>
+    <button class="chip" id="tGuard" aria-pressed="true"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7 H5 M8 7 H13" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>guard</button>
+    <button class="btn go" id="sweep">▶ sweep</button>
+  </div>
+  <canvas id="chart" class="probe" style="height:260px" tabindex="0" aria-label="li(x) minus the prime count, against half li of root x, dashed. Drag to move the probe, or focus and use the arrow keys, Shift for larger steps, Home and End for the ends."></canvas>
+  <span id="probeLive" class="sr" aria-live="polite"></span>
+  <div class="legend">
+    <span class="key is-signal"><span class="sw"></span>li(x) − π(x), counted by the sieve</span>
+    <span class="key is-guard"><span class="sw dash"></span>½·li(√x), Riemann's second term</span>
+    <span class="key is-guard"><span class="sw dot"></span>the probe x₀</span>
+  </div>
+  <div class="stat" id="statPi"></div>
+  <p class="note">
+    The logarithmic integral overcounts the primes, and the excess is not noise. <b>Mechanism:</b> li(x) counts
+    prime powers too, each square at half weight, so it runs ahead by about half the primes below √x.
+    <b>Guard:</b> the dashed curve is ½·li(√x), computed from x alone and never fitted to the count.
+    <b>Knob:</b> the range. The signal rides the guard at 10k, at 100k and at 1M, and wanders around it by an
+    amount the zeta zeros set. Drag the probe, or focus the plot and use the arrow keys.
+  </p>
+</section>
+
+<div class="cols">
+  <section class="panel" id="chA">
+    <div class="phead"><span class="chan">CH·A</span><h3 class="ptitle">Admissible patterns · <span class="m">n</span> + offsets, all prime</h3></div>
+    <div class="controls">
+      <span class="lbl">offsets</span>
+      <span id="offBox" role="group" aria-label="Offsets" style="display:contents">
+        <button class="btn" data-v="0,2">0, 2</button>
+        <button class="btn" data-v="0,2,6">0, 2, 6</button>
+        <button class="btn" data-v="0,2,4">0, 2, 4</button>
+        <button class="btn" data-v="0,2,6,8,12">0, 2, 6, 8, 12</button>
+      </span>
+      <input type="text" id="offIn" inputmode="numeric" aria-label="Offsets, comma separated, 0 to 200" size="14">
+    </div>
+    <div class="lampline"><div class="lamp" id="lamp"></div><div class="verdict" id="verdict"></div></div>
+    <div class="badges" id="badges"></div>
+    <div class="stat" id="statA"></div>
+    <p class="note">
+      A pattern dies when its offsets cover every residue of some prime: then one member is always divisible by it.
+      <b>The lamp is a verdict and only a verdict.</b> Green is a finite check, proved in this page by walking the
+      residue rows. Magenta, struck through, is a theorem with the killing prime named. Whether a surviving pattern
+      occurs infinitely often is open, and the blue badge says so.
+    </p>
+  </section>
+
+  <section class="panel" id="chT">
+    <div class="phead"><span class="chan">CH·T</span><h3 class="ptitle">Last digit of a prime, then of the next</h3></div>
+    <div class="scroll"><table class="matrix" id="mx" aria-label="Share of each last digit among the primes that follow a prime with a given last digit"></table></div>
+    <div style="max-width:300px;margin-top:8px"><div class="ramp"></div><div class="ticks" id="ticks"></div></div>
+    <div class="sheet" id="sheet" aria-live="polite"><h3>Select a cell</h3><p>Each cell reads its own count.</p></div>
+    <p class="note">
+      If consecutive primes ignored each other, every cell would read 25%. They do not: a prime avoids repeating the
+      last digit of the one before it. <b>Colour is size on one ramp</b>, and the number is printed in the cell, so
+      the reading never rests on colour.
+    </p>
+  </section>
+</div>
+
+<section class="panel" id="chLog">
+  <div class="phead"><span class="chan">CH·0</span><h3 class="ptitle">Readouts · metric tiles, status, the lab log</h3></div>
+  <div class="metrics">
+    <div class="metric"><div class="k"><span class="m">π(10⁶)</span></div><div class="v is-signal" id="mPi">…</div></div>
+    <div class="metric"><div class="k"><span class="m">li(10⁶)</span></div><div class="v" id="mLi">…</div></div>
+    <div class="metric"><div class="k">excess</div><div class="v" id="mEx">…</div></div>
+    <div class="metric"><div class="k">twin pairs</div><div class="v is-signal" id="mTw">…</div></div>
+  </div>
+  <div class="status" id="status">checking the anchors</div>
+  <div class="log" id="log" tabindex="0" aria-label="Lab log"></div>
+  <p class="footnote">
+    Anchors printed here were known before the page was written: π(10⁶) = 78,498 and 8,169 twin prime pairs below
+    10⁶. The page counts both again at load and the status line reports whether they agree.
+  </p>
+</section>
+
+<h2 class="sec"><span><span class="n">02</span> · the look</span><span>tokens as drawn in this theme</span></h2>
+
+<div class="cols">
+  <section class="panel">
+    <div class="phead"><span class="chan">TK·C</span><h3 class="ptitle">Colour is meaning</h3></div>
+    <div class="scroll"><table class="spec">
+      <thead><tr><th>Token</th><th>Says</th><th>Drawn as</th></tr></thead>
+      <tbody>
+        <tr><td><span class="key is-signal"><span class="sw fill"></span>--signal</span></td><td class="sans">What the instrument itself produces.</td><td class="sans">Live traces, counts, the chosen button.</td></tr>
+        <tr><td><span class="key is-guard"><span class="sw fill"></span>--guard</span></td><td class="sans">An independent prediction, not fitted. Also the selected object.</td><td class="sans">Dashed curves, the probe, watched numbers, channel chips.</td></tr>
+        <tr><td><span class="key is-kill"><span class="sw fill"></span>--kill</span></td><td class="sans">Refuted, forbidden, or what remains after the guard.</td><td class="sans">The struck lamp, barriers, residuals.</td></tr>
+        <tr><td><span class="key is-live"><span class="sw fill"></span>--live</span></td><td class="sans">Proved.</td><td class="sans">The plain lamp. Never lit for a conjecture.</td></tr>
+        <tr><td><span class="key is-open"><span class="sw fill"></span>--open</span></td><td class="sans">An open problem.</td><td class="sans">Badges and regions that say nobody knows.</td></tr>
+        <tr><td><span class="key is-mark"><span class="sw fill"></span>--mark</span></td><td class="sans">The instrument's own voice.</td><td class="sans">Section numbers, the eyebrow, log remarks.</td></tr>
+        <tr><td><span class="key"><span class="sw fill" style="background:linear-gradient(90deg,var(--r0),var(--r2),var(--r4));width:34px"></span>--r0 to --r4</span></td><td class="sans">Size, weak to strong.</td><td class="sans">One ramp, with the number beside it.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="panel">
+    <div class="phead"><span class="chan">TK·T</span><h3 class="ptitle">Type · mono measures, sans explains</h3></div>
+    <div class="scroll"><table class="spec">
+      <thead><tr><th>Token</th><th>Size</th><th>Specimen</th></tr></thead>
+      <tbody>
+        <tr><td>--t-xs</td><td>11px</td><td><span style="font-size:var(--t-xs);letter-spacing:.2em">ENGRAVED LABEL · CH·ρ</span></td></tr>
+        <tr><td>--t-sm</td><td>12px</td><td><span style="font-size:var(--t-sm)">controls, stats, x₀ = 500,000</span></td></tr>
+        <tr><td>--t-md</td><td>13px</td><td><span style="font-size:var(--t-md);color:var(--ink)">the page's own mono</span></td></tr>
+        <tr><td>note</td><td>14px</td><td class="sans" style="font-size:14px">The manual, in sans, to 78 characters.</td></tr>
+        <tr><td>--t-lg</td><td>15px</td><td><span style="font-size:var(--t-lg);letter-spacing:.26em;color:var(--signal);font-weight:600">INSTRUMENT</span></td></tr>
+        <tr><td>--t-xl</td><td>18px</td><td><span style="font-size:var(--t-xl);color:var(--guard)">78,498</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</div>
+
+<footer>BENCH · consolidated from the PRIMALITY instruments, the collapse lab and the coupling matrix (tinymachines/mathematics) · channels live: π, A, T, 0 · guards: ½·li(√x), two anchors · the guide is README.md beside this page</footer>
+
+<script src="bench.js"></script>
+<script>
+"use strict";
+const N = 1e6, $ = id => document.getElementById(id), B = Bench;
+const say = B.log($("log"));
+
+/* ---- compute, once, at load: the sieve and the running count ---- */
+const t0 = performance.now();
+const comp = new Uint8Array(N + 1), pi = new Uint32Array(N + 1);
+comp[0] = comp[1] = 1;   // 0 and 1 are not prime
+for (let i = 2; i * i <= N; i++) if (!comp[i]) for (let j = i * i; j <= N; j += i) comp[j] = 1;
+let twins = 0;
+for (let i = 2, c = 0; i <= N; i++) { if (!comp[i]) { c++; if (i > 2 && !comp[i - 2]) twins++; } pi[i] = c; }
+const isP = n => n >= 2 && n <= N && !comp[n];
+const ms = performance.now() - t0;
+/* li(x) by Ramanujan's series: gamma + ln ln x + sum (ln x)^k / (k k!) */
+function li(x) { const L = Math.log(x); let s = 0.5772156649015329 + Math.log(L), term = 1; for (let k = 1; k < 120; k++) { term *= L / k; s += term / k; if (term / k < 1e-12) break; } return s; }
+
+/* ---- CH·π ---- */
+const cv = $("chart");
+let X = 1e5, x0 = 5e4, showSig = true, showGuard = true;
+function drawChart() {
+  const { ctx, W, H } = B.fit(cv), pl = 44, pr = 12, pt = 12, pb = 24, w = W - pl - pr, h = H - pt - pb;
+  const n = Math.max(40, Math.min(700, Math.floor(w))), xs = [], d = [], g = [];
+  let hi = 1, lo = 0;
+  for (let i = 0; i <= n; i++) { const x = 10 + (X - 10) * i / n; xs.push(x); const dv = li(x) - pi[Math.floor(x)], gv = 0.5 * li(Math.sqrt(x)); d.push(dv); g.push(gv); hi = Math.max(hi, dv, gv); lo = Math.min(lo, dv); }
+  hi *= 1.08; const px = x => pl + (x - 10) / (X - 10) * w, py = y => pt + (1 - (y - lo) / (hi - lo)) * h;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = B.tok("axis"); ctx.fillStyle = B.tok("dim"); ctx.textBaseline = "middle";
+  const step = Math.pow(10, Math.floor(Math.log10(hi))) * (hi / Math.pow(10, Math.floor(Math.log10(hi))) > 4 ? 2 : hi / Math.pow(10, Math.floor(Math.log10(hi))) > 2 ? 1 : 0.5);
+  for (let y = 0; y <= hi; y += step) { ctx.beginPath(); ctx.moveTo(pl, py(y)); ctx.lineTo(W - pr, py(y)); ctx.stroke(); ctx.textAlign = "right"; ctx.fillText(String(+y.toFixed(1)), pl - 6, py(y)); }
+  ctx.textBaseline = "alphabetic";
+  [0, 0.5, 1].forEach((f, i) => { const x = 10 + (X - 10) * f; ctx.textAlign = ["left", "center", "right"][i]; ctx.fillText(i ? B.fmt(x) : "10", px(x), H - 7); });
+  const line = (ys, col, dash, lw) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath(); ys.forEach((y, i) => i ? ctx.lineTo(px(xs[i]), py(y)) : ctx.moveTo(px(xs[i]), py(y))); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1; };
+  if (showSig) line(d, B.tok("signal"), [], 1.5);
+  if (showGuard) line(g, B.tok("guard"), [6, 4], 1.5);
+  const dv = li(x0) - pi[Math.floor(x0)], gv = 0.5 * li(Math.sqrt(x0)), amber = B.tok("guard");
+  ctx.strokeStyle = amber; ctx.globalAlpha = .55; ctx.beginPath(); ctx.moveTo(px(x0), pt); ctx.lineTo(px(x0), pt + h); ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.fillStyle = amber; ctx.beginPath(); ctx.arc(px(x0), py(dv), 3.5, 0, 7); ctx.fill();
+  $("probeRead").textContent = "x₀ = " + B.int(x0) + " · excess " + dv.toFixed(1);
+  $("statPi").innerHTML = "at x₀ = <em>" + B.int(x0) + "</em> · π(x₀) = <b>" + B.int(pi[Math.floor(x0)]) + "</b> · li(x₀) = <b>" + li(x0).toFixed(1) + "</b> · excess <em>" + dv.toFixed(1) + "</em> · guard <b>" + gv.toFixed(1) + "</b> · ratio <em>" + (dv / gv).toFixed(2) + "</em>";
+}
+const redraw = B.watch(cv, drawChart);
+const setProbe = x => { x0 = Math.max(10, Math.min(X, Math.round(x))); drawChart(); };
+B.drag(cv, (x, y, w) => setProbe(10 + (x - 44) / (w - 56) * (X - 10)));
+B.keys(cv, dx => { setProbe(dx === -Infinity ? 10 : dx === Infinity ? X : x0 + dx * X / 100); $("probeLive").textContent = $("probeRead").textContent; });
+B.group($("rangeBox"), v => { const f = (x0 - 10) / (X - 10); X = +v; x0 = Math.round(10 + f * (X - 10)); drawChart(); say("range set to " + B.fmt(X)); })("100000", true);
+B.toggle($("tSig"), on => { showSig = on; drawChart(); });
+B.toggle($("tGuard"), on => { showGuard = on; drawChart(); });
+B.play($("sweep"), 4000, t => setProbe(10 + t * (X - 10)));
+
+/* ---- CH·A ---- */
+function runA(raw) {
+  let off = String(raw).split(/[,\s]+/).filter(Boolean).map(Number);
+  if (!off.length || off.some(x => !Number.isInteger(x) || x < 0 || x > 200)) { B.lamp($("lamp"), $("verdict"), "", "UNREAD", "comma separated offsets, 0 to 200"); $("badges").innerHTML = ""; $("statA").textContent = ""; return; }
+  off = [...new Set(off)].sort((a, b) => a - b); const k = off.length, span = off[k - 1] - off[0];
+  let killer = 0;
+  for (let p = 2; p <= k && !killer; p++) if (isP(p) && new Set(off.map(o => o % p)).size === p) killer = p;
+  let count = 0, first = 0;
+  for (let n = 2; n + span <= N; n++) if (off.every(o => isP(n + o - off[0]))) { count++; if (!first) first = n; }
+  const bad = (cls, text) => '<span class="badge ' + cls + '">' + text + "</span>";
+  if (killer) { B.lamp($("lamp"), $("verdict"), "kill", "KILLED", "covers every residue mod " + killer + ", so at most one occurrence, ever"); $("badges").innerHTML = bad("is-kill", "barrier · p = " + killer); }
+  else { B.lamp($("lamp"), $("verdict"), "live", "ADMISSIBLE", "escapes every residue row up to p = " + k); $("badges").innerHTML = bad("is-live", "finite check · proved here") + bad("is-open", "infinitely many · open") + bad("is-guard", "Hardy-Littlewood predicts the rate"); }
+  $("statA").innerHTML = "n + {" + off.join(", ") + "} · occurrences ≤ 10⁶: <em>" + B.int(count) + "</em>" + (first ? " · first at n = <b>" + first + "</b>" : "");
+  $("offIn").value = off.join(", ");
+  say("pattern {" + off.join(", ") + "}: " + (killer ? "killed at p = " + killer : "admissible") + ", " + B.int(count) + " occurrences", killer ? "kill" : "live");
+}
+const setOff = B.group($("offBox"), runA);
+$("offIn").addEventListener("change", e => { setOff("", true); runA(e.target.value); });
+
+/* ---- CH·T ---- */
+const digs = [1, 3, 7, 9], T = digs.map(() => [0, 0, 0, 0]);
+for (let i = 7, prev = -1; i <= N; i++) if (!comp[i]) { const c = digs.indexOf(i % 10); if (prev >= 0) T[prev][c]++; prev = c; }
+const share = T.map(r => { const s = r[0] + r[1] + r[2] + r[3]; return r.map(v => v / s); });
+const flat = share.flat(), sMin = Math.min(...flat), sMax = Math.max(...flat);
+function rampAt(f) { const stops = [0, 1, 2, 3, 4].map(i => B.tok("r" + i)), x = Math.max(0, Math.min(.9999, f)) * 4, i = Math.floor(x), a = stops[i], b = stops[i + 1]; return "color-mix(in srgb, " + b + " " + ((x - i) * 100).toFixed(0) + "%, " + a + ")"; }
+function drawMatrix() {
+  let html = "<thead><tr><th></th>" + digs.map(d => '<th scope="col">then ' + d + "</th>").join("") + "</tr></thead><tbody>";
+  digs.forEach((a, i) => { html += '<tr><th scope="row">' + a + "</th>" + digs.map((b, j) => { const pc = (share[i][j] * 100).toFixed(1) + "%";
+    return '<td><button type="button" class="cell" data-i="' + i + '" data-j="' + j + '" aria-pressed="false" aria-label="after ' + a + ", then " + b + ": " + pc + '" style="--c:' + rampAt((share[i][j] - sMin) / (sMax - sMin)) + '"><i></i>' + pc + "</button></td>"; }).join("") + "</tr>"; });
+  $("mx").innerHTML = html + "</tbody>";
+  $("ticks").innerHTML = "<span>" + (sMin * 100).toFixed(1) + "%</span><span>fair 25%</span><span>" + (sMax * 100).toFixed(1) + "%</span>";
+}
+$("mx").addEventListener("click", e => { const b = e.target.closest(".cell"); if (!b) return; const i = +b.dataset.i, j = +b.dataset.j, row = T[i].reduce((s, v) => s + v, 0);
+  document.querySelectorAll("#mx .cell").forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+  $("sheet").innerHTML = "<h3>after " + digs[i] + ", then " + digs[j] + "</h3><p>Of the <b>" + B.int(row) + "</b> primes below 10⁶ that end in " + digs[i] + " and have a successor here, the next prime ends in " + digs[j] + " <b>" + B.int(T[i][j]) + "</b> times: <b>" + (share[i][j] * 100).toFixed(1) + "%</b>, against a fair 25%." + (i === j ? " A repeat is the rarest move in every row." : "") + "</p>"; });
+
+/* ---- CH·0 ---- */
+const piN = pi[N], liN = li(N);
+$("fPrimes").textContent = B.int(piN); $("fMs").textContent = ms.toFixed(1) + " ms";
+$("mPi").textContent = B.int(piN); $("mLi").textContent = liN.toFixed(1); $("mEx").textContent = (liN - piN).toFixed(1); $("mTw").textContent = B.int(twins);
+say("sieve to " + B.int(N) + " in " + ms.toFixed(1) + " ms", "mark");
+say("π(10⁶) = " + B.int(piN) + ", anchor 78,498", piN === 78498 ? "live" : "kill");
+say("twin pairs below 10⁶ = " + B.int(twins) + ", anchor 8,169", twins === 8169 ? "live" : "kill");
+const holds = piN === 78498 && twins === 8169;
+$("status").className = "status " + (holds ? "is-live" : "is-kill");
+$("status").textContent = holds ? "ANCHORS HOLD · both counts match the printed values" : "ANCHOR FAILED · a printed value does not match its count";
+
+/* ---- theme, first paint, the frame ---- */
+drawMatrix(); setOff("0,2");
+const setTheme = B.theme(name => { $("themeBox").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === name))); drawMatrix(); redraw(); });
+$("themeBox").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) setTheme(b.dataset.v); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+B.report();
+</script>
+</body>
+</html>

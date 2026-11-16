@@ -2,7 +2,7 @@
 // no error and the frame carries the name and the mark; the Menu lists the doors; Home lists every app in apps.json
 // (apps/*.yaml) with its commits and kit tag; the zoo renders every specimen with its markup read back; the busy portal
 // covers and settles; every widget on the bench is a defined custom element and the scrubber has the real data; the
-// sensors page has its tiles; the account service answers and offers passkeys; the extensions (world, canvas, gamekit) are
+// sensors page has its tiles; the account service answers and offers passkeys; the extensions (world, canvas, gamekit, bench) are
 // served beside the app with Cel Engine from /docs; a theme pick survives a reload; the app opens offline. Ends in ALL OK or a failure.
 //   bun run scripts/check-site.ts [origin]      default http://127.0.0.1:4441
 import { sun } from "@tinymachines/kit/lib/sky";
@@ -301,6 +301,16 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     wide: document.documentElement.scrollWidth > document.documentElement.clientWidth }));
   ok(gk.title === "GameKit Room" && gk.tiles >= 40 && /Walk to the flag/.test(gk.status) && gk.pad >= 3 && !gk.wide,
      `extensions/gamekit: ${gk.tiles} tiles placed, ${gk.pad} pad buttons, "${gk.status.slice(0, 40)}", fits a phone`);
+  // bench/ (the instrument look): the sieve's counts match the printed anchors, a pattern that covers mod 3 strikes the
+  // lamp, the plot's probe answers the keyboard, no text is under 11px, and nothing scrolls sideways
+  await page.goto(`${origin}/extensions/bench/`, { waitUntil: "networkidle0" }); await sleep(600);
+  await page.click('#offBox button[data-v="0,2,4"]'); await page.focus("#chart"); await page.keyboard.press("End"); await sleep(100);
+  const bn = await page.evaluate(() => ({ title: document.title, pi: document.getElementById("mPi")?.textContent ?? "", status: document.getElementById("status")?.textContent ?? "",
+    lamp: document.getElementById("lamp")?.className ?? "", probe: document.getElementById("probeLive")?.textContent ?? "", panels: document.querySelectorAll(".panel").length,
+    small: [...document.querySelectorAll("body *")].filter((e) => e.children.length === 0 && (e.textContent ?? "").trim() !== "" && parseFloat(getComputedStyle(e).fontSize) < 11).length,
+    wide: document.documentElement.scrollWidth > document.documentElement.clientWidth }));
+  ok(bn.title === "Bench" && bn.pi === "78,498" && /^ANCHORS HOLD/.test(bn.status) && bn.lamp === "lamp kill" && /x₀ = 100,000/.test(bn.probe) && bn.panels >= 6 && bn.small === 0 && !bn.wide,
+     `extensions/bench: ${bn.panels} panels, π(10⁶) = ${bn.pi} and "${bn.status.slice(0, 12)}", {0, 2, 4} strikes the lamp, End moves the probe ("${bn.probe.slice(0, 13)}"), ${bn.small} texts under 11px, fits a phone`);
 }
 // 6. /screens (kit v0.3.135, kit #68): the kit's six families and the three extensions, one a screen, three by three; the
 // extension screens frame their pages (the world one loads its own document), the kit's open the zoo's sections

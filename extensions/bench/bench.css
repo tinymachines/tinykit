@@ -1,0 +1,179 @@
+/* bench.css: the instrument look, one file.
+   Consolidated from the seven exhibits of tinymachines/mathematics (primes/notes/STYLE.md, critical-collapse,
+   coupling-matrix). README.md beside this file is the guide: what each token means and when a part is used.
+   Layout: a page is a header, a stack of panels (one channel each), a footer. Mono measures, sans explains. */
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 600; font-display: swap; src: url("fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url("fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url("fonts/ibm-plex-sans-greek-400-normal.woff2") format("woff2"); unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("fonts/ibm-plex-sans-greek-600-normal.woff2") format("woff2"); unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+
+/* ---------- tokens: the bench (dark, the default) ---------- */
+:root {
+  color-scheme: dark;
+  /* surfaces, back to front */
+  --bg: #07090c; --panel: #0b1016; --well: #080c10; --fill: #0e1620;
+  --line: #182230; --axis: #141d28;
+  /* text: ink reads, dim explains (4.5:1 or better on every surface), faint only engraves (3:1, never a sentence) */
+  --ink: #c8d6d4; --dim: #8496a0; --faint: #5b6d74;
+  /* the six meanings (README, "Colour is meaning"). Never reassigned, never decoration. */
+  --signal: #3fe0d0;   /* what the instrument itself produces */
+  --guard:  #ffb454;   /* an independent prediction, not fitted; also the selected object */
+  --kill:   #ff4f7b;   /* refuted, forbidden, or the residue left after the guard */
+  --live:   #6fe08f;   /* proved */
+  --open:   #6aa5ea;   /* an open problem */
+  --mark:   #a58bf5;   /* the instrument's own voice: section numbers, procedure, log remarks */
+  --signal-quiet: #1e4a46;   /* structure that must not compete with a live trace */
+  /* magnitude, weak to strong: one ramp, for size only */
+  --r0: #33264d; --r1: #6f2a72; --r2: #bb3a60; --r3: #ef803c; --r4: #fde38f;
+  /* type: two families, five sizes, nothing under 11px anywhere, a canvas included */
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --t-xs: 11px; --t-sm: 12px; --t-md: 13px; --t-lg: 15px; --t-xl: 18px;
+  /* geometry */
+  --r-chip: 3px; --r-ctl: 4px; --r-panel: 6px;
+  --hit: 32px;          /* the smallest control under a mouse */
+  --measure: 78ch;      /* the longest line of prose */
+}
+@media (pointer: coarse) { :root { --hit: 44px; } }   /* and under a thumb */
+
+/* ---------- tokens: paper (light), for print, daylight and a projector ---------- */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f5f2; --panel: #ffffff; --well: #fafbf9; --fill: #f0f2ef;
+  --line: #d5dad6; --axis: #e3e7e3;
+  --ink: #182026; --dim: #566068; --faint: #7a858c;
+  --signal: #087a70; --guard: #9a5200; --kill: #c01852; --live: #1a7a3a; --open: #2460b8; --mark: #5a3cc8;
+  --signal-quiet: #a9d6d0;
+  --r0: #f3e7b4; --r1: #f4bf63; --r2: #e8763b; --r3: #bd2c52; --r4: #55166a;
+}
+
+/* ---------- the page ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+.bench { margin: 0 auto; max-width: 1600px; padding: 14px max(12px, env(safe-area-inset-right, 0px)) 60px max(12px, env(safe-area-inset-left, 0px));
+  background: var(--bg); color: var(--ink); font: 400 var(--t-md)/1.5 var(--mono); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+html:has(> .bench) { background: var(--bg); }
+.bench :where(h1, h2, h3, p, ul, ol, figure) { margin: 0; padding: 0; }
+.bench :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- header: eyebrow, name, facts ---------- */
+.bench > header { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: flex-end; }
+.bench > header > div:first-child { flex: 1 1 320px; min-width: 0; }
+.eyebrow { font-size: var(--t-xs); letter-spacing: .22em; text-transform: uppercase; color: var(--mark); }
+.bench h1 { font-size: var(--t-lg); font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--signal); }
+.bench h1 span { color: var(--faint); font-weight: 400; }
+.sub { color: var(--dim); font-size: var(--t-xs); letter-spacing: .06em; margin-top: 5px; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fact { font-size: var(--t-sm); color: var(--dim); background: var(--fill); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 3px 9px; }
+.fact b { color: var(--ink); font-weight: 600; }
+.sec { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 26px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line);
+  font-size: var(--t-xs); font-weight: 400; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+.sec .n { color: var(--mark); }
+
+/* ---------- panel: one channel ---------- */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 12px 12px 14px; margin-bottom: 16px; min-width: 0; }
+.phead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.chan { color: var(--guard); border: 1px solid currentColor; border-radius: var(--r-chip); padding: 1px 7px; font-size: var(--t-xs); letter-spacing: .18em; white-space: nowrap; }
+.ptitle { font-size: var(--t-sm); font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
+.m { text-transform: none; letter-spacing: .04em; }   /* mathematics inside a capitalised label keeps its own case: π is not Π */
+.readout { margin-left: auto; font-size: var(--t-sm); color: var(--signal); font-variant-numeric: tabular-nums; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px; align-items: start; }
+.cols > .panel { margin-bottom: 0; } .cols { margin-bottom: 16px; }
+
+/* ---------- controls ---------- */
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.lbl { color: var(--dim); font-size: var(--t-xs); letter-spacing: .08em; margin-right: 2px; }
+.btn { min-height: var(--hit); min-width: var(--hit); padding: 4px 11px; background: var(--fill); color: var(--dim); border: 1px solid var(--line); border-radius: var(--r-ctl);
+  font: 400 var(--t-sm)/1.2 var(--mono); letter-spacing: .04em; cursor: pointer; }
+@media (hover: hover) { .btn:hover { color: var(--ink); border-color: var(--dim); } }
+.btn[aria-pressed="true"] { color: var(--signal); border-color: var(--signal); }   /* the chosen one of a group */
+.btn.go { color: var(--guard); border-color: var(--guard); }                        /* the one verb of the panel */
+.btn:disabled { opacity: .45; cursor: default; }
+.bench input[type=text] { min-height: var(--hit); padding: 4px 9px; background: var(--well); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-ctl); font: 400 var(--t-sm) var(--mono); min-width: 0; }
+.bench input[type=range] { flex: 1 1 160px; min-width: 120px; height: var(--hit); margin: 0; accent-color: var(--signal); background: none; }
+/* a toggle chip: on or off, with a glyph so colour is not the only sign; off is struck through */
+.chip { display: inline-flex; align-items: center; gap: 7px; min-height: var(--hit); padding: 3px 12px 3px 9px; background: var(--fill); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 999px; font: 400 var(--t-sm)/1.2 var(--mono); cursor: pointer; }
+.chip svg { width: 13px; height: 13px; flex: none; }
+.chip[aria-pressed="false"] { color: var(--dim); background: none; text-decoration: line-through; }
+.chip[aria-pressed="false"] svg { opacity: .35; }
+
+/* ---------- verdicts and states ---------- */
+.lampline { display: flex; align-items: center; gap: 9px; margin-top: 10px; }
+.lamp { position: relative; flex: none; width: 13px; height: 13px; border-radius: 50%; background: var(--faint); opacity: .5; box-shadow: 0 0 0 2px var(--fill); }
+.lamp.live, .lamp.kill, .lamp.zero { opacity: 1; }
+.lamp.live { background: var(--live); box-shadow: 0 0 10px 1px color-mix(in srgb, var(--live) 70%, transparent); }
+.lamp.kill { background: var(--kill); box-shadow: 0 0 10px 1px color-mix(in srgb, var(--kill) 70%, transparent); }
+.lamp.zero { background: var(--guard); box-shadow: 0 0 10px 1px color-mix(in srgb, var(--guard) 70%, transparent); }
+.lamp.kill::after { content: ""; position: absolute; left: 1px; right: 1px; top: 50%; height: 2px; margin-top: -1px; background: var(--panel); transform: rotate(-45deg); }   /* struck through: form, not colour alone */
+.verdict { font-size: var(--t-sm); letter-spacing: .06em; color: var(--dim); min-width: 0; }
+.verdict b { font-weight: 600; letter-spacing: .1em; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.badge { font-size: var(--t-xs); letter-spacing: .08em; text-transform: uppercase; border: 1px solid currentColor; border-radius: var(--r-chip); padding: 1px 7px; color: var(--dim); }
+.is-signal { color: var(--signal); } .is-guard { color: var(--guard); } .is-kill { color: var(--kill); }
+.is-live { color: var(--live); } .is-open { color: var(--open); } .is-mark { color: var(--mark); }
+.status { margin-top: 10px; padding: 8px 11px; background: var(--well); color: var(--dim); border: 1px solid var(--line); border-left: 3px solid var(--faint); border-radius: var(--r-ctl); font-size: var(--t-sm); }
+.status.is-live { color: var(--live); border-left-color: var(--live); } .status.is-kill { color: var(--kill); border-left-color: var(--kill); }
+
+/* ---------- the well: canvas, caption, legend ---------- */
+.bench canvas { display: block; width: 100%; background: var(--well); border: 1px solid var(--line); border-radius: var(--r-ctl); margin-top: 8px; }
+/* a canvas that takes a drag keeps the page's scroll: pan-y here, or touch-action none with a margin left to scroll by */
+canvas.probe { touch-action: pan-y; cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 7px; font-size: var(--t-xs); color: var(--dim); letter-spacing: .04em; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 18px; height: 2px; background: currentColor; flex: none; }
+.sw.dash { background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 9px); }
+.sw.fill { width: 10px; height: 10px; border-radius: 2px; }
+.sw.dot { width: 7px; height: 7px; border-radius: 50%; }
+.ramp { height: 10px; border: 1px solid var(--line); border-radius: var(--r-chip); background: linear-gradient(to right, var(--r0), var(--r1), var(--r2), var(--r3), var(--r4)); }
+.ticks { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--dim); font-variant-numeric: tabular-nums; margin-top: 3px; }
+
+/* ---------- readouts ---------- */
+.stat { color: var(--dim); font-size: var(--t-sm); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.stat em { color: var(--guard); font-style: normal; }   /* the number being watched */
+.stat b { color: var(--signal); font-weight: 400; }     /* a number the instrument computed */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; margin-top: 10px; }
+.metric { background: var(--well); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 8px 11px; min-width: 0; }
+.metric .k { font-size: var(--t-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.metric .v { font-size: var(--t-xl); color: var(--guard); font-variant-numeric: tabular-nums; margin-top: 1px; overflow-wrap: anywhere; }
+.metric .v.is-signal { color: var(--signal); }
+.log { margin-top: 10px; max-height: 220px; overflow-y: auto; padding: 8px 11px; background: var(--well); border: 1px solid var(--line); border-radius: var(--r-ctl); font-size: var(--t-sm); line-height: 1.7; }
+.log > div { display: flex; gap: 10px; }
+.log .it { color: var(--faint); min-width: 3ch; text-align: right; flex: none; }
+.log .msg { color: var(--dim); min-width: 0; overflow-wrap: anywhere; } .log .msg.is-mark { color: var(--mark); } .log .msg.is-live { color: var(--live); } .log .msg.is-kill { color: var(--kill); }
+
+/* ---------- the matrix: cells that are buttons, and the sheet that reads one ---------- */
+.matrix { border-collapse: separate; border-spacing: 3px; margin-top: 8px; }
+.matrix th { font-size: var(--t-xs); font-weight: 400; letter-spacing: .08em; color: var(--dim); padding: 0 6px; }
+.matrix td { padding: 0; }
+.cell { display: grid; grid-template-rows: 14px auto; gap: 3px; width: 100%; min-width: 58px; min-height: 44px; padding: 4px; background: var(--well); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--r-chip); font: 400 var(--t-xs)/1 var(--mono); font-variant-numeric: tabular-nums; cursor: pointer; }
+.cell i { display: block; border-radius: 2px; background: var(--c, var(--r0)); }
+.cell[aria-pressed="true"] { border-color: var(--guard); outline: 1px solid var(--guard); }
+@media (hover: hover) { .cell:hover { border-color: var(--dim); } }
+.sheet { background: var(--well); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 12px 14px; margin-top: 10px; min-width: 0; }
+.sheet h3 { font-size: var(--t-sm); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); margin-bottom: 6px; }
+.sheet p { font: 400 14px/1.55 var(--sans); color: var(--dim); max-width: var(--measure); }
+.sheet p b { color: var(--ink); font-weight: 600; }
+
+/* ---------- words: the note is the manual, in sans, because it is read and not scanned ---------- */
+.note { margin-top: 10px; max-width: var(--measure); font: 400 14px/1.55 var(--sans); color: var(--dim); }
+.note b { color: var(--ink); font-weight: 600; }
+.note code, .sheet code { font: 400 var(--t-sm) var(--mono); color: var(--ink); }
+.footnote { margin-top: 10px; padding-left: 10px; border-left: 2px solid var(--line); max-width: var(--measure); font: 400 var(--t-md)/1.5 var(--sans); color: var(--dim); }
+.bench > footer { margin-top: 8px; max-width: 150ch; color: var(--dim); font-size: var(--t-xs); letter-spacing: .05em; line-height: 1.7; }
+.bench a { color: var(--signal); text-underline-offset: 2px; }
+
+/* ---------- specimen tables (the guide's own) ---------- */
+.spec { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: var(--t-sm); }
+.spec th { text-align: left; font-weight: 400; font-size: var(--t-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line); }
+.spec td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--axis); vertical-align: baseline; color: var(--dim); }
+.spec td:first-child { white-space: nowrap; color: var(--ink); }
+.spec .sans { font-family: var(--sans); }
+.scroll { overflow-x: auto; min-width: 0; }
+
+@media (prefers-reduced-motion: no-preference) { .lamp { transition: box-shadow .25s ease, background-color .25s ease; } }
+@media (max-width: 640px) { .readout { margin-left: 0; flex-basis: 100%; } }
+@media print { .bench { max-width: none; } .controls, .btn, .chip { display: none; } }
