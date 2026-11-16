@@ -1,0 +1,7 @@
+id: trades
+name: Trades
+site: https://trades.tinymachines.ai
+path: ~/projects/trades-app-preview/app
+what: "Compare skilled-trade career paths by pay range, total compensation and skills, for your area."
+show: true
+order: 60
