@@ -34,6 +34,15 @@ last commit, its mark and the theme a new reader sees (`scripts/badge.ts`, from 
 copied to `public/data/apps/<id>/`), and its hue in the Meatball Labs family (the meatball-labs checkout's
 `site/family/manifest.json`: the app's site, or that site's own `app.`, `beta.` or `www.` door).
 
+**The list follows the manifests by itself** (kit #96, since 2026-11-17). Every minute `scripts/fleet.ts` (started by
+`deploy/tinykit-fleet.timer`) hashes the manifests: `apps/*.yaml` here, and each app's own `app.yaml` and
+`src/app.config.ts` in its checkout. When one has changed it builds the list again as a deploy does and puts it on
+the live site: `data/apps.json` and the marks (Home, and the atlas every app's build reads), and `fleet.json` and its
+marks (the pads, and https://launch.tinymachines.ai, which asks again by itself). A new app, a new name or a new mark
+is on the launcher within about a minute, with no deploy. A manifest that is broken or half written, a list that
+comes out empty, or one that has lost more than half its apps, is refused: the live list stays as it was, and the
+reason is in `journalctl -u tinykit-fleet` (a line only when it rebuilt or refused).
+
 ```yaml
 id: hotbits                          # the file name
 name: hotbits                        # as the app writes it
@@ -86,6 +95,10 @@ On the house server (impera), all of it local:
   kit's base routes only: `/api/v1/health`, `/api/v1/about` (`app.yaml` and the commit it runs), `/api/v1/whoami`;
   docs at `/api/docs`. It is the reference for every app's API. The name was the demo's old account service's
   (retired 2026-10-14): that one's database and unit file are kept in `/var/lib/tinykit-api-retired`.
+- **The launcher's trigger** (kit #96): `tinykit-fleet.timer` and `tinykit-fleet.service` (`deploy/`, installed in
+  `/etc/systemd/system/`), a look at the manifests every minute and a rebuild of the app list when one changed
+  (`scripts/fleet.ts`; its state is in `/var/lib/tinykit-fleet`). `systemctl list-timers tinykit-fleet.timer` says
+  when it last ran; `sudo systemctl disable --now tinykit-fleet.timer` turns it off, and the list is then a deploy's.
 - **DNS:** `tinykit` A records in both views of the self-hosted BIND zone for tinymachines.ai.
 
 ## Where things are

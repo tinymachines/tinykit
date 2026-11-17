@@ -13,7 +13,9 @@ import { expand, loadApps } from "./apps";
 import { badge, family } from "./badge";
 
 const git = (path: string, ...args: string[]) => Bun.spawnSync(["git", "-C", path, ...args]).stdout.toString().trim();
-const OUT = resolve(import.meta.dir, "../public/data");
+// (TINYKIT_DATA_OUT names another folder: scripts/fleet.ts rebuilds the list between deploys into one of its own,
+// never into public/data, which a build may be reading)
+const OUT = process.env.TINYKIT_DATA_OUT ? resolve(process.env.TINYKIT_DATA_OUT) : resolve(import.meta.dir, "../public/data");
 
 const today = new Date();
 const days = Array.from({ length: 60 }, (_, i) => new Date(today.getTime() - (59 - i) * 86400e3).toLocaleDateString("en-CA"));

@@ -25,7 +25,8 @@ export interface AppManifest {
   order: number;   // place on Home, low first
 }
 
-const DIR = resolve(import.meta.dir, "../apps");
+// (TINYKIT_APPS names another folder of manifests: scripts/fleet.ts's own check runs on a copy with one broken)
+const DIR = process.env.TINYKIT_APPS ? resolve(process.env.TINYKIT_APPS) : resolve(import.meta.dir, "../apps");
 const KEYS: (keyof AppManifest)[] = ["id", "name", "site", "path", "what", "show", "order"];
 const file = (id: string) => join(DIR, `${id}.yaml`);
 export const expand = (p: string) => (p.startsWith("~/") ? join(homedir(), p.slice(2)) : p);
@@ -50,10 +51,14 @@ export function loadApps(): AppManifest[] {
   const bad: string[] = [];
   for (const f of readdirSync(DIR).filter((f) => f.endsWith(".yaml")).sort()) {
     const id = f.slice(0, -5);
-    let m = Bun.YAML.parse(readFileSync(join(DIR, f), "utf8")) as Partial<AppManifest>;
+    // a manifest that will not parse (half written, say) is named with the rest, not thrown from the middle
+    const yaml = <T,>(file: string, as: string): T | null => { try { return Bun.YAML.parse(readFileSync(file, "utf8")) as T; } catch (e) { bad.push(`${as}: ${String((e as Error)?.message ?? e)}`); return null; } };
+    let m = yaml<Partial<AppManifest>>(join(DIR, f), `apps/${f}`);
+    if (m === null) continue;
     const own = typeof m?.path === "string" ? join(expand(m.path), "app.yaml") : "";
     if (own && existsSync(own)) {
-      const a = Bun.YAML.parse(readFileSync(own, "utf8")) as Partial<AppManifest> & Record<string, unknown>;
+      const a = yaml<Partial<AppManifest> & Record<string, unknown>>(own, own);
+      if (a === null) continue;
       if (a?.id !== id) { bad.push(`${own}: its id "${a?.id}" is not ${id}`); continue; }
       m = { ...m, ...Object.fromEntries((["name", "site", "what", "show", "order"] as const).filter((k) => a[k] !== undefined).map((k) => [k, a[k]])) };
     }

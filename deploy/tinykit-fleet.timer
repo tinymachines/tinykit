@@ -1,0 +1,15 @@
+# Every minute, tinykit-fleet.service looks at the manifests and rebuilds the launcher's list if one changed (kit
+# issue 96). A timer and not a file watch: the manifests are some 75 files across 26 checkouts, git and editors
+# replace a file by a rename, a new app adds files to watch, and a watch misses what changed while the box was down
+# or a rebuild was running. A look each minute at what the files hold misses none of those.
+[Unit]
+Description=TinyKit: look at the app manifests every minute
+
+[Timer]
+OnBootSec=90
+OnUnitActiveSec=60
+AccuracySec=5
+Unit=tinykit-fleet.service
+
+[Install]
+WantedBy=timers.target

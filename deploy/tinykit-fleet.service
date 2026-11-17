@@ -1,0 +1,32 @@
+# The launcher's list, rebuilt when a manifest changes (kit issue 96; scripts/fleet.ts says how). Started every minute
+# by tinykit-fleet.timer: it hashes the manifests and stops at once when none has changed. Install, once:
+#   sudo cp deploy/tinykit-fleet.service deploy/tinykit-fleet.timer /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now tinykit-fleet.timer
+# What it did: journalctl -u tinykit-fleet (a line only when it rebuilt or refused to), or bun scripts/fleet.ts --status
+# with STATE_DIRECTORY=/var/lib/tinykit-fleet.
+[Unit]
+Description=TinyKit: rebuild the launcher's app list when a manifest changes
+After=network.target
+
+[Service]
+Type=oneshot
+User=bisenbek
+WorkingDirectory=/home/bisenbek/projects/tinykit
+Environment=PATH=/home/bisenbek/.bun/bin:/usr/local/bin:/usr/bin:/bin
+Environment=TINYKIT_ROOT=/var/www/tinykit.tinymachines.ai
+# what it last built, so a run with nothing changed does nothing (/var/lib/tinykit-fleet)
+StateDirectory=tinykit-fleet
+StateDirectoryMode=0700
+ExecStart=/home/bisenbek/.bun/bin/bun scripts/fleet.ts
+# a rebuild reads 26 checkouts' git logs and asks each live site for its card: seconds. Two minutes is a hang.
+TimeoutStartSec=120
+# a run that changes nothing says nothing, and systemd's own "Starting" and "Finished" each minute are left out of
+# the journal: only a rebuild, or a refusal, is a line
+SyslogLevel=notice
+LogLevelMax=notice
+# it reads the checkouts under /home and writes the site's folder and its own state: nothing else
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectControlGroups=true
+ProtectKernelTunables=true
+RestrictSUIDSGID=true

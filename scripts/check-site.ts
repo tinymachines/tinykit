@@ -7,7 +7,7 @@
 //   bun run scripts/check-site.ts [origin]      default http://127.0.0.1:4441
 import { sun } from "@tinymachines/kit/lib/sky";
 import puppeteer, { type Page } from "puppeteer-core";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -95,6 +95,41 @@ ok((await page.title()) === `Not here · ${APP.name}`, `an unknown address says 
     ok(seen.every((s) => s.n === fleetN && !s.frame && s.manifest === "/launch.manifest.json") && lm.start_url === "/" && lm.scope === "/" && lm.name === "Apps",
        `the launcher at ${launch}: the pad alone at / and /zoo (${seen.map((s) => s.n).join(", ")} apps, no frame), installing from ${seen[0]?.manifest} (start ${lm.start_url}, scope ${lm.scope})`);
   }
+}
+// kit #96 (Brad, 2026-11-17: "Yes we should have it trigger the update"): the launcher's list rebuilds itself when a
+// manifest changes, with no deploy (scripts/fleet.ts, run every minute by deploy/tinykit-fleet.timer). Here it is run
+// by hand on a copy of the manifests and a site folder of its own: the first run builds the list; a run with nothing
+// changed does nothing; a touched manifest moves the list's stamp; a half-written manifest and a set with most of its
+// apps gone are refused, said, and the list on the site is left byte for byte as it was. Not run against the live site.
+if (/^(127\.0\.0\.1|localhost)$/.test(new URL(origin).hostname)) {
+  const dir = mkdtempSync(join(tmpdir(), "tinykit-fleet-check-")), root = join(dir, "root"), apps = join(dir, "apps"), state = join(dir, "state");
+  for (const d of [root, apps, state]) mkdirSync(d);
+  const yamls = readdirSync("apps").filter((f) => f.endsWith(".yaml"));
+  for (const f of yamls) copyFileSync(join("apps", f), join(apps, f));
+  const run = () => { const r = spawnSync(process.execPath, ["scripts/fleet.ts"], { env: { ...process.env, TINYKIT_ROOT: root, TINYKIT_APPS: apps, STATE_DIRECTORY: state }, encoding: "utf8" }); return { code: r.status, said: `${r.stdout}${r.stderr}`.trim() }; };
+  const list = () => { try { const raw = readFileSync(join(root, "fleet.json"), "utf8"), f = JSON.parse(raw) as { generated: string; apps: { id: string; logo: string | null }[] }, a = JSON.parse(readFileSync(join(root, "data/apps.json"), "utf8")) as { generated: string };
+    return { raw, made: f.generated, atlas: a.generated, n: f.apps.length, marks: f.apps.filter((x) => x.logo && readFileSync(join(root, x.logo)).length > 0).length }; } catch { return { raw: "", made: "", atlas: "", n: 0, marks: 0 }; } };
+  try {
+    const first = run(), l1 = list();
+    const again = run(), l2 = list();
+    ok(first.code === 0 && /rebuilt from the manifests/.test(first.said) && l1.n >= 20 && l1.marks === l1.n && l1.made === l1.atlas && again.code === 0 && again.said === "" && l2.raw === l1.raw,
+       `the launcher's trigger: the first run builds the list from the manifests (${l1.n} apps, ${l1.marks} marks, fleet.json and data/apps.json both made ${l1.made}); a run with nothing changed does nothing and says nothing ("${again.said.slice(0, 60)}")`);
+    await sleep(1100);   // the stamp is to the second
+    const one = yamls.find((f) => f === "hotbits.yaml") ?? yamls[0];
+    appendFileSync(join(apps, one), "# touched by the check\n");
+    const touched = run(), l3 = list();
+    ok(touched.code === 0 && touched.said.includes(one) && l3.made > l1.made && l3.made === l3.atlas && l3.n === l1.n,
+       `the launcher's trigger: a touched manifest (${one}) rebuilds the list with no deploy: its stamp moves from ${l1.made} to ${l3.made}, the same ${l3.n} apps`);
+    const whole = readFileSync(join(apps, one), "utf8");
+    writeFileSync(join(apps, one), 'id: hotbits\nname: "Hot');
+    const half = run(), l4 = list(), halfAgain = run();
+    writeFileSync(join(apps, one), whole);
+    for (const f of yamls.slice(0, Math.ceil(yamls.length * 0.7))) rmSync(join(apps, f));
+    const gutted = run(), l5 = list();
+    ok(half.code === 1 && /NOT rebuilt, the live list is kept/.test(half.said) && half.said.includes(`apps/${one}`) && l4.raw === l3.raw && halfAgain.code === 0 && halfAgain.said === ""
+       && gutted.code === 1 && /more than half gone/.test(gutted.said) && l5.raw === l3.raw,
+       `the launcher's trigger: a half-written manifest is refused in words ("${half.said.split("): ").pop()?.slice(0, 70)}") and not tried again until it changes; a set with most of its apps gone is refused ("${gutted.said.split("): ").pop()?.slice(0, 60)}"); the list on the site is byte for byte as it was (${l5.n} apps)`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 await page.goto(`${origin}/`, { waitUntil: "networkidle0" });
 await page.click("header .menu-btn"); await sleep(300);
@@ -338,7 +373,9 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     const made = k.flakes.length;
     await k.wand(900);
     const left = k.areas.reduce((s, a) => s + a.total - a.clear, 0) / k.areas.reduce((s, a) => s + a.total, 0);
-    k.sense.pad = { x: 0.8, y: 0.3 }; await new Promise((r) => setTimeout(r, 1800));
+    // the tilt slides every flake off: waited for, up to 8 s, not given a fixed 1.8 s (which a slow frame rate
+    // missed by one flake on the live site, once in three runs, 2026-11-17)
+    k.sense.pad = { x: 0.8, y: 0.3 }; for (let i = 0; i < 80 && (i < 5 || k.flakes.length); i++) await new Promise((r) => setTimeout(r, 100));
     let s = 1; const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296) * 2 - 1, n = 1024, rate = 48000;
     const blow = new Float32Array(n), voice = new Float32Array(n), hiss = new Float32Array(n); let y = 0;
     for (let i = 0; i < n; i++) { y = y * 0.97 + rnd() * 0.2; blow[i] = y; hiss[i] = rnd() * 0.2; voice[i] = [1, 2, 3, 4, 5].reduce((a, h) => a + Math.sin((2 * Math.PI * 180 * h * i) / rate) / h, 0) * 0.3; }
