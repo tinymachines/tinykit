@@ -1,0 +1,77 @@
+/* ThemeKit: the areas of a theme beyond its colours. themekit.js writes the values below on <html> and lists the
+   areas in force in data-tk ("backdrop pool hero panel edge"); every rule here is keyed on that list, so a page with
+   no areas is a plain page in the theme's colours. Colours come from the theme's tokens only.
+
+   The page: <body> holds .tk-backdrop (made by the script), a header, <main class="tk-pool"> with .tk-hero as its
+   first child, panels as .tk-panel, and <footer class="tk-foot">. */
+
+:root {
+  --tk-veil: 0; --tk-pool: 1; --tk-pool-radius: 30px; --tk-feather: 16px;
+  --tk-hero-lo: 150px; --tk-hero-hi: 230px;
+  --tk-panel-border: 1.5px; --tk-panel-radius: 12px; --tk-panel-drop: 2px;
+  --tk-edge-h: 0px; --tk-foot-h: 44px;
+}
+
+/* The ground stays on body: the page is the theme's colour before the picture arrives, and offline. isolate makes
+   body a stacking context, so the fixed picture at z -1 sits over body's own colour and under its content. */
+body { background: var(--ground); color: var(--ink); isolation: isolate; }
+
+/* Backdrop: one picture held behind the page, fixed while the page scrolls, taking no touch. A fixed layer and not
+   background-attachment: fixed, which iOS does not keep. It runs past every edge of the screen, so a phone's bar
+   sliding away or an overscroll never shows its edge. The veil is the ground colour laid over it. */
+.tk-backdrop { display: none; }
+:root[data-tk~="backdrop"] .tk-backdrop {
+  display: block; position: fixed; inset: -96px; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(color-mix(in srgb, var(--ground) calc(var(--tk-veil) * 100%), transparent), color-mix(in srgb, var(--ground) calc(var(--tk-veil) * 100%), transparent)),
+    var(--tk-backdrop-tall) center / cover no-repeat;
+}
+@media (min-aspect-ratio: 1/1) {
+  :root[data-tk~="backdrop"] .tk-backdrop {
+    background:
+      linear-gradient(color-mix(in srgb, var(--ground) calc(var(--tk-veil) * 100%), transparent), color-mix(in srgb, var(--ground) calc(var(--tk-veil) * 100%), transparent)),
+      var(--tk-backdrop-wide, var(--tk-backdrop-tall)) center / cover no-repeat;
+  }
+}
+
+/* Pool: the surface the words sit on. The ground colour at the opacity the script settled on (never under the floor
+   that keeps the contrast checks true), a large radius, and a feathered edge of the same colour. It keeps a margin
+   from the screen's edge so the picture shows round it. */
+.tk-pool { margin-inline: auto; width: min(1060px, 100% - 36px); padding: 18px 0 calc(var(--tk-foot-h) + var(--tk-edge-h) + 48px); }
+:root[data-tk~="pool"] .tk-pool {
+  --tk-pool-colour: color-mix(in srgb, var(--ground) calc(var(--tk-pool) * 100%), transparent);
+  margin-top: 30px; margin-bottom: calc(var(--tk-foot-h) + var(--tk-edge-h) + 40px);
+  width: min(1060px, 100% - 2 * max(22px, 6vw)); padding: 18px 14px 22px;
+  border-radius: var(--tk-pool-radius); background: var(--tk-pool-colour);
+  box-shadow: 0 0 var(--tk-feather) calc(var(--tk-feather) / 2) var(--tk-pool-colour);
+}
+
+/* Hero: an image over the top of the pool. A page that shows the mark itself (anything marked data-tk-mark inside
+   the pool) has none, and gives the height back. */
+.tk-hero { display: none; }
+:root[data-tk~="hero"] .tk-hero {
+  display: block; height: clamp(var(--tk-hero-lo), 30vw, var(--tk-hero-hi)); margin: -92px auto 4px; pointer-events: none;
+  background: var(--tk-hero) center / contain no-repeat;
+}
+:root[data-tk~="hero"] .tk-pool { margin-top: 96px; }
+:root[data-tk~="hero"] .tk-pool:has([data-tk-mark]) { margin-top: 30px; }
+:root[data-tk~="hero"] .tk-pool:has([data-tk-mark]) .tk-hero { display: none; }
+
+/* Panel: how a sheet is edged. Without the area a panel is the plain sheet with a hairline. */
+.tk-panel { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
+:root[data-tk~="panel"] .tk-panel {
+  border: var(--tk-panel-border) solid var(--line); border-radius: var(--tk-panel-radius);
+  box-shadow: 0 var(--tk-panel-drop) 0 color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+/* Edge: where the page meets the footer. The script draws the wave or the line into --tk-edge; without the area the
+   footer meets the page at its own edge. */
+.tk-foot {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; min-height: var(--tk-foot-h);
+  padding: 0 18px env(safe-area-inset-bottom, 0px); display: flex; align-items: center; gap: 12px;
+  background: var(--brandBg); color: var(--onInk);
+}
+.tk-foot::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--tk-edge-h); pointer-events: none;
+  background: var(--tk-edge, none) repeat-x left bottom / 120px var(--tk-edge-h);
+}
