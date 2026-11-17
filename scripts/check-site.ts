@@ -131,6 +131,14 @@ if (/^(127\.0\.0\.1|localhost)$/.test(new URL(origin).hostname)) {
        `the launcher's trigger: a half-written manifest is refused in words ("${half.said.split("): ").pop()?.slice(0, 70)}") and not tried again until it changes; a set with most of its apps gone is refused ("${gutted.said.split("): ").pop()?.slice(0, 60)}"); the list on the site is byte for byte as it was (${l5.n} apps)`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
+// kit v0.3.201 (Brad, 2026-11-17: "add the kit version along with the app version in the footer for all apps. Make the
+// text a little smaller for the version / time block also"): the footer says the kit this build pins, in 11px
+{
+  await page.goto(`${origin}/`, { waitUntil: "networkidle0" });
+  const pinned = (JSON.parse(readFileSync("package.json", "utf8")) as { dependencies: Record<string, string> }).dependencies["@tinymachines/kit"].match(/#v([\d.]+)$/)?.[1] ?? "";
+  const foot = await page.evaluate(() => { const b = document.querySelector<HTMLElement>(".tc-foot .build"); return { text: b?.textContent ?? "", size: b ? getComputedStyle(b).fontSize : "" }; });
+  ok(new RegExp(`^v\\d+\\.\\d+\\.\\d+ · kit ${pinned.replace(/\./g, "\\.")} · `).test(foot.text) && foot.size === "11px", `the footer says the app's version and the kit's: "${foot.text}" (the kit this build pins is ${pinned}), in ${foot.size}`);
+}
 await page.goto(`${origin}/`, { waitUntil: "networkidle0" });
 await page.click("header .menu-btn"); await sleep(300);
 const doors = await page.evaluate(() => [...(document.getElementById("tc-menu")?.shadowRoot?.querySelectorAll("button, a") ?? [])].map((b) => b.textContent?.trim() ?? "").filter(Boolean));
