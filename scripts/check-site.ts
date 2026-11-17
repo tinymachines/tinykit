@@ -204,9 +204,11 @@ ok(defined.every(([, d]) => d), `every widget is defined and on the page: ${defi
 const fd = await page.evaluate(() => { const el = document.getElementById("wb-feynman") as (HTMLElement & { result?: { ok: boolean; order: number; loops: number; cells: unknown[]; amplitude: { text: string } | null } }) | null, r = el?.shadowRoot;
   return { name: r?.querySelector(".name")?.textContent ?? "", lines: r?.querySelectorAll("svg .ln").length ?? 0, wavy: r?.querySelectorAll("svg .ln.wavy").length ?? 0, bars: r?.querySelectorAll("svg .bar").length ?? 0,
     ok: el?.result?.ok, order: el?.result?.order, loops: el?.result?.loops, cells: el?.result?.cells.length ?? 0, amp: el?.result?.amplitude?.text ?? "", out: document.getElementById("wb-feynman-out")?.textContent ?? "",
-    bad: document.getElementById("wb-feynman-bad")?.shadowRoot?.querySelectorAll(".problems li").length ?? 0 }; });
-ok(fd.name === "Beta decay" && fd.lines === 5 && fd.wavy === 1 && fd.bars === 1 && fd.ok === true && fd.order === 2 && fd.loops === 0 && fd.cells === 10 && /m_W/.test(fd.amp) && /u with d/.test(fd.out) && fd.bad === 2,
-   `a Feynman diagram from text: "${fd.name}" drawn (${fd.lines} lines, ${fd.wavy} a wave), ${fd.order} vertices, ${fd.loops} loops, ${fd.cells} cells told to the page, amplitude "${fd.amp}"; the diagram that breaks the rules says ${fd.bad} of them`);
+    bad: document.getElementById("wb-feynman-bad")?.shadowRoot?.querySelectorAll(".problems li").length ?? 0,
+    // what is drawn, not what is marked hidden (kit v0.3.200: the legal diagram showed an empty box for its problems, and the single one an empty chooser)
+    box: (r?.querySelector<HTMLElement>(".problems")?.getClientRects().length ?? 0) > 0, chooser: (document.getElementById("wb-feynman-bad")?.shadowRoot?.querySelector<HTMLElement>(".pick")?.getClientRects().length ?? 0) > 0 }; });
+ok(fd.name === "Beta decay" && fd.lines === 5 && fd.wavy === 1 && fd.bars === 1 && fd.ok === true && fd.order === 2 && fd.loops === 0 && fd.cells === 10 && /m_W/.test(fd.amp) && /u with d/.test(fd.out) && fd.bad === 2 && !fd.box && !fd.chooser,
+   `a Feynman diagram from text: "${fd.name}" drawn (${fd.lines} lines, ${fd.wavy} a wave), ${fd.order} vertices, ${fd.loops} loops, ${fd.cells} cells told to the page, amplitude "${fd.amp}"; the diagram that breaks the rules says ${fd.bad} of them; no empty box under the legal one${fd.box ? " (THERE IS ONE)" : ""}, no chooser on the single one${fd.chooser ? " (THERE IS ONE)" : ""}`);
 const scrubN = await page.evaluate(() => ((document.getElementById("wb-scrub") as unknown as { data?: unknown[] })?.data ?? []).length);
 ok(scrubN === 60, `the scrubber has the 60 real days (${scrubN})`);
 await page.evaluate(() => document.getElementById("tc-cel")?.scrollIntoView({ block: "center" })); await sleep(500);
