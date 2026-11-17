@@ -197,8 +197,16 @@ ok(faceOn && faceOff, `the busy face shows on demand (${faceOn}) and clears by i
 
 // 3. the widget bench
 await page.goto(`${origin}/zoo/widgets`, { waitUntil: "networkidle0" }); await sleep(800);
-const defined = await page.evaluate(() => ["tc-ticker", "tc-scrub", "tc-dial", "tc-hold", "tc-param", "tc-params", "tc-reader", "tc-cel", "tc-compass", "tc-level", "tc-gyro", "tc-accel"].map((t) => [t, !!customElements.get(t) && !!document.querySelector(t)]));
+const defined = await page.evaluate(() => ["tc-ticker", "tc-scrub", "tc-dial", "tc-hold", "tc-param", "tc-params", "tc-reader", "tc-cel", "tc-compass", "tc-level", "tc-gyro", "tc-accel", "tc-feynman"].map((t) => [t, !!customElements.get(t) && !!document.querySelector(t)]));
 ok(defined.every(([, d]) => d), `every widget is defined and on the page: ${defined.map(([t, d]) => `${t}${d ? "" : " MISSING"}`).join(", ")}`);
+// kit #95 (kit v0.3.199): a Feynman diagram from text. The bench's gallery opens on beta decay: drawn (five lines, one a
+// wave, a bar over the antineutrino), legal, the W's mass under the line, and the page is told the cells it uses
+const fd = await page.evaluate(() => { const el = document.getElementById("wb-feynman") as (HTMLElement & { result?: { ok: boolean; order: number; loops: number; cells: unknown[]; amplitude: { text: string } | null } }) | null, r = el?.shadowRoot;
+  return { name: r?.querySelector(".name")?.textContent ?? "", lines: r?.querySelectorAll("svg .ln").length ?? 0, wavy: r?.querySelectorAll("svg .ln.wavy").length ?? 0, bars: r?.querySelectorAll("svg .bar").length ?? 0,
+    ok: el?.result?.ok, order: el?.result?.order, loops: el?.result?.loops, cells: el?.result?.cells.length ?? 0, amp: el?.result?.amplitude?.text ?? "", out: document.getElementById("wb-feynman-out")?.textContent ?? "",
+    bad: document.getElementById("wb-feynman-bad")?.shadowRoot?.querySelectorAll(".problems li").length ?? 0 }; });
+ok(fd.name === "Beta decay" && fd.lines === 5 && fd.wavy === 1 && fd.bars === 1 && fd.ok === true && fd.order === 2 && fd.loops === 0 && fd.cells === 10 && /m_W/.test(fd.amp) && /u with d/.test(fd.out) && fd.bad === 2,
+   `a Feynman diagram from text: "${fd.name}" drawn (${fd.lines} lines, ${fd.wavy} a wave), ${fd.order} vertices, ${fd.loops} loops, ${fd.cells} cells told to the page, amplitude "${fd.amp}"; the diagram that breaks the rules says ${fd.bad} of them`);
 const scrubN = await page.evaluate(() => ((document.getElementById("wb-scrub") as unknown as { data?: unknown[] })?.data ?? []).length);
 ok(scrubN === 60, `the scrubber has the 60 real days (${scrubN})`);
 await page.evaluate(() => document.getElementById("tc-cel")?.scrollIntoView({ block: "center" })); await sleep(500);

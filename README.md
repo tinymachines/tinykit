@@ -13,7 +13,7 @@ page can read. Use it to see a piece before you use it, and as the reference app
 | --- | --- |
 | `/` | What the kit is, and the apps built on it, each with its commits in the last 60 days, its mark on the theme it opens in, and its hue in the Meatball Labs family |
 | `/zoo` | The widget zoo: 22 live specimens of everything the kit ships, each with the markup that drew it, read back from the page |
-| `/zoo/widgets` | Try the widgets: the eight web components (ticker, day scrubber, dial, hold to confirm, compass, bubble level, gyroscope, accelerometer), each reporting what it read |
+| `/zoo/widgets` | Try the widgets: the web components (ticker, day scrubber, dial, hold to confirm, compass, bubble level, gyroscope, accelerometer, and since kit v0.3.199 a Feynman diagram drawn from text), each reporting what it read |
 | `/screens` | The kit's six families and this demo's six extensions (world, canvas, gamekit, bench, scratchkit, themekit), one a card each: a few of each family's pieces live, each extension's page shown small in its card, a door into the zoo or the extension (cards since kit v0.3.193) |
 | `/sensors` | The kit's sensor wall |
 | `/start` | How to start an app on the kit, in eight steps, the last an API of its own |
