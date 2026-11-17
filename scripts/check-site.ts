@@ -2,7 +2,7 @@
 // no error and the frame carries the name and the mark; the Menu lists the doors; Home lists every app in apps.json
 // (apps/*.yaml) with its commits and kit tag; the zoo renders every specimen with its markup read back; the busy portal
 // covers and settles; every widget on the bench is a defined custom element and the scrubber has the real data; the
-// sensors page has its tiles; the account service answers and offers passkeys; the extensions (world, canvas, gamekit, bench) are
+// sensors page has its tiles; the account service answers and offers passkeys; the extensions (world, canvas, gamekit, bench, scratchkit) are
 // served beside the app with Cel Engine from /docs; a theme pick survives a reload; the app opens offline. Ends in ALL OK or a failure.
 //   bun run scripts/check-site.ts [origin]      default http://127.0.0.1:4441
 import { sun } from "@tinymachines/kit/lib/sky";
@@ -311,8 +311,37 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     wide: document.documentElement.scrollWidth > document.documentElement.clientWidth }));
   ok(bn.title === "Bench" && bn.pi === "78,498" && /^ANCHORS HOLD/.test(bn.status) && bn.lamp === "lamp kill" && /x₀ = 100,000/.test(bn.probe) && bn.panels >= 6 && bn.small === 0 && !bn.wide,
      `extensions/bench: ${bn.panels} panels, π(10⁶) = ${bn.pi} and "${bn.status.slice(0, 12)}", {0, 2, 4} strikes the lamp, End moves the probe ("${bn.probe.slice(0, 13)}"), ${bn.small} texts under 11px, fits a phone`);
+  // scratchkit/ (a scratch-off as a material): a ticket dealt from the seed in the address (so no outside host is asked),
+  // a slow pass of the coin bites and a rushed one skips, what comes off becomes flakes, Tick's wand clears the ticket
+  // and it settles as the seed says, a tilt slides every flake off, and the breath's fingerprint tells blowing from a
+  // voice and from hiss
+  await page.goto(`${origin}/extensions/scratchkit/?seed=123456789012`, { waitUntil: "networkidle0" });
+  await page.waitForSelector("html[data-ready]", { timeout: 15000 });
+  const sk = await page.evaluate(async () => {
+    type Area = { x: number; y: number; clear: number; total: number };
+    type Print = { blow: boolean };
+    const k = (window as unknown as { scratchkit: { areas: Area[]; flakes: unknown[]; settled: boolean; sense: { pad: { x: number; y: number } }; ticket: { prize: number; spots: number[] };
+      stroke(points: number[][], p: number): void; wand(speed: number): Promise<void>; fingerprint(samples: Float32Array, rate: number): Print } }).scratchkit;
+    const row = (a: Area, ms: number) => [[a.x + 4, a.y + 30, 0], ...Array.from({ length: 22 }, (_, i) => [a.x + 8 + i * 4, a.y + 30, ms])];
+    k.stroke(row(k.areas[0], 40), 1); const slow = k.areas[0].clear / k.areas[0].total;
+    k.stroke(row(k.areas[1], 3), 1); const fast = k.areas[1].clear / k.areas[1].total;
+    const made = k.flakes.length;
+    await k.wand(900);
+    const left = k.areas.reduce((s, a) => s + a.total - a.clear, 0) / k.areas.reduce((s, a) => s + a.total, 0);
+    k.sense.pad = { x: 0.8, y: 0.3 }; await new Promise((r) => setTimeout(r, 1800));
+    let s = 1; const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296) * 2 - 1, n = 1024, rate = 48000;
+    const blow = new Float32Array(n), voice = new Float32Array(n), hiss = new Float32Array(n); let y = 0;
+    for (let i = 0; i < n; i++) { y = y * 0.97 + rnd() * 0.2; blow[i] = y; hiss[i] = rnd() * 0.2; voice[i] = [1, 2, 3, 4, 5].reduce((a, h) => a + Math.sin((2 * Math.PI * 180 * h * i) / rate) / h, 0) * 0.3; }
+    return { title: document.title, spots: document.querySelectorAll("#print .spot").length, areas: k.areas.length, slow, fast, made, left, settled: document.getElementById("top")?.dataset.settled ?? "",
+      prize: k.ticket.prize, seed: document.querySelector('#print [data-k="seed"]')?.textContent ?? "", said: document.getElementById("say")?.textContent ?? "", flakes: k.flakes.length,
+      tick: document.querySelectorAll(".cel-overlay .cel-char").length, ears: [blow, voice, hiss].map((b) => k.fingerprint(b, rate).blow).join(" "),
+      wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+  });
+  ok(sk.title === "ScratchKit" && sk.spots === 9 && sk.areas === 11 && sk.slow > 0.15 && sk.fast < 0.05 && sk.made > 0 && sk.left < 0.12 && sk.settled === "lose" && sk.prize === 0
+     && sk.seed === "001C BE99 1A14" && /No three alike/.test(sk.said) && sk.flakes === 0 && sk.tick >= 1 && sk.ears === "true false false" && !sk.wide,
+     `extensions/scratchkit: ${sk.spots} spots under ${sk.areas} coatings, a slow pass clears ${(sk.slow * 100).toFixed(0)}% of a spot and a rushed one ${(sk.fast * 100).toFixed(1)}%, ${sk.made} flakes made, the wand leaves ${(sk.left * 100).toFixed(0)}% and the ticket settles "${sk.settled}" on seed ${sk.seed}, a tilt leaves ${sk.flakes} flakes, Tick is on the page, breath/voice/hiss read ${sk.ears}, fits a phone`);
 }
-// 6. /screens (kit v0.3.135, kit #68): the kit's six families and the four extensions, one a screen, three across; the
+// 6. /screens (kit v0.3.135, kit #68): the kit's six families and the five extensions, one a screen, three across; the
 // extension screens frame their pages (the world one loads its own document), the kit's open the zoo's sections
 {
   await page.goto(`${origin}/screens`, { waitUntil: "networkidle0" }); await sleep(800);
@@ -325,7 +354,7 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
   for (let i = 0; i < 20; i++) { const t = await page.evaluate(() => { const f = document.querySelector<HTMLIFrameElement>('[aria-current="location"] iframe'); return f?.contentDocument?.title ?? ""; }); if (t) break; await sleep(300); }
   const sw = await page.evaluate(() => { const g = document.querySelector<HTMLElement>('[data-k="screens"] [data-k="grid"]'), f = document.querySelector<HTMLIFrameElement>('[aria-current="location"] iframe');
     return { at: g?.dataset.at ?? "", title: f?.contentDocument?.title ?? "", cells: f?.contentDocument?.querySelectorAll(".cell").length ?? 0, door: document.querySelector('[aria-current="location"] a.btn')?.getAttribute("href") ?? "" }; });
-  ok(sc.cells === 10 && sc.rows === "4" && sc.at === "foundations" && sc.dots === 10 && sc.frames === "/extensions/world/ /extensions/canvas/ /extensions/gamekit/ /extensions/bench/" && !sc.wide
+  ok(sc.cells === 11 && sc.rows === "4" && sc.at === "foundations" && sc.dots === 11 && sc.frames === "/extensions/world/ /extensions/canvas/ /extensions/gamekit/ /extensions/bench/ /extensions/scratchkit/" && !sc.wide
      && sw.at === "world" && sw.title === "World Grid" && sw.cells === 5 && sw.door === "/extensions/world/",
      `screens: ${sc.cells} screens in ${sc.rows} rows, ${sc.dots} on the minimap, the extensions framed (${sc.frames}); the world screen shows "${sw.title}" with ${sw.cells} stations and opens full at ${sw.door}`);
 }

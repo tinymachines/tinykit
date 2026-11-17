@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScratchKit</title>
+<meta name="description" content="A scratch-off ticket modelled as a material: a coating with thickness and grain, a coin that skips when it is rushed, flakes that slide when the phone tilts and scatter when you blow.">
+<meta name="theme-color" content="#07040f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-7 -7 14 14'%3E%3Cpath fill='%23ffd34d' d='M0-6C.7-2 2-.7 6 0 2 .7 .7 2 0 6-.7 2-2 .7-6 0-2-.7-.7-2 0-6Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="scratchkit.css">
+</head>
+<body>
+<main class="stage">
+  <header class="top">
+    <div>
+      <p class="kicker">TinyKit extension</p>
+      <h1>ScratchKit</h1>
+      <p class="lede">A scratch-off ticket, modelled as a material. The coating has thickness and grain, the coin skips when you rush it, and what comes off stays on the ticket until you tilt it or blow.</p>
+    </div>
+    <div class="side">
+      <span id="perch" aria-hidden="true"></span>
+      <p class="wallet" aria-label="Your glint"><svg viewBox="-7 -7 14 14" aria-hidden="true"><path d="M0-6C.7-2 2-.7 6 0 2 .7 .7 2 0 6-.7 2-2 .7-6 0-2-.7-.7-2 0-6Z"/></svg><b id="wallet">100</b><span>glint</span></p>
+    </div>
+  </header>
+
+  <section class="play" aria-label="The ticket">
+    <div class="ticket" id="ticket">
+      <svg id="print" viewBox="0 0 360 600" role="img" aria-label="A Half-Life Jackpot ticket: nine covered amounts, a covered multiplier and a covered proof strip"></svg>
+      <canvas id="coat" width="720" height="1200" aria-hidden="true"></canvas>
+      <div class="gloss" aria-hidden="true"></div>
+      <svg id="top" viewBox="0 0 360 600" aria-hidden="true"><g id="flakes"></g><g id="fx"></g><g id="hits"></g></svg>
+    </div>
+    <p id="say" role="status" aria-live="polite">Dealing a ticket.</p>
+    <div class="actions">
+      <button id="new" class="btn gold">Buy a ticket (5 glint)</button>
+      <button id="wand" class="btn">Let Tick scratch it</button>
+      <button id="recoat" class="btn">Coat it again</button>
+    </div>
+  </section>
+
+  <section class="desk" aria-label="The instrument">
+    <h2>What the ticket feels</h2>
+    <div class="meters">
+      <p class="meter" id="m-speed"><span>Speed</span><b>0</b><i></i></p>
+      <p class="meter" id="m-press"><span>Pressure</span><b>none</b><i></i></p>
+      <p class="meter" id="m-bite"><span>Bite</span><b>0%</b><i></i></p>
+      <p class="meter" id="m-coat"><span>Coating</span><b>100% left</b><i></i></p>
+      <p class="meter" id="m-flakes"><span>Flakes</span><b>0</b><i></i></p>
+      <p class="meter" id="m-tilt"><span>Tilt</span><b>0°, 0°</b><i></i></p>
+      <p class="meter wide" id="m-wind"><span>Breath</span><b>0%</b><i></i><svg id="spec" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"></svg></p>
+    </div>
+
+    <h2>Sensors</h2>
+    <div class="sensors">
+      <div class="sensor">
+        <button id="tilt" class="btn" aria-pressed="false">Tilt the phone</button>
+        <p id="tiltSays" class="note">Turn it on, then tip the phone: the flakes slide off the low edge.</p>
+        <svg id="pad" viewBox="0 0 100 100" role="slider" tabindex="0" aria-label="Tilt pad: drag, or use the arrow keys; Home sets it level" aria-valuetext="level"><circle cx="50" cy="50" r="46" class="rim"/><path d="M50 8V92M8 50H92" class="cross"/><circle id="knob" cx="50" cy="50" r="11"/></svg>
+      </div>
+      <div class="sensor">
+        <button id="mic" class="btn" aria-pressed="false">Listen for breath</button>
+        <p id="micSays" class="note">Turn it on, then blow across the phone: the flakes scatter. Sound is measured here and never kept.</p>
+        <div class="row"><button id="blow" class="btn">Hold to blow</button><button id="shake" class="btn">Shake</button></div>
+      </div>
+    </div>
+
+    <h2>Dials</h2>
+    <div class="row">
+      <label class="pick">Ticket stock <select id="preset"><option value="fresh">Fresh off the roll</option><option value="hotcar">Left in a hot car</option><option value="cheap">Cheap ink</option><option value="stubborn">Stubborn latex</option></select></label>
+      <label class="pick">Who decides <select id="force"><option value="">The atom</option><option value="win">Always a winner</option><option value="top">The top amount</option><option value="lose">Never a winner</option></select></label>
+    </div>
+    <details open><summary>The coating</summary>
+      <label>Thickness <input type="range" data-d="thick" min="0.4" max="4" step="0.05" data-unit="x"><output></output></label>
+      <label>Hardness <input type="range" data-d="hard" min="0.4" max="3" step="0.05" data-unit="x"><output></output></label>
+      <label>Grain <input type="range" data-d="grain" min="0" max="1" step="0.01" data-unit="%"><output></output></label>
+      <label>Flake size <input type="range" data-d="fsize" min="1.2" max="7" step="0.1"><output></output></label>
+      <label>Flakes made <input type="range" data-d="yield" min="0" max="0.16" step="0.005" data-unit="%"><output></output></label>
+    </details>
+    <details open><summary>The tool and the hand</summary>
+      <div class="row seg" role="group" aria-label="Tool"><button class="btn" data-tool="coin" aria-pressed="true">Coin</button><button class="btn" data-tool="nail" aria-pressed="false">Fingernail</button><button class="btn" data-tool="key" aria-pressed="false">Key</button></div>
+      <label>Edge width <input type="range" data-d="width" min="0.5" max="2.2" step="0.05" data-unit="x"><output></output></label>
+      <label>Edge sharpness <input type="range" data-d="edge" min="0.4" max="3" step="0.05"><output></output></label>
+      <label>Hand weight <input type="range" data-d="hand" min="0.4" max="2" step="0.05" data-unit="x"><output></output></label>
+      <label>Skip speed <input type="range" data-d="skip" min="150" max="1500" step="10" data-unit="u/s"><output></output></label>
+      <label>Chatter <input type="range" data-d="chatter" min="0" max="1" step="0.01" data-unit="%"><output></output></label>
+    </details>
+    <details><summary>Flakes and air</summary>
+      <label>Cling <input type="range" data-d="cling" min="0" max="1.2" step="0.01"><output></output></label>
+      <label>Gravity <input type="range" data-d="gravity" min="0" max="2.5" step="0.05" data-unit="x"><output></output></label>
+      <label>Wind <input type="range" data-d="wind" min="0" max="2.5" step="0.05" data-unit="x"><output></output></label>
+      <label>Ear for breath <input type="range" data-d="ear" min="0" max="1" step="0.01" data-unit="%"><output></output></label>
+    </details>
+    <details><summary>The game and the feel</summary>
+      <label>Near misses <input type="range" data-d="tease" min="0" max="2" step="1"><output></output></label>
+      <div class="row"><button class="btn" data-flag="sound" aria-pressed="true">Scratch sound</button><button class="btn" data-flag="buzz" aria-pressed="true">Buzz</button></div>
+      <p class="note">The near miss is the oldest trick on a real ticket: two of the big amount and no third. Set it to 0 and a losing ticket shows no pairs of big amounts.</p>
+    </details>
+
+    <h2>How it works</h2>
+    <ul class="how">
+      <li><b>The coating is a field.</b> Every point has a thickness. A pass removes pressure × grip ÷ hardness ÷ thickness, less where the grain grips well.</li>
+      <li><b>Pressure is inferred.</b> A pen or a phone that reports force is believed. Otherwise a fingertip's contact patch (it flattens as you press) and the motion (slow, scrubbing strokes read as firm) stand in.</li>
+      <li><b>Speed costs grip.</b> Past the skip speed the edge rides over the coating and leaves chatter marks, so a rushed ticket takes more passes.</li>
+      <li><b>Breath is a fingerprint.</b> The microphone's signal goes through a Fourier transform written here. Blowing is low and shapeless; a voice is low and peaked. Only the first moves the flakes.</li>
+      <li><b>The draw is real.</b> Each ticket's seed is a radioactive decay measured by <a href="https://hotbits.tinymachines.ai/">HotBits</a>, replayed from its archive. Scratch the proof strip to read it.</li>
+      <li><b>Glint is not money.</b> Nothing here can be bought, won or cashed.</li>
+    </ul>
+  </section>
+</main>
+<script type="module" src="scratchkit.js"></script>
+</body>
+</html>

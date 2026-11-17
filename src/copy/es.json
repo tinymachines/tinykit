@@ -215,6 +215,11 @@
       "title": "Bench",
       "kicker": "El aspecto de instrumento",
       "line": "Paneles que hacen una sola pregunta cada uno, en vivo sobre una criba hasta un millón: una señal frente a una guarda que no se ajustó a ella, una lámpara, una matriz, un registro de laboratorio, en tema oscuro y en papel."
+    },
+    "scratchkit": {
+      "title": "ScratchKit",
+      "kicker": "Un rasca y gana, como material",
+      "line": "Un boleto de rasca y gana modelado como material: una capa con grosor y grano, una moneda que salta si se apura, virutas que resbalan al inclinar el teléfono y se dispersan al soplar. Cada boleto lo sortea una desintegración radiactiva medida por HotBits."
     }
   },
   "notHere": {

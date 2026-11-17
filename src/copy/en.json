@@ -203,6 +203,11 @@
       "title": "Bench",
       "kicker": "The instrument look",
       "line": "Panels that each ask one question, live on a sieve to a million: a played signal against a guard that was not fitted to it, a lamp, a matrix, a lab log, in a dark theme and a paper one."
+    },
+    "scratchkit": {
+      "title": "ScratchKit",
+      "kicker": "A scratch-off, as a material",
+      "line": "A scratch-off ticket modelled as a material: a coating with thickness and grain, a coin that skips when it is rushed, flakes that slide when the phone tilts and scatter when you blow. Each ticket is drawn by a radioactive decay HotBits measured."
     }
   },
   "notHere": {

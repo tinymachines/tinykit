@@ -14,7 +14,7 @@ page can read. Use it to see a piece before you use it, and as the reference app
 | `/` | What the kit is, and the apps built on it, each with its commits in the last 60 days, its mark on the theme it opens in, and its hue in the Meatball Labs family |
 | `/zoo` | The widget zoo: 22 live specimens of everything the kit ships, each with the markup that drew it, read back from the page |
 | `/zoo/widgets` | Try the widgets: the eight web components (ticker, day scrubber, dial, hold to confirm, compass, bubble level, gyroscope, accelerometer), each reporting what it read |
-| `/screens` | The kit's six families and this demo's four extensions (world, canvas, gamekit, bench), one a full screen each on the kit's Grid: a few of each family's pieces live, the extensions framed, swipe or arrow between them, a door into the zoo or the extension (kit v0.3.135) |
+| `/screens` | The kit's six families and this demo's five extensions (world, canvas, gamekit, bench, scratchkit), one a full screen each on the kit's Grid: a few of each family's pieces live, the extensions framed, swipe or arrow between them, a door into the zoo or the extension (kit v0.3.135) |
 | `/sensors` | The kit's sensor wall |
 | `/start` | How to start an app on the kit, in eight steps, the last an API of its own |
 | `/zoo/buttons` | Every button in the kit, one model (solid, quiet, danger; rest, hover, focus, press, pressed, busy, dimmed), at least 44px, in every built-in theme, each measured with what a screen reader hears (the kit's ButtonsPage, kit #78, v0.3.153) |
@@ -106,7 +106,8 @@ deploy/               the nginx site and the API's systemd unit
 extensions/           standalone experiments beside the demo, outside its bundle but copied into dist/ and live at
                       /extensions/<name>/ (extensions/README.md); canvas/ is the 8-bit theme zoo, world/ the
                       thumb-driven world grid (Cel Engine from docs/cel-engine, live at /docs/cel-engine/), bench/ the
-                      instrument look of the mathematics exhibits (a stylesheet, a script, a specimen sheet)
+                      instrument look of the mathematics exhibits (a stylesheet, a script, a specimen sheet), scratchkit/ a
+                      scratch-off ticket modelled as a material (coating, coin, flakes, tilt, breath; seeds from HotBits)
 ```
 
 ## Updating the kit
