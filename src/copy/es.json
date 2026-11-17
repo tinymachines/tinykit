@@ -220,6 +220,11 @@
       "title": "ScratchKit",
       "kicker": "Un rasca y gana, como material",
       "line": "Un boleto de rasca y gana modelado como material: una capa con grosor y grano, una moneda que salta si se apura, virutas que resbalan al inclinar el teléfono y se dispersan al soplar. Cada boleto lo sortea una desintegración radiactiva medida por HotBits."
+    },
+    "themekit": {
+      "title": "ThemeKit",
+      "kicker": "Las áreas de un tema",
+      "line": "Un tema que es más que sus colores: un fondo, un estanque donde se apoyan las palabras, una imagen principal, una marca y un panel, cada uno encendido y apagado sobre un tema, Tide. Las palabras se comprueban contra la imagen que de verdad tienen detrás, y un estanque demasiado fino para leer se rechaza."
     }
   },
   "notHere": {

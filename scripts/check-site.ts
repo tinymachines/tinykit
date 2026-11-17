@@ -2,7 +2,7 @@
 // no error and the frame carries the name and the mark; the Menu lists the doors; Home lists every app in apps.json
 // (apps/*.yaml) with its commits and kit tag; the zoo renders every specimen with its markup read back; the busy portal
 // covers and settles; every widget on the bench is a defined custom element and the scrubber has the real data; the
-// sensors page has its tiles; the account service answers and offers passkeys; the extensions (world, canvas, gamekit, bench, scratchkit) are
+// sensors page has its tiles; the account service answers and offers passkeys; the extensions (world, canvas, gamekit, bench, scratchkit, themekit) are
 // served beside the app with Cel Engine from /docs; a theme pick survives a reload; the app opens offline. Ends in ALL OK or a failure.
 //   bun run scripts/check-site.ts [origin]      default http://127.0.0.1:4441
 import { sun } from "@tinymachines/kit/lib/sky";
@@ -340,8 +340,22 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
   ok(sk.title === "ScratchKit" && sk.spots === 9 && sk.areas === 11 && sk.slow > 0.15 && sk.fast < 0.05 && sk.made > 0 && sk.left < 0.12 && sk.settled === "lose" && sk.prize === 0
      && sk.seed === "001C BE99 1A14" && /No three alike/.test(sk.said) && sk.flakes === 0 && sk.tick >= 1 && sk.ears === "true false false" && !sk.wide,
      `extensions/scratchkit: ${sk.spots} spots under ${sk.areas} coatings, a slow pass clears ${(sk.slow * 100).toFixed(0)}% of a spot and a rushed one ${(sk.fast * 100).toFixed(1)}%, ${sk.made} flakes made, the wand leaves ${(sk.left * 100).toFixed(0)}% and the ticket settles "${sk.settled}" on seed ${sk.seed}, a tilt leaves ${sk.flakes} flakes, Tick is on the page, breath/voice/hiss read ${sk.ears}, fits a phone`);
+  // themekit/ (tinykit #5, the areas of a theme): Tide applies with all five areas in force and its pool held; a pool
+  // asked for at 50% is refused and drawn at the floor the pictures set (87%); every row of words reads; the mark's
+  // three icons and the two small pictures are drawn; nothing scrolls sideways
+  await page.goto(`${origin}/extensions/themekit/`, { waitUntil: "networkidle0" });
+  await page.waitForSelector("html[data-ready]", { timeout: 15000 }); await sleep(600);
+  const read = () => page.evaluate(() => ({ title: document.title, areas: (document.documentElement.dataset.tk ?? "").split(" ").filter(Boolean).length, verdict: document.getElementById("verdict")?.textContent ?? "",
+    pool: getComputedStyle(document.documentElement).getPropertyValue("--tk-pool").trim(), rows: document.querySelectorAll("#rows tr").length, faint: [...document.querySelectorAll("#rows td.ok")].filter((c) => c.textContent === "Too faint").length,
+    icons: document.querySelectorAll("#icons canvas").length, minis: document.querySelectorAll("#minis canvas").length, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth }));
+  const tk0 = await read();
+  await page.evaluate(() => { const p = document.getElementById("pool") as HTMLInputElement; p.value = "0.5"; p.dispatchEvent(new Event("input")); }); await sleep(900);
+  const tk1 = await read();
+  ok(tk0.title === "ThemeKit Bench" && tk0.areas === 5 && /^Held/.test(tk0.verdict) && tk0.rows === 5 && tk0.faint === 0 && tk0.icons === 3 && tk0.minis === 2 && !tk0.wide
+     && /^Refused/.test(tk1.verdict) && Number(tk1.pool) === 0.87 && tk1.faint === 0 && !tk1.wide,
+     `extensions/themekit: ${tk0.areas} areas in force, "${tk0.verdict.slice(0, 16)}", ${tk0.rows} rows of words all read, ${tk0.icons} icons and ${tk0.minis} small pictures; a pool asked at 50% is "${tk1.verdict.slice(0, 7)}" and drawn at ${tk1.pool}, fits a phone`);
 }
-// 6. /screens (kit v0.3.135, kit #68): the kit's six families and the five extensions, one a screen, three across; the
+// 6. /screens (kit v0.3.135, kit #68): the kit's six families and the six extensions, one a screen, three across; the
 // extension screens frame their pages (the world one loads its own document), the kit's open the zoo's sections
 {
   await page.goto(`${origin}/screens`, { waitUntil: "networkidle0" }); await sleep(800);
@@ -354,7 +368,7 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
   for (let i = 0; i < 20; i++) { const t = await page.evaluate(() => { const f = document.querySelector<HTMLIFrameElement>('[aria-current="location"] iframe'); return f?.contentDocument?.title ?? ""; }); if (t) break; await sleep(300); }
   const sw = await page.evaluate(() => { const g = document.querySelector<HTMLElement>('[data-k="screens"] [data-k="grid"]'), f = document.querySelector<HTMLIFrameElement>('[aria-current="location"] iframe');
     return { at: g?.dataset.at ?? "", title: f?.contentDocument?.title ?? "", cells: f?.contentDocument?.querySelectorAll(".cell").length ?? 0, door: document.querySelector('[aria-current="location"] a.btn')?.getAttribute("href") ?? "" }; });
-  ok(sc.cells === 11 && sc.rows === "4" && sc.at === "foundations" && sc.dots === 11 && sc.frames === "/extensions/world/ /extensions/canvas/ /extensions/gamekit/ /extensions/bench/ /extensions/scratchkit/" && !sc.wide
+  ok(sc.cells === 12 && sc.rows === "4" && sc.at === "foundations" && sc.dots === 12 && sc.frames === "/extensions/world/ /extensions/canvas/ /extensions/gamekit/ /extensions/bench/ /extensions/scratchkit/ /extensions/themekit/" && !sc.wide
      && sw.at === "world" && sw.title === "World Grid" && sw.cells === 5 && sw.door === "/extensions/world/",
      `screens: ${sc.cells} screens in ${sc.rows} rows, ${sc.dots} on the minimap, the extensions framed (${sc.frames}); the world screen shows "${sw.title}" with ${sw.cells} stations and opens full at ${sw.door}`);
 }

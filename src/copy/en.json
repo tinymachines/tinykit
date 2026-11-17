@@ -208,6 +208,11 @@
       "title": "ScratchKit",
       "kicker": "A scratch-off, as a material",
       "line": "A scratch-off ticket modelled as a material: a coating with thickness and grain, a coin that skips when it is rushed, flakes that slide when the phone tilts and scatter when you blow. Each ticket is drawn by a radioactive decay HotBits measured."
+    },
+    "themekit": {
+      "title": "ThemeKit",
+      "kicker": "The areas of a theme",
+      "line": "A theme that is more than its colours: a backdrop, a pool the words sit on, a hero, a mark and a panel, each switched on and off on one theme, Tide. The words are checked against the picture really behind them, and a pool too thin to read on is refused."
     }
   },
   "notHere": {
