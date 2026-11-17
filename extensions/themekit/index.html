@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2F3A">
+<link rel="icon" href="art/mark.svg">
+<title>ThemeKit Bench</title>
+<link rel="stylesheet" href="themekit.css">
+<style>
+/* The bench page's own dress: the kit's type sizes (nothing under 15px, body 18px), controls a thumb can hit. The
+   areas themselves are themekit.css; nothing here draws a backdrop, a pool, a hero, a panel edge or a footer edge. */
+:root { --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --mono: ui-monospace, Menlo, Consolas, monospace; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 18px/1.5 var(--sans); }
+.head { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 18px; background: var(--brandBg); color: var(--onInk); }
+.head img { width: 40px; height: 40px; flex: none; }
+.head b { font-size: 22px; }
+.head span { margin-left: auto; color: var(--onInkMute); font-size: 15px; text-align: right; }
+.tk-foot { font-size: 15px; }
+.tk-foot span { color: var(--onInkMute); }
+h1 { font-size: 34px; line-height: 1.1; margin: 0 0 8px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+h1 img { width: 64px; height: 64px; }
+h2 { font-size: 24px; line-height: 1.15; margin: 0 0 8px; }
+p { margin: 0 0 12px; max-width: 68ch; color: var(--ink2); }
+p.quiet, .quiet { color: var(--mute); font-size: 16px; }
+a { color: var(--brand); text-underline-offset: 3px; }
+section { margin: 0 0 18px; }
+.lead { font-size: 20px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+button { font: 600 17px/1.2 var(--sans); min-height: 48px; padding: 8px 16px; border-radius: 8px; border: 2px solid var(--ink); background: var(--sheet); color: var(--ink); cursor: pointer; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+button[aria-pressed="true"]::before { content: "\2713\00a0"; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+label.slide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0 0 14px; font-weight: 600; }
+label.slide output { font: 600 17px var(--mono); color: var(--brand); font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--brand); }
+.grid2 > * { min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 17px; }
+th, td { text-align: left; padding: 8px 8px 8px 0; border-top: 1px solid var(--line); }
+th { font-size: 15px; color: var(--mute); border-top: 0; }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.ok { font-weight: 600; }
+td.ok.bad { color: var(--alert); }
+#verdict { font-weight: 600; color: var(--ink); }
+#verdict.bad { color: var(--alert); }
+.icons { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; }
+.icons figure, .minis figure { margin: 0; }
+.icons canvas { display: block; border: 1px solid var(--line); }
+figcaption { font-size: 15px; color: var(--mute); margin-top: 4px; }
+.minis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.minis canvas { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+.sw { display: flex; gap: 0; height: 22px; margin-top: 6px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.sw i { flex: 1; }
+pre { margin: 0; padding: 14px; overflow-x: auto; font: 15px/1.5 var(--mono); background: var(--tint); color: var(--ink); border-radius: 8px; }
+.tk-panel > :last-child { margin-bottom: 0; }
+@media (max-width: 480px) { h1 { font-size: 28px; } .head span { display: none; } }
+</style>
+</head>
+<body>
+<header class="head"><img src="art/mark.svg" alt=""><b>Tide</b><span>An example app, dressed by ThemeKit</span></header>
+
+<main class="tk-pool">
+  <div class="tk-hero" role="img" aria-label="A paper boat on the water"></div>
+
+  <section>
+    <h1 id="title">ThemeKit Bench</h1>
+    <p class="lead">A theme that is more than its colours. This page is one theme, Tide, and every area it names can be switched off and on below. The page keeps no CSS of its own for any of them.</p>
+    <p class="quiet">Tide is an example theme made for this bench. The contrast figures are worked out on this page, from the two backdrop pictures as they are.</p>
+  </section>
+
+  <section class="tk-panel" aria-labelledby="h-areas">
+    <h2 id="h-areas">Areas</h2>
+    <div class="row" id="themes" role="group" aria-label="Theme"></div>
+    <div class="row" id="areas" role="group" aria-label="Areas in force"></div>
+    <div class="row"><button id="carry" aria-pressed="false">This page shows the mark itself</button></div>
+    <p class="quiet" id="note" aria-live="polite"></p>
+  </section>
+
+  <section class="grid2">
+    <div class="tk-panel">
+      <h2>Pool</h2>
+      <p>The words sit on the ground colour at some opacity. Ask for less than the picture allows and ThemeKit refuses, and uses the thinnest pool that still reads.</p>
+      <label class="slide">Pool opacity asked for <output id="o-pool"></output>
+        <input type="range" id="pool" min="0.3" max="1" step="0.01"></label>
+      <label class="slide">Veil of the ground over the picture <output id="o-veil"></output>
+        <input type="range" id="veil" min="0" max="0.9" step="0.01"></label>
+      <p id="verdict" aria-live="polite"></p>
+    </div>
+    <div class="tk-panel">
+      <h2>What the words read at</h2>
+      <table>
+        <thead><tr><th>Words</th><th>Lowest</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="quiet" id="from" style="margin-top:10px"></p>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="tk-panel">
+      <h2>Mark</h2>
+      <p>One drawing makes every icon: the tab icon, the home-screen icon on the theme's plate, and a maskable one that keeps the drawing inside the middle a launcher never crops.</p>
+      <div class="icons" id="icons"></div>
+    </div>
+    <div class="tk-panel">
+      <h2>A theme as a picture</h2>
+      <p>A theme page can show a theme with areas as a small picture, with its swatches under it.</p>
+      <div class="minis" id="minis"></div>
+    </div>
+  </section>
+
+  <section class="tk-panel">
+    <h2>What this theme says</h2>
+    <p>Beside its colours, every part optional. The guide, README.md beside this page, has the whole shape.</p>
+    <pre id="says"></pre>
+  </section>
+</main>
+
+<footer class="tk-foot"><b>Tide</b><span>The footer, and the edge where the page meets it</span></footer>
+
+<script src="themekit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var AREAS = { backdrop: { tall: "art/tide-tall.svg", wide: "art/tide-wide.svg", veil: 0, tones: ["#0B2F3A", "#F3D9A0"] },
+                pool: { opacity: 0.95, radius: 30, feather: 16 },
+                hero: { src: "art/boat.svg", height: [150, 230] },
+                mark: { src: "art/mark.svg", plate: "#0B2F3A" },
+                panel: { border: 1.5, radius: 12, drop: 2 } };
+  function areas(over) { var a = JSON.parse(JSON.stringify(AREAS)); a.backdrop.veil = over.veil; a.pool.opacity = over.pool; return a; }
+  var THEMES = [
+    { id: "tide-day", name: "Tide day", colors: {
+        ground: "#F3E3C3", sheet: "#FBF3E0", ink: "#14202A", ink2: "#24323D", mute: "#4A5560", line: "#C9B58A", tint: "#E9D5A8",
+        brand: "#0E5E6F", brandBg: "#0B2F3A", onInk: "#F3E9D2", onInkMute: "#B9C7C8", alert: "#9A2B12" },
+      edge: { kind: "wave", color: "#F0785A" }, areas: areas({ veil: 0, pool: 0.95 }) },
+    { id: "tide-night", name: "Tide night", colors: {
+        ground: "#0C1F26", sheet: "#14303A", ink: "#F1E6CC", ink2: "#DDD2B8", mute: "#A9B4B0", line: "#2C5560", tint: "#1D4652",
+        brand: "#F2B15A", brandBg: "#07151A", onInk: "#F1E6CC", onInkMute: "#A9B4B0", alert: "#FF9580" },
+      edge: { kind: "wave", color: "#F0785A" }, areas: areas({ veil: 0.6, pool: 0.93 }) },
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { theme: location.hash === "#night" ? 1 : 0, on: ThemeKit.AREAS.slice(), carry: false };
+  var NAMES = { backdrop: "Backdrop", pool: "Pool", hero: "Hero", panel: "Panel", edge: "Edge" };
+
+  function button(label, pressed, click) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = label; b.setAttribute("aria-pressed", String(pressed)); b.onclick = click;
+    return b;
+  }
+  function pct(x) { return Math.round(x * 100) + "%"; }
+
+  function draw() {
+    var t = THEMES[state.theme];
+    $("themes").replaceChildren.apply($("themes"), THEMES.map(function (x, i) {
+      return button(x.name, i === state.theme, function () { state.theme = i; draw(); });
+    }));
+    $("areas").replaceChildren.apply($("areas"), ThemeKit.AREAS.map(function (a) {
+      var live = state.on.indexOf(a) >= 0;
+      return button(NAMES[a], live, function () {
+        state.on = ThemeKit.AREAS.filter(function (x) { return x === a ? !live : state.on.indexOf(x) >= 0; }); draw();
+      });
+    }));
+    $("carry").setAttribute("aria-pressed", String(state.carry));
+    var title = $("title"), own = title.querySelector("img");
+    if (state.carry && !own) { var im = new Image(); im.src = t.areas.mark.src; im.alt = ""; im.setAttribute("data-tk-mark", ""); title.prepend(im); }
+    if (!state.carry && own) own.remove();
+    $("pool").value = t.areas.pool.opacity; $("veil").value = t.areas.backdrop.veil;
+    $("o-pool").textContent = pct(t.areas.pool.opacity); $("o-veil").textContent = pct(t.areas.backdrop.veil);
+    document.querySelector('meta[name="theme-color"]').content = t.colors.brandBg;
+
+    ThemeKit.apply(t, { areas: state.on }).then(function (r) {
+      document.documentElement.dataset.ready = "1";
+      var v = $("verdict"), has = function (a) { return state.on.indexOf(a) >= 0; };
+      v.className = r.ok ? "" : "bad";
+      if (!r.ok) v.textContent = "This theme's words do not read on its own plain ground. No pool can mend that.";
+      else if (!has("backdrop")) v.textContent = "No picture behind the page, so the pool is the plain ground.";
+      else if (r.backdrop.withheld) v.textContent = "Refused: with no pool, the words would sit on the picture and not read. The backdrop is withheld.";
+      else if (!has("pool")) v.textContent = "The veil alone holds the words on the picture, so the backdrop shows with no pool.";
+      else if (r.pool.raised) v.textContent = "Refused: " + pct(r.pool.asked) + " asked, but the floor over this picture is " + pct(r.pool.floor) + ". The pool is drawn at " + pct(r.pool.used) + ".";
+      else v.textContent = "Held: " + pct(r.pool.asked) + " asked, and the floor over this picture is " + pct(r.pool.floor) + ".";
+      $("rows").replaceChildren.apply($("rows"), r.rows.map(function (x) {
+        var tr = document.createElement("tr");
+        tr.innerHTML = "<td></td><td class='n'></td><td class='ok'></td>";
+        tr.children[0].textContent = x.what; tr.children[1].textContent = x.ratio.toFixed(2) + " to 1";
+        tr.children[2].textContent = x.ok ? "Reads" : "Too faint";
+        if (!x.ok) tr.children[2].classList.add("bad");
+        return tr;
+      }));
+      $("from").textContent = "Each needs " + r.need + " to 1. " + (!r.tones ? "Tried on the plain ground."
+        : "Tried over " + r.tones + " colours, " + (r.from === "picture" ? "read from the two backdrop pictures." : r.from === "theme" ? "the theme's own tones (this browser will not read a picture opened from disk)." : "black and white, the worst case."));
+      var off = ThemeKit.AREAS.filter(function (a) { return !has(a); }).map(function (a) { return NAMES[a].toLowerCase(); });
+      $("note").textContent = (off.length ? "Off: " + off.join(", ") + ". " : "Every area is in force. ") +
+        (state.carry && has("hero") ? "The page shows the mark itself, so the hero stands down and gives its height back." : "");
+      $("says").textContent = JSON.stringify({ id: t.id, name: t.name, edge: t.edge, areas: t.areas }, null, 2);
+      report();
+    });
+  }
+  // the height, for a page that frames this one
+  function report() { if (parent !== window) parent.postMessage({ t: "po-h", h: document.documentElement.scrollHeight }, "*"); }
+
+  $("carry").onclick = function () { state.carry = !state.carry; draw(); };
+  $("pool").oninput = function () { THEMES[state.theme].areas.pool.opacity = Number(this.value); draw(); };
+  $("veil").oninput = function () { THEMES[state.theme].areas.backdrop.veil = Number(this.value); draw(); };
+
+  // the mark's icons and the two small pictures are drawn once: they show the themes as written, not the sliders
+  ThemeKit.icons(THEMES[0]).then(function (list) {
+    $("icons").replaceChildren.apply($("icons"), list.map(function (x) {
+      var f = document.createElement("figure"), shown = Math.min(x.size, 120);
+      x.canvas.style.width = x.canvas.style.height = shown + "px";
+      x.canvas.setAttribute("role", "img"); x.canvas.setAttribute("aria-label", x.name + ", " + x.size + " pixels square");
+      var c = document.createElement("figcaption"); c.textContent = x.name + ", " + x.size + "px";
+      f.append(x.canvas, c); return f;
+    }));
+  });
+  $("minis").replaceChildren.apply($("minis"), THEMES.map(function (t) {
+    var f = document.createElement("figure"), c = document.createElement("canvas"), cap = document.createElement("figcaption"), sw = document.createElement("div");
+    c.width = 480; c.height = 300; c.setAttribute("role", "img"); c.setAttribute("aria-label", t.name + " drawn small, with its areas");
+    ThemeKit.picture(JSON.parse(JSON.stringify(t)), c);
+    sw.className = "sw"; sw.setAttribute("aria-hidden", "true");
+    ["ground", "sheet", "ink", "mute", "line", "tint", "brand", "brandBg", "alert"].forEach(function (k) { var i = document.createElement("i"); i.style.background = t.colors[k]; sw.append(i); });
+    cap.textContent = t.name; f.append(c, sw, cap); return f;
+  }));
+  addEventListener("resize", report);
+  draw();
+})();
+</script>
+</body>
+</html>
