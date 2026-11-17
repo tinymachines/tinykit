@@ -24,6 +24,9 @@ export const APP: AppConfig = {
   api: { port: 8150 },   // TinyKit's own API (api/, deploy/tinykit-api.service): FastAPI on the kit's kitapi, the base routes; sign-in stays the kit's
   prefix: "tinykit",
   yourFiles: "/files",
+  // the mesh rides the boot line (kit #94, kit v0.3.196): one session above streamed HTTPS and a WebSocket, so a socket
+  // that dies costs /mesh nothing. The gateway is boot.tinymachines.ai (app.yaml origins); the plain WebSocket where it is not.
+  mesh: { line: "boot" },
   logo: "/logo.svg",
   logoDark: "/logo-dark.svg",
   protocol: "web+tinykit",

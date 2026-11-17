@@ -428,6 +428,13 @@ await page.waitForSelector('[data-k="line"][data-status="live"]', { timeout: 15_
 const meshLine = await page.evaluate(() => ({ status: document.querySelector('[data-k="line"]')?.getAttribute("data-status") ?? "", address: document.querySelector('[data-k="address"]')?.textContent ?? "",
   topics: [...document.querySelectorAll(".mesh-topics code")].map((c) => c.textContent) }));
 ok(meshLine.status === "live" && /^guest:/.test(meshLine.address) && meshLine.topics.join() === "tinykit.pulse", `/mesh: the line is ${meshLine.status}, as ${meshLine.address}, listening to ${meshLine.topics.join()}`);
+// kit #94: TinyKit asks for the boot line, and the account service names the gateway (boot.tinymachines.ai). A plain
+// WebSocket here means the line could not carry the mesh (is boot-gateway up?): /mesh still works, and this says so.
+{
+  await page.waitForSelector('[data-k="carried"][data-line="boot"]:not([data-rung=""])', { timeout: 8000 }).catch(() => null);
+  const by = await page.evaluate(() => { const d = document.querySelector<HTMLElement>('[data-k="carried"]'); return { line: d?.dataset.line ?? "", rung: d?.dataset.rung ?? "", text: d?.textContent?.trim() ?? "" }; });
+  ok(by.line === "boot" && by.rung !== "", `/mesh is carried by the boot line: "${by.text}" (${by.line || "nothing"}${by.rung ? `, ${by.rung}` : ""})`);
+}
 if (origin.startsWith("https://")) {
   // the newest pulse that counts this page: an older one (from before this visit, caught up on arrival) may say 0
   const counted = () => page.evaluate(() => [...document.querySelectorAll('.mesh-heard li[data-kind="pulse"]')].map((li) => li.textContent ?? "").find((x) => Number(x.match(/"pages":(\d+)/)?.[1] ?? 0) >= 1) ?? "");

@@ -10,6 +10,8 @@ show: true
 order: 60
 api: { port: 8150 }
 # The hosts the page may load from besides its own and the kit's CDN (the kit's bin/csp.ts). The mesh's gateway is
-# the account service's (kit #70): /mesh opens a socket to it.
+# the account service's (kit #70): /mesh opens a socket to it. Since kit v0.3.196 (kit #94) the mesh rides the boot
+# line, whose gateway is boot.tinymachines.ai; the account service's own socket is what it falls back to.
 origins:
   - accounts.tinymachines.ai
+  - boot.tinymachines.ai
