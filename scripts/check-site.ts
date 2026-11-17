@@ -81,6 +81,16 @@ ok((await page.title()) === `Not here · ${APP.name}`, `an unknown address says 
       await page.goto(`${launch}${path}`, { waitUntil: "networkidle0" }); await sleep(300);
       seen.push({ path, ...(await page.evaluate(() => ({ n: document.querySelectorAll('[data-k="pad-page"] a.tc-pad-app').length, frame: !!document.querySelector(".tc-head, .tc-foot, main h1"), manifest: document.head.querySelector('link[rel="manifest"]')?.getAttribute("href") ?? "" }))) });
     }
+    // kit v0.3.197 (Brad, 2026-11-17: "It should refresh from the manifests automatically. Text should be a little
+    // smaller"): the launcher's list is the one this build made from the manifests (fleet.json carries the same
+    // stamp as data/apps.json, and every app there with a site), and its names are 12px
+    const at = lo ? origin : launch;
+    const [fl, atlas] = await Promise.all([fetch(`${at}/fleet.json`).then((r) => r.json()).catch(() => null), fetch(`${origin}/data/apps.json`).then((r) => r.json()).catch(() => null)]) as
+      [{ generated: string; apps: { id: string }[] } | null, { generated: string; apps: { id: string; site?: string }[] } | null];
+    const want = (atlas?.apps ?? []).filter((x) => x.site).map((x) => x.id).sort().join(), have = (fl?.apps ?? []).map((x) => x.id).sort().join();
+    const type = await page.evaluate(() => { const n = document.querySelector('[data-k="pad-page"] .tc-pad-name'); return n ? getComputedStyle(n).fontSize : ""; });
+    ok(!!fl && !!atlas && fl.generated === atlas.generated && have === want && type === "12px",
+       `the launcher's list is this build's own, from the manifests: fleet.json and data/apps.json both made ${fl?.generated} (${atlas?.generated}), the same ${fl?.apps.length} apps; its names are ${type}`);
     const lm = await fetch(`${lo ? origin : launch}/launch.manifest.json`).then((r) => r.json()).catch(() => ({}));
     ok(seen.every((s) => s.n === fleetN && !s.frame && s.manifest === "/launch.manifest.json") && lm.start_url === "/" && lm.scope === "/" && lm.name === "Apps",
        `the launcher at ${launch}: the pad alone at / and /zoo (${seen.map((s) => s.n).join(", ")} apps, no frame), installing from ${seen[0]?.manifest} (start ${lm.start_url}, scope ${lm.scope})`);
