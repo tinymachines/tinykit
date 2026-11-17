@@ -355,22 +355,26 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
      && /^Refused/.test(tk1.verdict) && Number(tk1.pool) === 0.87 && tk1.faint === 0 && !tk1.wide,
      `extensions/themekit: ${tk0.areas} areas in force, "${tk0.verdict.slice(0, 16)}", ${tk0.rows} rows of words all read, ${tk0.icons} icons and ${tk0.minis} small pictures; a pool asked at 50% is "${tk1.verdict.slice(0, 7)}" and drawn at ${tk1.pool}, fits a phone`);
 }
-// 6. /screens (kit v0.3.135, kit #68): the kit's six families and the six extensions, one a screen, three across; the
-// extension screens frame their pages (the world one loads its own document), the kit's open the zoo's sections
+// 6. /screens (kit #68; cards since kit v0.3.193): the kit's six families and the six extensions, one a card each. An
+// extension's card shows its page small: a frame a phone wide, scaled to the card, that takes no touch, inside a link
+// to the page. The world card's page loads in its preview, and nothing scrolls sideways
 {
-  await page.goto(`${origin}/screens`, { waitUntil: "networkidle0" }); await sleep(800);
+  await page.goto(`${origin}/screens`, { waitUntil: "networkidle0" }); await sleep(600);
+  await page.evaluate(() => document.getElementById("world")?.scrollIntoView({ block: "start" })); await sleep(400);
+  for (let i = 0; i < 30; i++) { const t = await page.evaluate(() => document.querySelector<HTMLIFrameElement>('#world [data-k="preview"] iframe')?.contentDocument?.title ?? ""); if (t) break; await sleep(300); }
   const sc = await page.evaluate(() => {
-    const g = document.querySelector<HTMLElement>('[data-k="screens"] [data-k="grid"]');
-    return { at: g?.dataset.at ?? "", cells: g?.querySelectorAll(".tc-grid-cell").length ?? 0, rows: g?.dataset.rows ?? "", dots: document.querySelectorAll('[data-k="minimap"] button').length,
-      frames: [...document.querySelectorAll<HTMLIFrameElement>('[data-k="screen"] iframe')].map((f) => f.getAttribute("src")).join(" "), wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-k="screens"] [data-k="cards"] > [data-k="screen"]')], pre = [...document.querySelectorAll<HTMLAnchorElement>('[data-k="preview"]')];
+    const w = document.querySelector<HTMLAnchorElement>('#world [data-k="preview"]'), f = w?.querySelector("iframe");
+    return { cards: cards.length, first: cards[0]?.id ?? "", kicker: cards[11]?.querySelector(".kicker")?.textContent ?? "", links: pre.map((a) => a.getAttribute("href")).join(" "),
+      frames: pre.map((a) => a.querySelector("iframe")?.getAttribute("src") ?? "").join(" "), grid: document.querySelectorAll('[data-k="screens"] [data-k="grid"], [data-k="minimap"]').length,
+      laid: f?.clientWidth ?? 0, shown: Math.round(f?.getBoundingClientRect().width ?? 0), box: Math.round(w?.getBoundingClientRect().width ?? 0), touch: f ? getComputedStyle(f).pointerEvents : "", inert: f?.hasAttribute("inert") ?? false,
+      title: f?.contentDocument?.title ?? "", stations: f?.contentDocument?.querySelectorAll(".cell").length ?? 0, door: document.querySelector("#world a.btn")?.getAttribute("href") ?? "",
+      wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
   });
-  await page.evaluate(() => document.querySelector<HTMLButtonElement>('[data-k="minimap"] button[data-id="world"]')?.click()); await sleep(1500);
-  for (let i = 0; i < 20; i++) { const t = await page.evaluate(() => { const f = document.querySelector<HTMLIFrameElement>('[aria-current="location"] iframe'); return f?.contentDocument?.title ?? ""; }); if (t) break; await sleep(300); }
-  const sw = await page.evaluate(() => { const g = document.querySelector<HTMLElement>('[data-k="screens"] [data-k="grid"]'), f = document.querySelector<HTMLIFrameElement>('[aria-current="location"] iframe');
-    return { at: g?.dataset.at ?? "", title: f?.contentDocument?.title ?? "", cells: f?.contentDocument?.querySelectorAll(".cell").length ?? 0, door: document.querySelector('[aria-current="location"] a.btn')?.getAttribute("href") ?? "" }; });
-  ok(sc.cells === 12 && sc.rows === "4" && sc.at === "foundations" && sc.dots === 12 && sc.frames === "/extensions/world/ /extensions/canvas/ /extensions/gamekit/ /extensions/bench/ /extensions/scratchkit/ /extensions/themekit/" && !sc.wide
-     && sw.at === "world" && sw.title === "World Grid" && sw.cells === 5 && sw.door === "/extensions/world/",
-     `screens: ${sc.cells} screens in ${sc.rows} rows, ${sc.dots} on the minimap, the extensions framed (${sc.frames}); the world screen shows "${sw.title}" with ${sw.cells} stations and opens full at ${sw.door}`);
+  const all = "/extensions/world/ /extensions/canvas/ /extensions/gamekit/ /extensions/bench/ /extensions/scratchkit/ /extensions/themekit/";
+  ok(sc.cards === 12 && sc.first === "foundations" && /^12 of 12/.test(sc.kicker) && sc.links === all && sc.frames === all && sc.grid === 0 && sc.laid === 390 && Math.abs(sc.shown - sc.box) <= 2 && sc.touch === "none" && sc.inert
+     && sc.title === "World Grid" && sc.stations === 5 && sc.door === "/extensions/world/" && !sc.wide,
+     `screens: ${sc.cards} cards, the six extensions each shown small in a link to its page (${sc.frames}); the world's is laid out ${sc.laid}px wide and shown at ${sc.shown}px, takes no touch, and shows "${sc.title}" with ${sc.stations} stations; its door opens ${sc.door}`);
 }
 
 await page.goto(`${origin}/theme`, { waitUntil: "networkidle0" });
