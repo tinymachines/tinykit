@@ -228,6 +228,36 @@ await page.evaluate(() => (document.getElementById("wb-dial")?.shadowRoot?.query
 await page.keyboard.press("ArrowUp"); await page.keyboard.press("ArrowUp"); await sleep(200);
 ok(/^3[12] days/.test(await text("#wb-dial-out")), `the dial steps with the arrow keys and reports it: ${await text("#wb-dial-out")}`);
 
+// 3b. sharing (kit v0.3.202, kit #85; Brad, 2026-11-17: "by default, sharing should present as a large info panel",
+// "URL should sit behind public shortlinks"). Home's Share button opens the panel on short links from the kit's CDN,
+// asked for the page on TinyKit's own site: the link shown is a short one and the picture is the page's card, 1200 by
+// 630. A link-preview crawler that follows the short link is shown the page's own name and blurb with that picture
+// (the large panel); a person is sent on to the page. And the page's own head names the app's large card, by its
+// whole address, so a pasted plain link opens large too.
+{
+  await page.goto(`${origin}/`, { waitUntil: "networkidle0" }); await sleep(300);
+  await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main button")].find((b) => b.classList.contains("share-open"))?.click());
+  await page.waitForFunction(() => { const d = document.querySelector<HTMLElement>("dialog.share-panel[open]"); return !!d && d.dataset.short !== "asking" && !!d.querySelector<HTMLImageElement>("img.share-card")?.src.startsWith("blob:"); }, { timeout: 10_000 }).catch(() => null);
+  const sh = await page.evaluate(async () => { const d = document.querySelector<HTMLElement>("dialog.share-panel[open]"), img = d?.querySelector<HTMLImageElement>("img.share-card"); await img?.decode().catch(() => null);
+    return { short: d?.dataset.short ?? "", link: d?.querySelector<HTMLInputElement>(".share-url input")?.value ?? "", w: img?.naturalWidth ?? 0, h: img?.naturalHeight ?? 0 }; });
+  await page.keyboard.press("Escape"); await sleep(150);
+  ok(sh.short === "yes" && /^https:\/\/cdn\.tinymachines\.ai\/s\/[a-z0-9]{6,8}$/.test(sh.link) && sh.w === 1200 && sh.h === 630, `the share panel sends a short link (${sh.link || "NONE"}) and shows the page's card, ${sh.w} by ${sh.h}`);
+  if (sh.link.startsWith("https://cdn.tinymachines.ai/s/")) {
+    const bot = await fetch(sh.link, { headers: { "user-agent": "facebookexternalhit/1.1 Facebot Twitterbot/1.0" }, redirect: "manual" });
+    const html = await bot.text(), meta = (p: string) => html.match(new RegExp(`<meta (?:property|name)="${p}" content="([^"]*)"`))?.[1] ?? "";
+    const pic = meta("og:image") ? await fetch(meta("og:image")) : null, bytes = pic ? new Uint8Array(await pic.arrayBuffer()) : new Uint8Array();
+    // a PNG says its size in its first chunk: bytes 16 to 23
+    const dv = new DataView(bytes.buffer), size = bytes.length > 24 && bytes[1] === 0x50 ? `${dv.getUint32(16)} by ${dv.getUint32(20)}` : "not a PNG";
+    const person = await fetch(sh.link, { headers: { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1" }, redirect: "manual" });
+    ok(bot.status === 200 && meta("twitter:card") === "summary_large_image" && meta("og:title") === APP.name && meta("og:description").length > 40 && meta("og:image") === `${sh.link}.png` && size === "1200 by 630"
+       && person.status === 307 && person.headers.get("location") === `${APP.site}/`,
+       `a link preview of that short link is a large card: "${meta("og:title")}", "${meta("og:description").slice(0, 50)}...", a picture ${size}; a person is sent on to ${person.headers.get("location")} (${person.status})`);
+  }
+  const head = readFileSync("dist/index.html", "utf8"), og = head.match(/<meta property="og:image" content="([^"]*)"/)?.[1] ?? "";
+  ok(og === `https://cdn.tinymachines.ai/api/v1/card?url=${encodeURIComponent(`${APP.site}/`)}` && /og:image:width" content="1200"/.test(head) && /name="twitter:image"/.test(head),
+     `the page's own head names the app's large card by its whole address: ${og || "NONE"}`);
+}
+
 // 4. sensors, sign-in, a theme, offline
 await page.goto(`${origin}/sensors`, { waitUntil: "networkidle0" });
 const tiles = await page.evaluate(() => document.querySelectorAll("tc-gps, tc-motion, tc-sound, tc-battery, tc-network, tc-clock, tc-compass").length);
