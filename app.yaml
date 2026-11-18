@@ -15,3 +15,6 @@ api: { port: 8150 }
 origins:
   - accounts.tinymachines.ai
   - boot.tinymachines.ai
+  # ScratchKit (extensions/scratchkit) deals each ticket from a HotBits seed, and /screens shows that page small in a
+  # card: the check's outside-loads step saw the ask on some runs and not others (2026-11-17), so it is said here
+  - hotbits.tinymachines.ai
