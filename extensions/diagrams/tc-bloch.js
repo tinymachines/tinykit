@@ -3,62 +3,17 @@
 // axes named for the states, the point and the path it took, one arc a line of text. Drag sideways to turn the sphere
 // (up and down too, with a mouse); step through the lines and the point moves along its arc, or jumps when the reader
 // asks for less motion. The reading is ./read/bloch.js, on ./read/qubit.js unless a page hands the element a simulator
-// of its own (.sim; mathematics hands it its engine's, so its gates run where its circuit calculator's do).
+// of its own (.sim; mathematics hands it its engine's, so its gates run where its circuit calculator's do). The
+// sphere is ./scene/bloch.js, drawn by the vector layer (tinykit #17); its poles take their names (poles A B).
 import { h, Fragment, words, DiagramCell, define } from "./cell.js";
-import { readBloch, turn, turnOf } from "./read/bloch.js";
+import { readBloch } from "./read/bloch.js";
+import { blochScene, blochLabel, VIEW } from "./scene/bloch.js";
+import { toNodes, node } from "../vector/scene.js";
 
-const S = 320, C = 160, R = 112;
 const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const f4 = (x) => (Math.abs(x) < 5e-13 ? 0 : x).toFixed(4);
 const cx = ([re, im]) => `${f4(re)} ${im < -5e-13 ? "−" : "+"} ${f4(Math.abs(im))}i`;
 const pi = (a, none) => (a === null ? none : `${(a / Math.PI).toFixed(3)}π`);
-
-/** The points of the path from one step to the next: a gate turns the sphere, a channel moves the point straight. */
-function arc(from, to, op, n = 24) {
-  const g = turnOf(op);
-  const pts = [];
-  for (let i = 0; i <= n; i++) {
-    const f = i / n;
-    pts.push(g && g.angle !== 0 ? turn(from, g.axis, g.angle * f) : [0, 1, 2].map((k) => from[k] + (to[k] - from[k]) * f));
-  }
-  pts[n] = to;
-  return pts;
-}
-
-/** What is inside the sphere's picture at step k, `prog` of the way along the arc into it, turned to `view`. */
-function sphere(d, k, prog, view) {
-  const P = (v) => {
-    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), ce = Math.cos(view.el), se = Math.sin(view.el);
-    const x1 = v[0] * cy - v[1] * sy, y1 = v[0] * sy + v[1] * cy;
-    return { x: C + R * y1, y: C - R * (-x1 * se + v[2] * ce), depth: x1 * ce + v[2] * se };
-  };
-  const paths = d.steps.slice(1).map((s, i) => arc(d.steps[i].bloch, s.bloch, s.op));
-  const ring = (f) => Array.from({ length: 73 }, (_, i) => f((i / 72) * 2 * Math.PI));
-  const seg = (pts, cls) => pts.slice(1).map((p, i) => {
-    const a = P(pts[i]), b = P(p);
-    return h("line", { className: `${cls}${(a.depth + b.depth) / 2 < 0 ? " back" : ""}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y });
-  });
-  // the point: at step k, or part of the way along the arc into it
-  const into = k > 0 ? paths[k - 1] : null;
-  const shownPts = into ? into.slice(0, Math.max(1, Math.round(prog * (into.length - 1))) + 1) : null;
-  const here = shownPts ? shownPts[shownPts.length - 1] : d.steps[0].bloch;
-  const pt = P(here), o = P([0, 0, 0]);
-  const axis = (v, name) => { const a = P(v), b = P(v.map((x) => x * 1.17)); return { a, b, name }; };
-  const axes = [axis([0, 0, 1], "|0⟩"), axis([0, 0, -1], "|1⟩"), axis([1, 0, 0], "|+⟩"), axis([-1, 0, 0], "|−⟩"), axis([0, 1, 0], "|+i⟩"), axis([0, -1, 0], "|−i⟩")];
-  return [
-    h("circle", { className: "dg-ball", cx: C, cy: C, r: R }),
-    seg(ring((a) => [Math.cos(a), Math.sin(a), 0]), "dg-ring"),
-    seg(ring((a) => [Math.sin(a), 0, Math.cos(a)]), "dg-ring faint"),
-    seg(ring((a) => [0, Math.sin(a), Math.cos(a)]), "dg-ring faint"),
-    axes.map((x) => h("g", { className: "dg-axis" },
-      h("line", { x1: o.x, y1: o.y, x2: x.a.x, y2: x.a.y }),
-      h("text", { x: x.b.x, y: x.b.y + 5, textAnchor: "middle" }, x.name))),
-    paths.slice(0, Math.max(0, k - 1)).map((pts) => seg(pts, "dg-path")),
-    shownPts ? seg(shownPts, "dg-path now") : null,
-    h("line", { className: "dg-vec", x1: o.x, y1: o.y, x2: pt.x, y2: pt.y }),
-    h("circle", { className: `dg-point${pt.depth < 0 ? " back" : ""}`, cx: pt.x, cy: pt.y, r: 7 }),
-  ];
-}
 
 /** <tc-bloch>: the text in, the sphere and the state at each step on the page, the reading on .result. .step is the
  *  step shown (0 is the start); setting it steps there as the buttons do. .sim is the simulator the gates run on, in
@@ -66,7 +21,7 @@ function sphere(d, k, prog, view) {
  *  step; null (the start) runs on ./read/qubit.js. */
 class TcBloch extends DiagramCell {
   static kind = "bloch";
-  #d = null; #at = null; #prog = 1; #view = { yaw: -0.6, el: 0.35 }; #drag = null; #lang = "en"; #frame = 0; #text = null; #sim = null;
+  #d = null; #at = null; #prog = 1; #view = { ...VIEW }; #drag = null; #lang = "en"; #frame = 0; #text = null; #sim = null;
   get sim() { return this.#sim; }
   set sim(s) {
     if (s != null && typeof s !== "function") throw new TypeError("tc-bloch: sim is a function, as readBloch(text, sim) takes, or null");
@@ -87,21 +42,18 @@ class TcBloch extends DiagramCell {
   #t(key, data) { return words(this.#lang, key.replace(/^dg\./, ""), data); }
   #build() {
     const d = this.#d, t = (k, x) => this.#t(k, x), last = d.steps.length - 1, k = this.step, s = d.steps[k];
-    const said = d.problems.map((p) => t(`dg.bloch.p.${p.code}`, p.data));
-    const label = t("dg.bloch.figure", { title: d.title, step: k ? t("dg.bloch.after", { line: s.line, op: s.op }) : t("dg.bloch.atStart"),
-      p0: (s.probabilities[0] * 100).toFixed(1), p1: (s.probabilities[1] * 100).toFixed(1), len: s.length.toFixed(3) });
-    const svg = h("svg", { className: "dg-sphere", viewBox: `0 0 ${S} ${S}`, role: "img", "aria-label": label,
-      onPointerDown: (e) => { this.#drag = { x: e.clientX, y: e.clientY, yaw: this.#view.yaw, el: this.#view.el }; e.currentTarget.setPointerCapture?.(e.pointerId); },
-      onPointerMove: (e) => {
-        const g = this.#drag;
-        if (!g) return;
-        const el = e.pointerType === "mouse" ? Math.max(-1.3, Math.min(1.3, g.el + (e.clientY - g.y) * 0.01)) : g.el;
-        this.#view = { yaw: g.yaw + (e.clientX - g.x) * 0.01, el };
-        // only the picture's insides are drawn again, so the pointer keeps its hold on the sphere
-        e.currentTarget.replaceChildren(...sphere(d, this.step, this.#prog, this.#view).flat(3).filter(Boolean));
-      },
-      onPointerUp: () => { this.#drag = null; }, onPointerCancel: () => { this.#drag = null; } },
-      sphere(d, k, this.#prog, this.#view));
+    const said = d.problems.map((p) => t(`dg.bloch.p.${p.code}`, p.data)), [up, down] = d.poles;
+    const svg = toNodes(blochScene(d, k, this.#prog, this.#view, blochLabel(d, k, t)), document);
+    svg.addEventListener("pointerdown", (e) => { this.#drag = { x: e.clientX, y: e.clientY, yaw: this.#view.yaw, el: this.#view.el }; svg.setPointerCapture?.(e.pointerId); });
+    svg.addEventListener("pointermove", (e) => {
+      const g = this.#drag;
+      if (!g) return;
+      const el = e.pointerType === "mouse" ? Math.max(-1.3, Math.min(1.3, g.el + (e.clientY - g.y) * 0.01)) : g.el;
+      this.#view = { yaw: g.yaw + (e.clientX - g.x) * 0.01, el };
+      // only the picture's insides are drawn again, so the pointer keeps its hold on the sphere
+      svg.replaceChildren(...blochScene(d, this.step, this.#prog, this.#view).items.map((it) => node(it, document)));
+    });
+    for (const end of ["pointerup", "pointercancel"]) svg.addEventListener(end, () => { this.#drag = null; });
     return h("div", { className: "dg-bloch" },
       d.title ? h("p", { className: "dg-title" }, d.title) : null,
       svg,
@@ -113,10 +65,10 @@ class TcBloch extends DiagramCell {
       h("dl", { className: "dg-state" },
         s.amplitudes ? h(Fragment, null,
           h("dt", null, t("dg.bloch.amps")),
-          h("dd", null, h("code", null, "|0⟩ ", cx(s.amplitudes[0])), h("br", null), h("code", null, "|1⟩ ", cx(s.amplitudes[1]))))
+          h("dd", null, h("code", null, `|${up}⟩ `, cx(s.amplitudes[0])), h("br", null), h("code", null, `|${down}⟩ `, cx(s.amplitudes[1]))))
           : h(Fragment, null, h("dt", null, t("dg.bloch.amps")), h("dd", null, t("dg.bloch.mixed"))),
         h("dt", null, t("dg.bloch.probs")),
-        h("dd", null, h("code", null, "P(0) ", (s.probabilities[0] * 100).toFixed(2), "% · P(1) ", (s.probabilities[1] * 100).toFixed(2), "%")),
+        h("dd", null, h("code", null, `P(${up}) `, (s.probabilities[0] * 100).toFixed(2), `% · P(${down}) `, (s.probabilities[1] * 100).toFixed(2), "%")),
         h("dt", null, t("dg.bloch.angles")),
         h("dd", null, h("code", null, "θ ", pi(s.theta, t("dg.levels.none")), " · φ ", pi(s.phi, t("dg.levels.none")))),
         h("dt", null, t("dg.bloch.length")),

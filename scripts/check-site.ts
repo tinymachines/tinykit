@@ -531,7 +531,7 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     return { held, np, sim, btn, type, drawn: drawn.length, bad, refused, before, after, slid, phase: /phase 0\.5\b/.test(text), last, back, kept,
       painted: canvas?.dataset.painted === "1", es, title: document.title, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
   });
-  ok(dg.held.entries === 43 && dg.held.held + dg.held.ahead === dg.held.entries && dg.held.failed.length === 0,
+  ok(dg.held.entries === 45 && dg.held.held + dg.held.ahead === dg.held.entries && dg.held.failed.length === 0,
      `extensions/diagrams: ${dg.held.held} of ${dg.held.entries} answers read in the page hold to mathematics' API, every number and every refusal's words; ${dg.held.ahead ? `${dg.held.ahead} changed here first hold to TinyKit's own (ahead.json: ${dg.held.changes.join(", ")})` : "ahead.json is empty, nothing is ahead of mathematics"}${dg.held.failed.length ? ` (not: ${JSON.stringify(dg.held.failed[0])})` : ""}`);
   ok(dg.np.arrows.join(" | ") === "beta · 782.0 keV | inside · 17.34 MeV" && dg.np.list.join(" | ") === "782.0 keV | 17.34 MeV" && dg.np.flags.join() === "true,true",
      `extensions/diagrams: the neutron's two no-photon steps show their energy alone, on the arrows "${dg.np.arrows.join(" | ")}" and in the list "${dg.np.list.join(" | ")}"`);
@@ -543,7 +543,7 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     // every name a reading (and cell.js, starters.js, words.js) exports is declared in the .d.ts beside it (tinykit #16)
     const names = (f: string) => [...readFileSync(f, "utf8").matchAll(/^export (?:const|function|class|type|interface|let) (\w+)|^export \{ ([\w, ]+) \}|^export default/gm)]
       .flatMap((m) => m[1] ? [m[1]] : m[2] ? m[2].split(",").map((x) => x.trim()) : ["default"]);
-    const dir = new URL("../extensions/diagrams/", import.meta.url).pathname, mods = ["read/levels", "read/bloch", "read/bench", "read/orbital", "read/spacetime", "read/qubit", "cell", "starters", "words", "say", "styles", "pictures", "pictures-hold", "scene/all", "scene/levels", "scene/spacetime", "scene/bench", "../vector/scene", "../vector/same", "../vector/metrics"];
+    const dir = new URL("../extensions/diagrams/", import.meta.url).pathname, mods = ["read/levels", "read/bloch", "read/bench", "read/orbital", "read/spacetime", "read/qubit", "cell", "starters", "words", "say", "styles", "pictures", "pictures-hold", "scene/all", "scene/levels", "scene/spacetime", "scene/bench", "scene/bloch", "../vector/scene", "../vector/same", "../vector/metrics"];
     const missing = mods.flatMap((m) => { const typed = new Set([...names(`${dir}${m}.d.ts`), ...[...readFileSync(`${dir}${m}.d.ts`, "utf8").matchAll(/export \{ default as (\w+) \}/g)].map((x) => x[1])]); return names(`${dir}${m}.js`).filter((n) => !typed.has(n)).map((n) => `${m}.${n}`); });
     ok(missing.length === 0, `extensions/diagrams: every name the readings, cell.js, starters.js, words.js, the scenes, the picture fixture's modules and the vector layer export is declared in the .d.ts beside it (${mods.length} modules)${missing.length ? `; not: ${missing.join(", ")}` : ""}`);
   }
@@ -599,10 +599,17 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
       off.push([t, Math.abs(measure(t, { face, size: Number(/(\d+)px/.exec(font)![1]) }).width - el.getComputedTextLength())]);
     }
     svg.remove();
-    return { held, same: differ(live, file), off, math: document.fonts.check('14px "IBM Plex Math"', "⟩") };
+    // poles A B (tinykit #17): the sphere's axes and the numbers around it take the names
+    const bl = document.querySelector("tc-bloch") as HTMLElement & { source: string | null };
+    bl.source = "Two states of an atom\npoles A B\nstart 0\nry pi/2\nrz pi/3";
+    await new Promise((r) => setTimeout(r, 50));
+    const poles = { axes: [...bl.shadowRoot!.querySelectorAll(".dg-axis text")].map((x) => x.textContent).slice(0, 2).join(" "), state: bl.shadowRoot!.querySelector(".dg-state")?.textContent ?? "" };
+    return { held, same: differ(live, file), off, poles, math: document.fonts.check('14px "IBM Plex Math"', "⟩") };
   });
-  ok(pic.held.entries === 43 && pic.held.held + pic.held.ahead === 43 && pic.held.failed.length === 0,
+  ok(pic.held.entries === 45 && pic.held.held + pic.held.ahead === 45 && pic.held.failed.length === 0,
      `extensions/diagrams: all ${pic.held.entries} texts drawn by the page's elements give the picture fixture's pictures, element for element (${pic.held.held} as taken before any move${pic.held.ahead ? `, ${pic.held.ahead} as pictures-ahead.json has them: ${pic.held.changes.join(", ")}` : ""})${pic.held.failed.length ? `; not: ${pic.held.failed.slice(0, 3).map((f: { kind: string; id: string; why: string }) => `${f.kind}/${f.id}: ${f.why}`).join("; ")}` : ""}`);
+  ok(pic.poles.axes === "|A⟩ |B⟩" && /\|A⟩ 0\.\d+/.test(pic.poles.state) && /P\(A\) 50\.00% · P\(B\) 50\.00%/.test(pic.poles.state),
+     `extensions/diagrams: poles A B names the sphere's two poles (${pic.poles.axes}) and the amplitudes and probabilities under it ("${pic.poles.state.replace(/\s+/g, " ").slice(0, 90)}")`);
   ok(pic.same === null && pic.off.every(([, d]) => d < 0.05) && pic.math,
      `vector: toNodes and toSVG give the same picture (${pic.same ? `not: line ${pic.same.line}, ${pic.same.was} / ${pic.same.now}` : "every kind of item"}); measure() is Chrome's width within ${Math.max(...pic.off.map(([, d]) => d)).toFixed(3)} px for ${pic.off.map(([t]) => `"${t}"`).join(", ")}, Plex Math loaded for the bracket`);
   // the kinds on the layer, drawn by toSVG under bun with no browser

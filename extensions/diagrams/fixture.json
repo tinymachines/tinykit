@@ -1997,6 +1997,206 @@
    }
   },
   {
+   "kind": "bloch",
+   "id": "poles-named",
+   "text": "Two states of an atom\npoles A B\nstart 0\nry pi/2\nrz pi/3",
+   "answer": {
+    "kind": "bloch",
+    "title": "Two states of an atom",
+    "ok": false,
+    "steps": [
+     {
+      "line": 3,
+      "op": "start",
+      "mixed": false,
+      "amplitudes": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "probabilities": [
+       1,
+       0
+      ],
+      "bloch": [
+       0,
+       0,
+       1
+      ],
+      "length": 1,
+      "theta": 0,
+      "phi": null
+     },
+     {
+      "line": 4,
+      "op": "ry pi/2",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.7071067811865476,
+        0
+       ],
+       [
+        0.7071067811865475,
+        0
+       ]
+      ],
+      "probabilities": [
+       0.5000000000000001,
+       0.4999999999999999
+      ],
+      "bloch": [
+       1,
+       0,
+       2.220446049250313e-16
+      ],
+      "length": 1,
+      "theta": 1.5707963267948963,
+      "phi": 0
+     },
+     {
+      "line": 5,
+      "op": "rz pi/3",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.6123724356957946,
+        -0.35355339059327373
+       ],
+       [
+        0.6123724356957945,
+        0.3535533905932737
+       ]
+      ],
+      "probabilities": [
+       0.5,
+       0.4999999999999999
+      ],
+      "bloch": [
+       0.5000000000000001,
+       0.8660254037844385,
+       1.1102230246251565e-16
+      ],
+      "length": 0.9999999999999999,
+      "theta": 1.5707963267948966,
+      "phi": 1.0471975511965976
+     }
+    ],
+    "remarks": [],
+    "problems": [
+     {
+      "line": 2,
+      "code": "line",
+      "text": "Line 2: poles A B is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "bloch",
+   "id": "poles-refused",
+   "text": "Names that do not read\npoles A\npoles groundstate e\npoles g g\npoles g e\npoles x y\nstart 0\npoles a b\nh",
+   "answer": {
+    "kind": "bloch",
+    "title": "Names that do not read",
+    "ok": false,
+    "steps": [
+     {
+      "line": 7,
+      "op": "start",
+      "mixed": false,
+      "amplitudes": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "probabilities": [
+       1,
+       0
+      ],
+      "bloch": [
+       0,
+       0,
+       1
+      ],
+      "length": 1,
+      "theta": 0,
+      "phi": null
+     },
+     {
+      "line": 9,
+      "op": "h",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.7071067811865475,
+        0
+       ],
+       [
+        0.7071067811865475,
+        0
+       ]
+      ],
+      "probabilities": [
+       0.4999999999999999,
+       0.4999999999999999
+      ],
+      "bloch": [
+       0.9999999999999998,
+       0,
+       0
+      ],
+      "length": 0.9999999999999998,
+      "theta": 1.5707963267948966,
+      "phi": 0
+     }
+    ],
+    "remarks": [],
+    "problems": [
+     {
+      "line": 2,
+      "code": "line",
+      "text": "Line 2: poles A is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
+     },
+     {
+      "line": 3,
+      "code": "line",
+      "text": "Line 3: poles groundstate e is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
+     },
+     {
+      "line": 4,
+      "code": "line",
+      "text": "Line 4: poles g g is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
+     },
+     {
+      "line": 5,
+      "code": "line",
+      "text": "Line 5: poles g e is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
+     },
+     {
+      "line": 6,
+      "code": "line",
+      "text": "Line 6: poles x y is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
+     },
+     {
+      "line": 8,
+      "code": "line",
+      "text": "Line 8: poles a b is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
+     }
+    ]
+   }
+  },
+  {
    "kind": "bench",
    "id": "one-splitter",
    "text": "One splitter\nlaser     L   0,0  east\nsplitter  S   3,0  \\\ndetector  D1  6,0\ndetector  D2  3,3\n# half the light goes through and half is turned; one photon goes one way or the other, half the time each",

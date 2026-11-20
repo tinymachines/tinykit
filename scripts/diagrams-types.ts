@@ -18,6 +18,7 @@ import { SCENES, MOVED, scenesOf, drawn } from "../extensions/diagrams/scene/all
 import { levelsScenes, photon, fitLabel } from "../extensions/diagrams/scene/levels.js";
 import { spacetimeScene, spacetimeSays } from "../extensions/diagrams/scene/spacetime.js";
 import { benchScene, benchLabel, pc } from "../extensions/diagrams/scene/bench.js";
+import { blochScene, blochLabel, arc, VIEW } from "../extensions/diagrams/scene/bloch.js";
 // the vector layer (tinykit #17)
 import { toSVG, toNodes, toPoints, measure, place, textBox, pixels, png, paint, type Scene } from "../extensions/vector/scene.js";
 import { normal, differ } from "../extensions/vector/same.js";
@@ -45,6 +46,6 @@ const svgText: string = toSVG(scene, { css: DG_CSS, theme: { ink: "#000" } }) + 
 const wide: number = measure("486.3 nm", { face: "mono", size: 12 }).width + textBox({ text: "a", x: 0, y: 0 }).w + toPoints(scene).length;
 const spot: number = place([{ at: [[0, 0]], w: 1, h: 1 }])[0].index;
 const pics: Pictures | null = null, ahead: PicturesAhead = { changes: [] };
-export const moved = [levelsScenes(lv).length, photon, fitLabel, spacetimeScene(st, sayer("en")).w, spacetimeSays(st, sayer("en")), benchScene(be, sayer("en"))?.w, benchLabel(be, sayer("en")), pc(0.5)];
+export const moved = [levelsScenes(lv).length, photon, fitLabel, spacetimeScene(st, sayer("en")).w, spacetimeSays(st, sayer("en")), benchScene(be, sayer("en"))?.w, benchLabel(be, sayer("en")), pc(0.5), blochScene(bl, 0, 1, VIEW, blochLabel(bl, 0, sayer("en"))).h, arc([0, 0, 1], [1, 0, 0], "h").length, bl.poles[0]];
 export const later = [toNodes, pixels, png, paint, holdPictures, expected, picturesOf, colours, draw, sha256, SCENES, MOVED, scenesOf, drawn, METRICS.upm, say, sayer("en"), BASE_CSS, pics, ahead];
 export const used = [svgText, wide, spot, lv, beta, tall, shown, bl, pole, be, east, orb, nodes, st, toHorizon, path, h, said, kind, WORDS, angle("pi/2", 1)];

@@ -77,7 +77,7 @@ export default {
   "bloch": {
    "title": "One two-state system on a sphere",
    "lede": "Any mix of two states is a point on a sphere: the poles are the two states, the latitude says how much of each, and the longitude is the phase between them. It is the picture of a spin, of a qubit, and of the mix of A and B a light pulse writes into an atom. The gates are the circuit calculator's, run by the same simulator, so the amplitudes agree with a one-qubit circuit to the last digit.",
-   "syntax": "A title, then start 0, start 1, or start theta phi, before any gate. Then one line each: a single-qubit gate as /circuits reads it (x y z h s t sdg tdg, or rx ry rz phase with an angle such as pi/2), with or without its qubit; dephase p, the phase lost with probability p; or relax p, a fall to |0⟩, the ground state, with probability p. # starts a remark. Drag the sphere sideways to turn it.",
+   "syntax": "A title; then, if the two states have names, poles A B (the upper one first, each up to eight letters or digits; without it they are 0 and 1); then start 0, start 1, or start theta phi, before any gate. Then one line each: a single-qubit gate as /circuits reads it (x y z h s t sdg tdg, or rx ry rz phase with an angle such as pi/2), with or without its qubit; dephase p, the phase lost with probability p; or relax p, a fall to |0⟩, the ground state, with probability p. # starts a remark. Drag the sphere sideways to turn it.",
    "s": {
     "pulse": "The mix a pulse writes",
     "poles": "The two poles and the equator",
@@ -100,7 +100,7 @@ export default {
    "surface": "on the surface: a pure state",
    "inside": "inside the sphere: a mix",
    "mixed": "None: the state is now a mix, and only its probabilities and its point are left.",
-   "figure": "Bloch sphere, {title}, at {step}: P(0) {p0}%, P(1) {p1}%, the point {len} from the centre.",
+   "figure": "Bloch sphere, {title}, at {step}: P({a}) {p0}%, P({b}) {p1}%, the point {len} from the centre.",
    "p": {
     "empty": "Nothing to draw yet: write a title on the first line, then a start and a gate a line.",
     "line": "Line {line}: {text} is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p.",
@@ -109,6 +109,10 @@ export default {
     "start": "Line {line}: start is 0, 1, or two angles, theta and phi, as start pi/2 pi/4.",
     "startLate": "Line {line}: start goes before the first gate.",
     "startTwice": "Line {line}: there is already a start, on line {first}.",
+    "poles": "Line {line}: poles takes two names, the upper pole first, each up to eight letters or digits, as poles A B.",
+    "polesLate": "Line {line}: poles goes before start and the first gate.",
+    "polesTwice": "Line {line}: the poles are named already, on line {first}.",
+    "polesSame": "Line {line}: the two poles need two names, and {name} is both.",
     "channel": "Line {line}: {name} takes a probability from 0 to 1, as {name} 0.3.",
     "circuit": "Line {line}: {text}"
    }
@@ -330,7 +334,7 @@ export default {
   "bloch": {
    "title": "Un sistema de dos estados en una esfera",
    "lede": "Cualquier mezcla de dos estados es un punto en una esfera: los polos son los dos estados, la latitud dice cuánto hay de cada uno y la longitud es la fase entre ellos. Es la imagen de un espín, de un cúbit y de la mezcla de A y B que un pulso de luz escribe en un átomo. Las puertas son las de la calculadora de circuitos, con el mismo simulador, así que las amplitudes coinciden con un circuito de un cúbit hasta la última cifra.",
-   "syntax": "Un título y luego start 0, start 1 o start theta phi, antes de cualquier puerta. Después una línea por paso: una puerta de un cúbit como la lee /circuits (x y z h s t sdg tdg, o rx ry rz phase con un ángulo como pi/2), con o sin su cúbit; dephase p, la fase perdida con probabilidad p; o relax p, una caída a |0⟩, el estado fundamental, con probabilidad p. # empieza un comentario. Arrastra la esfera de lado para girarla.",
+   "syntax": "Un título; luego, si los dos estados tienen nombre, poles A B (primero el de arriba, cada uno de hasta ocho letras o cifras; sin esa línea son 0 y 1); luego start 0, start 1 o start theta phi, antes de cualquier puerta. Después una línea por paso: una puerta de un cúbit como la lee /circuits (x y z h s t sdg tdg, o rx ry rz phase con un ángulo como pi/2), con o sin su cúbit; dephase p, la fase perdida con probabilidad p; o relax p, una caída a |0⟩, el estado fundamental, con probabilidad p. # empieza un comentario. Arrastra la esfera de lado para girarla.",
    "s": {
     "pulse": "La mezcla que escribe un pulso",
     "poles": "Los dos polos y el ecuador",
@@ -353,7 +357,7 @@ export default {
    "surface": "en la superficie: un estado puro",
    "inside": "dentro de la esfera: una mezcla",
    "mixed": "Ninguna: el estado ya es una mezcla, y solo quedan sus probabilidades y su punto.",
-   "figure": "Esfera de Bloch, {title}, en {step}: P(0) {p0} %, P(1) {p1} %, el punto a {len} del centro.",
+   "figure": "Esfera de Bloch, {title}, en {step}: P({a}) {p0} %, P({b}) {p1} %, el punto a {len} del centro.",
    "p": {
     "empty": "Aún no hay nada que dibujar: escribe un título en la primera línea y luego un start y una puerta por línea.",
     "line": "Línea {line}: {text} no es una línea que lea la esfera. Escribe start, una puerta de un cúbit (x y z h s t sdg tdg, rx ry rz phase con un ángulo), dephase p o relax p.",
@@ -362,6 +366,10 @@ export default {
     "start": "Línea {line}: start es 0, 1 o dos ángulos, theta y phi, como start pi/2 pi/4.",
     "startLate": "Línea {line}: start va antes de la primera puerta.",
     "startTwice": "Línea {line}: ya hay un start, en la línea {first}.",
+    "poles": "Línea {line}: poles lleva dos nombres, primero el polo de arriba, cada uno de hasta ocho letras o cifras, como poles A B.",
+    "polesLate": "Línea {line}: poles va antes de start y de la primera puerta.",
+    "polesTwice": "Línea {line}: los polos ya tienen nombre, en la línea {first}.",
+    "polesSame": "Línea {line}: los dos polos necesitan dos nombres, y {name} es los dos.",
     "channel": "Línea {line}: {name} lleva una probabilidad de 0 a 1, como {name} 0.3.",
     "circuit": "Línea {line}: {text}"
    }
@@ -583,7 +591,7 @@ export default {
   "bloch": {
    "title": "球面上の二準位系",
    "lede": "二つの状態のどんな混ざり方も球面上の一点です。極が二つの状態、緯度がそれぞれの割合、経度が二つのあいだの位相です。スピンの絵であり、量子ビットの絵であり、光のパルスが原子に書き込む A と B の混ざり方の絵でもあります。ゲートは回路計算機と同じシミュレーターで計算するので、振幅は一量子ビットの回路と最後の桁まで一致します。",
-   "syntax": "一行目に題名、ゲートの前に start 0、start 1、または start theta phi。そのあと一行に一つずつ：/circuits と同じ一量子ビットのゲート（x y z h s t sdg tdg、または pi/2 のような角度をつけた rx ry rz phase、量子ビットの番号はあってもなくても可）、確率 p で位相が失われる dephase p、確率 p で基底状態 |0⟩ に落ちる relax p。# で始まる行は注釈です。球を横にドラッグすると回ります。",
+   "syntax": "一行目に題名。二つの状態に名前があれば poles A B（上の極を先に、それぞれ八文字までの文字か数字。書かなければ 0 と 1）。ゲートの前に start 0、start 1、または start theta phi。そのあと一行に一つずつ：/circuits と同じ一量子ビットのゲート（x y z h s t sdg tdg、または pi/2 のような角度をつけた rx ry rz phase、量子ビットの番号はあってもなくても可）、確率 p で位相が失われる dephase p、確率 p で基底状態 |0⟩ に落ちる relax p。# で始まる行は注釈です。球を横にドラッグすると回ります。",
    "s": {
     "pulse": "パルスが書き込む混ざり方",
     "poles": "二つの極と赤道",
@@ -606,7 +614,7 @@ export default {
    "surface": "球面上：純粋状態",
    "inside": "球の内側：混合状態",
    "mixed": "ありません。状態は混合になり、確率と点だけが残ります。",
-   "figure": "ブロッホ球、{title}、{step}：P(0) {p0}%、P(1) {p1}%、点は中心から {len}。",
+   "figure": "ブロッホ球、{title}、{step}：P({a}) {p0}%、P({b}) {p1}%、点は中心から {len}。",
    "p": {
     "empty": "まだ描くものがありません。一行目に題名、そのあと start とゲートを一行に一つずつ書いてください。",
     "line": "{line} 行目：{text} は球が読める行ではありません。start、一量子ビットのゲート（x y z h s t sdg tdg、角度つきの rx ry rz phase）、dephase p、relax p のどれかを書きます。",
@@ -615,6 +623,10 @@ export default {
     "start": "{line} 行目：start は 0、1、または theta と phi の二つの角度です（start pi/2 pi/4 のように）。",
     "startLate": "{line} 行目：start は最初のゲートの前に書きます。",
     "startTwice": "{line} 行目：start は {first} 行目にもうあります。",
+    "poles": "{line} 行目：poles には名前を二つ、上の極を先に、それぞれ八文字までの文字か数字で書きます（poles A B のように）。",
+    "polesLate": "{line} 行目：poles は start と最初のゲートの前に書きます。",
+    "polesTwice": "{line} 行目：極の名前は {first} 行目でもう決まっています。",
+    "polesSame": "{line} 行目：二つの極には別々の名前が要ります。{name} が両方になっています。",
     "channel": "{line} 行目：{name} には 0 から 1 の確率をつけます（{name} 0.3 のように）。",
     "circuit": "{line} 行目：{text}"
    }

@@ -17,6 +17,8 @@
 // matrices (copied here from api/quantum.py).
 //
 //   The mix a pulse writes      the title
+//   poles A B                   names for the two states, the upper pole first (20 Nov, tinykit #17; docs/diagrams.md
+//                               section 2 at cc8d560): before start; names only, never a number; 0 and 1 without it
 //   start 0                     0, 1, or theta phi: cos(theta/2)|0> + e^(i phi) sin(theta/2)|1>, before any gate
 //   ry pi/2                     a gate as /circuits reads it, with or without its qubit (0: there is only one)
 //   dephase 0.3                 the phase lost with probability p; relax p, a fall to |0> (the ground state)
@@ -32,6 +34,8 @@ const ROTATIONS = ["rx", "ry", "rz", "phase"];
 const MANY = ["cx", "cnot", "cz", "swap", "oracle", "diffuse", "grover", "qubits"];
 const LINE = /^Line (\d+): /;
 const P = /^(?:0|1|0?\.\d+|0\.|1\.0*)$/;
+/** a pole's name: a short word, one to eight letters or digits (in Python: 1 <= len(s) <= 8 and s.isalnum()) */
+const POLE = /^[\p{L}\p{N}]{1,8}$/u;
 function rotation(name, a) {
   const c = Math.cos(a / 2), s = Math.sin(a / 2);
   if (name === "rx")
@@ -77,9 +81,9 @@ function step(line, op, r, amps, vec) {
 }
 export function readBloch(text, sim = simulate) {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
-  const out = { kind: "bloch", title: "", ok: true, steps: [], remarks: [], problems: [] };
+  const out = { kind: "bloch", title: "", ok: true, poles: ["0", "1"], steps: [], remarks: [], problems: [] };
   const say = (line, code, data = {}) => out.problems.push({ line, code, data: { line, ...data } });
-  let titled = false, start = [], startLine = 0, ops = [];
+  let titled = false, start = [], startLine = 0, ops = [], startSeen = false, polesLine = 0;
   for (let i = 0; i < lines.length; i++) {
     const line = i + 1, s = lines[i].trim();
     if (!s)
@@ -94,7 +98,24 @@ export function readBloch(text, sim = simulate) {
       continue;
     }
     const toks = s.split(/\s+/), name = toks[0].toLowerCase(), args = toks.slice(1);
+    if (name === "poles") {
+      // the names of the two states, before start and any gate; a refused poles line leaves them 0 and 1
+      if (ops.length || startSeen)
+        say(line, "polesLate");
+      else if (polesLine)
+        say(line, "polesTwice", { first: polesLine });
+      else if (args.length !== 2 || !args.every((a) => POLE.test(a)))
+        say(line, "poles");
+      else if (args[0] === args[1])
+        say(line, "polesSame", { name: args[0] });
+      else {
+        out.poles = [args[0], args[1]];
+        polesLine = line;
+      }
+      continue;
+    }
     if (name === "start") {
+      startSeen = true;
       if (ops.length)
         say(line, "startLate");
       else if (startLine)

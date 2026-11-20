@@ -24,6 +24,8 @@ export interface Bloch {
     kind: "bloch";
     title: string;
     ok: boolean;
+    /** the two states' names, the upper pole first: ["0", "1"] unless a poles line names them (20 Nov, tinykit #17) */
+    poles: [string, string];
     steps: Step[];
     remarks: string[];
     problems: Problem[];

@@ -24,10 +24,12 @@ export const differences = (want, got) => { const out = []; same(want, got, "", 
 /** a reading as the API answers it: each problem as its line, code and English words */
 export const asAnswered = (reading, say) => ({ ...reading, problems: reading.problems.map((p) => ({ line: p.line, code: p.code, text: say(reading.kind, p) })) });
 /** an answer with the fields a change added taken out where they have their usual value ({ in: "transitions",
- *  field: "no_photon", usual: false }); a field with any other value stays, so it still differs */
+ *  field: "no_photon", usual: false } in each of a list's items, or { in: null, field: "poles", usual: ["0", "1"] } on
+ *  the answer itself); a field with any other value stays, so it still differs */
 export function withoutAdded(answer, added = []) {
   const a = { ...answer };
   for (const f of added) {
+    if (f.in == null) { if (differences(f.usual, a[f.field]).length === 0) delete a[f.field]; continue; }
     if (!Array.isArray(a[f.in])) continue;
     a[f.in] = a[f.in].map((x) => { if (x && x[f.field] === f.usual) { const y = { ...x }; delete y[f.field]; return y; } return x; });
   }

@@ -5,14 +5,16 @@
 // that entry's. No DOM: the check runs it under bun on what toSVG draws, and on what the page's elements drew.
 import { normal } from "../vector/same.js";
 
-/** what each text's pictures must be: the ahead list's where it lists the text, else the fixture's */
+/** what each text's pictures must be: the ahead list's where it lists the text, else the fixture's. A text newer than
+ *  the fixture (added to fixture.json since) is held only by a change that says so (new: true). */
 export function expected(pictures, ahead = { changes: [] }) {
   const want = new Map();
   for (const e of pictures.entries) want.set(`${e.kind}/${e.id}`, { svgs: e.svgs, pixels: e.pixels, change: null });
   for (const c of ahead.changes) for (const e of c.entries) {
     const k = `${c.kind}/${e.id}`;
-    if (!want.has(k)) throw new Error(`pictures-ahead.json: ${k} is not a text in pictures.json`);
-    if (want.get(k).change) throw new Error(`pictures-ahead.json: ${k} is in two changes`);
+    if (!want.has(k) && !c.new) throw new Error(`pictures-ahead.json: ${k} is not a text in pictures.json, and ${c.name} does not say it is new`);
+    if (want.has(k) && c.new) throw new Error(`pictures-ahead.json: ${k} is in pictures.json, and ${c.name} says it is new`);
+    if (want.get(k)?.change) throw new Error(`pictures-ahead.json: ${k} is in two changes`);
     want.set(k, { svgs: e.svgs, pixels: e.pixels, change: c.name });
   }
   return want;

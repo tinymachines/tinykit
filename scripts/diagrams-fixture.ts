@@ -41,6 +41,10 @@ const BROKEN: Record<string, Text[]> = {
   bloch: [
     { id: "broken-two", lines: ["Two systems", "start 0", "cx 0 1", "h 1", "rx 0 pie"] },
     { id: "broken-start", lines: ["A late start", "h", "start 1", "dephase 2", "frob"] },
+    // poles A B (20 Nov, tinykit #17; docs/diagrams.md section 2 at cc8d560): the two states named, and every way a
+    // poles line is refused (one name, a name too long, the same name twice, a second poles line, after start)
+    { id: "poles-named", lines: ["Two states of an atom", "poles A B", "start 0", "ry pi/2", "rz pi/3"] },
+    { id: "poles-refused", lines: ["Names that do not read", "poles A", "poles groundstate e", "poles g g", "poles g e", "poles x y", "start 0", "poles a b", "h"] },
   ],
   bench: [
     { id: "broken-place", lines: ["Two in one square", "laser L 0,0 east", "mirror M 3,0 /", "detector D 3,0", "plate P 5,5 phase x"] },
