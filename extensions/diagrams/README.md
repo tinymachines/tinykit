@@ -57,7 +57,7 @@ A fenced block named after a kind (`levels`) maps to its element by name alone, 
 | `words.js`, `starters.js` | Mathematics' `dg` words in en, es and ja, and its `src/diagrams/starters.json`. |
 | `all.js` | All five elements, for a page that shows them all. |
 | `fixture.json` | Every starter's answer, and twelve other texts', taken from mathematics' API (`GET /api/v1/diagrams/<kind>?text=`). |
-| `ahead.json` | Answers changed here before mathematics' API has them, with what mathematics has to do (above). |
+| `ahead.json` | Answers changed here before mathematics' API has them, with what mathematics has to do (above). Empty when nothing is ahead, as now. |
 | `hold.js` | Compares the readings with the fixture and `ahead.json`: numbers to a part in a billion, words exactly. |
 | `index.html`, `page.js`, `diagrams.css` | The specimen sheet: every kind and every starter live and editable, in three languages and two themes. |
 
@@ -94,6 +94,10 @@ Since the switch, a change can land here before mathematics' API has it. Here is
 4. **When mathematics follows.** Taking the fixture again drops each ahead entry that mathematics now answers the
    same, and drops a change once all its entries are gone. It lists anything still ahead. Nothing is taken out of
    `ahead.json` by hand.
+
+The first change went round once, all on 20 Nov. `levels`' `no-photon` landed here first (4854219, pinned by
+mathematics as 35ffeef). Mathematics' API followed at dbcfde2. Taking the fixture again then dropped all three ahead
+entries, and `ahead.json` is empty: all 43 answers hold to mathematics' API.
 
 One difference, on purpose: `readBloch(text, sim)` takes a simulator, and with none it answers on `read/qubit.js`.
 `<tc-bloch>` passes its `sim` property when a page sets one (mathematics hands it its engine's), and none otherwise.

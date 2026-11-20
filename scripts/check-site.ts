@@ -512,15 +512,17 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     const sim = { calls, same: JSON.stringify(blEl.result) === own, step: blEl.step ?? -1, refused: false, after: 0 };
     bs.sim = null; sim.after = calls - sim.calls;
     try { (bs as unknown as { sim: unknown }).sim = "engine"; } catch (e) { sim.refused = e instanceof TypeError; }
-    return { held, np, sim, drawn: drawn.length, bad, refused, before, after, slid, phase: /phase 0\.5\b/.test(text), last, back, kept,
+    // the step buttons take .btn's type (an invalid font shorthand once dropped it to the browser's 13.3 px, weight 400)
+    const bf = getComputedStyle(blEl.shadowRoot!.querySelector('[data-go="next"]')!), btn = `${bf.fontSize} ${bf.fontWeight}`;
+    return { held, np, sim, btn, drawn: drawn.length, bad, refused, before, after, slid, phase: /phase 0\.5\b/.test(text), last, back, kept,
       painted: canvas?.dataset.painted === "1", es, title: document.title, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
   });
   ok(dg.held.entries === 43 && dg.held.held + dg.held.ahead === dg.held.entries && dg.held.failed.length === 0,
-     `extensions/diagrams: ${dg.held.held} of ${dg.held.entries} answers read in the page hold to mathematics' API, every number and every refusal's words; ${dg.held.ahead} changed here first hold to TinyKit's own (ahead.json: ${dg.held.changes.join(", ")})${dg.held.failed.length ? ` (not: ${JSON.stringify(dg.held.failed[0])})` : ""}`);
+     `extensions/diagrams: ${dg.held.held} of ${dg.held.entries} answers read in the page hold to mathematics' API, every number and every refusal's words; ${dg.held.ahead ? `${dg.held.ahead} changed here first hold to TinyKit's own (ahead.json: ${dg.held.changes.join(", ")})` : "ahead.json is empty, nothing is ahead of mathematics"}${dg.held.failed.length ? ` (not: ${JSON.stringify(dg.held.failed[0])})` : ""}`);
   ok(dg.np.arrows.join(" | ") === "beta · 782.0 keV | inside · 17.34 MeV" && dg.np.list.join(" | ") === "782.0 keV | 17.34 MeV" && dg.np.flags.join() === "true,true",
      `extensions/diagrams: the neutron's two no-photon steps show their energy alone, on the arrows "${dg.np.arrows.join(" | ")}" and in the list "${dg.np.list.join(" | ")}"`);
-  ok(dg.sim.calls > 0 && dg.sim.same && dg.sim.step === dg.kept && dg.sim.after === 0 && dg.sim.refused,
-     `extensions/diagrams: <tc-bloch> reads on a simulator handed to it (${dg.sim.calls} calls, the same numbers, step ${dg.sim.step} kept), on its own again when it is taken away, and refuses one that is not a function`);
+  ok(dg.sim.calls > 0 && dg.sim.same && dg.sim.step === dg.kept && dg.sim.after === 0 && dg.sim.refused && dg.btn === "15px 600",
+     `extensions/diagrams: <tc-bloch> reads on a simulator handed to it (${dg.sim.calls} calls, the same numbers, step ${dg.sim.step} kept), on its own again when it is taken away, and refuses one that is not a function; its step buttons are ${dg.btn}`);
   ok(dg.drawn === 31 && dg.bad.length === 0 && dg.refused.length === 1 && /^Line 4: fall is a decay, and a decay goes down/.test(dg.refused[0]),
      `extensions/diagrams: all ${dg.drawn} starters of the five kinds draw legal${dg.bad.length ? ` (not: ${dg.bad.join(", ")})` : ""}; a decay that goes up is refused: "${(dg.refused[0] ?? "").slice(0, 60)}"`);
   ok(dg.phase && dg.slid && dg.before !== dg.after && dg.last > 0 && dg.back === dg.last - 1 && dg.kept === dg.back && dg.painted && /^Niveles/.test(dg.es.h) && /^Línea 4/.test(dg.es.said) && dg.es.lang === "es" && /^Diagrams/.test(dg.title) && !dg.wide,

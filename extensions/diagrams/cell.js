@@ -65,7 +65,7 @@ code, .dg-num { font-family: var(--mono, "IBM Plex Mono", ui-monospace, monospac
 .dg-title { margin: 0 0 6px; font-weight: 600; color: var(--ink, #14181f); }
 .dg-remark { margin: 6px 0 0; }
 .dg-problems { margin: 10px 0 0; padding: 10px 12px; list-style: none; display: grid; gap: 4px; border: 2px solid var(--alert, #b3261e); border-radius: 8px; }
-.btn { min-height: 44px; padding: 6px 14px; border: 1.5px solid var(--ink, #14181f); border-radius: 6px; background: var(--ink, #14181f); color: var(--sheet, #fff); font: 600 15px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.btn { min-height: 44px; padding: 6px 14px; border: 1.5px solid var(--ink, #14181f); border-radius: 6px; background: var(--ink, #14181f); color: var(--sheet, #fff); font-weight: 600; font-size: 15px; line-height: 1.2; font-family: inherit; cursor: pointer; }
 .btn.quiet { background: none; color: var(--ink, #14181f); border-color: var(--line, #b8bfcc); }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--c3, #e0a800); outline-offset: 2px; }
