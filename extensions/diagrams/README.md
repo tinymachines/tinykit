@@ -145,6 +145,10 @@ can draw their pictures with no browser. Each move is proved picture for picture
   labels were placed (`pictures-ahead.json`, `labels-placed`). A label with nothing in its way stays where it was.
   One that crossed a level line moves along its arrow or beside it. That changed two pictures: hydrogen's Balmer-beta
   label had crossed the n = 3 line, and helium's two labels had crossed the 2³S and 2¹S lines.
+- **spacetime** (20 Nov). All seven pictures matched the fixture except for one mend (`clip-mended`). The port had
+  made the clip as an HTML element, written back as `<clippath>`, and named it with an attribute SVG does not read, so
+  nothing was ever clipped. It is now an SVG `clipPath`, named by `clip-path`. Those two lines are the whole
+  difference, checked for all seven texts when the change was written. It doesn't show on a page.
 
 ## Serving
 
