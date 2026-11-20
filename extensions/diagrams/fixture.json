@@ -1,7 +1,7 @@
 {
  "from": "https://mathematics.tinymachines.ai",
  "commit": null,
- "taken": "2026-11-19",
+ "taken": "2026-11-20",
  "entries": [
   {
    "kind": "levels",
@@ -687,11 +687,11 @@
   {
    "kind": "levels",
    "id": "nucleus",
-   "text": "A neutron alone, and one inside carbon\npev   0           proton, electron, antineutrino\nn     782 keV     free neutron\nC12   0           carbon-12\nN12   17.338 MeV  nitrogen-12, a neutron made a proton\nbeta    n ~> pev\ninside  C12 x> N12\n# the free neutron is 782 keV above what it decays to, so it decays, in about 15 minutes\n# inside carbon the same step would cost 17.3 MeV, so it never happens",
+   "text": "A neutron alone, and one inside carbon\npev   0           proton, electron, antineutrino\nn     782 keV     free neutron\nC12   0           carbon-12\nN12   17.338 MeV  nitrogen-12, a neutron made a proton\nbeta    n ~> pev  no-photon\ninside  C12 x> N12  no-photon\n# the free neutron is 782 keV above what it decays to, so it decays, in about 15 minutes\n# inside carbon the same step would cost 17.3 MeV, so it never happens",
    "answer": {
     "kind": "levels",
     "title": "A neutron alone, and one inside carbon",
-    "ok": true,
+    "ok": false,
     "scale": "broken",
     "states": [
      {
@@ -727,46 +727,24 @@
       "numbers": {}
      }
     ],
-    "transitions": [
-     {
-      "name": "beta",
-      "line": 6,
-      "from": "n",
-      "to": "pev",
-      "arrow": "decay",
-      "strength": null,
-      "two_photon": false,
-      "detuning_ev": null,
-      "detuning": null,
-      "energy_ev": 782000,
-      "frequency_hz": 189086758731040600000,
-      "wavelength_m": 1.5854756832890062e-12,
-      "breaks": null,
-      "drawn_forbidden": false
-     },
-     {
-      "name": "inside",
-      "line": 7,
-      "from": "C12",
-      "to": "N12",
-      "arrow": "forbidden",
-      "strength": null,
-      "two_photon": false,
-      "detuning_ev": null,
-      "detuning": null,
-      "energy_ev": 17338000,
-      "frequency_hz": 4.1923097479268307e+21,
-      "wavelength_m": 7.15100925327029e-14,
-      "breaks": null,
-      "drawn_forbidden": true
-     }
-    ],
+    "transitions": [],
     "pairs": [],
     "remarks": [
      "the free neutron is 782 keV above what it decays to, so it decays, in about 15 minutes",
      "inside carbon the same step would cost 17.3 MeV, so it never happens"
     ],
-    "problems": []
+    "problems": [
+     {
+      "line": 6,
+      "code": "word",
+      "text": "Line 6: a transition does not take no-photon. After its second state it takes strong, weak, detuned 10 MHz or two-photon."
+     },
+     {
+      "line": 7,
+      "code": "word",
+      "text": "Line 7: a transition does not take no-photon. After its second state it takes strong, weak, detuned 10 MHz or two-photon."
+     }
+    ]
    }
   },
   {
@@ -950,6 +928,84 @@
       "line": 4,
       "code": "rule.l",
       "text": "Line 4: jump is forbidden for one photon: l goes from 0 to 0, and one photon changes l by one."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "levels",
+   "id": "no-photon-rules",
+   "text": "Knocked up, not by light\n1s  0          n=1 l=0\n2s  10.2 eV   n=2 l=0\n3p  12.09 eV  n=3 l=1\nknock  1s -> 2s  no-photon\nprobe  1s -> 3p\nbump   2s -> 3p  no-photon",
+   "answer": {
+    "kind": "levels",
+    "title": "Knocked up, not by light",
+    "ok": false,
+    "scale": "broken",
+    "states": [
+     {
+      "name": "1s",
+      "line": 2,
+      "energy_ev": 0,
+      "given": "0",
+      "label": "",
+      "numbers": {
+       "n": "1",
+       "l": "0"
+      }
+     },
+     {
+      "name": "2s",
+      "line": 3,
+      "energy_ev": 10.2,
+      "given": "10.2 eV",
+      "label": "",
+      "numbers": {
+       "n": "2",
+       "l": "0"
+      }
+     },
+     {
+      "name": "3p",
+      "line": 4,
+      "energy_ev": 12.09,
+      "given": "12.09 eV",
+      "label": "",
+      "numbers": {
+       "n": "3",
+       "l": "1"
+      }
+     }
+    ],
+    "transitions": [
+     {
+      "name": "probe",
+      "line": 6,
+      "from": "1s",
+      "to": "3p",
+      "arrow": "drive",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 12.09,
+      "frequency_hz": 2923348993680666,
+      "wavelength_m": 1.025510326163774e-7,
+      "breaks": null,
+      "drawn_forbidden": false
+     }
+    ],
+    "pairs": [],
+    "remarks": [],
+    "problems": [
+     {
+      "line": 5,
+      "code": "word",
+      "text": "Line 5: a transition does not take no-photon. After its second state it takes strong, weak, detuned 10 MHz or two-photon."
+     },
+     {
+      "line": 7,
+      "code": "word",
+      "text": "Line 7: a transition does not take no-photon. After its second state it takes strong, weak, detuned 10 MHz or two-photon."
      }
     ]
    }

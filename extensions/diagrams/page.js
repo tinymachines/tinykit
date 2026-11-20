@@ -1,6 +1,7 @@
 // The specimen sheet (tinykit #15): every kind with every starter, the text beside the drawing to edit, in English,
 // Spanish or Japanese and in a light or a dark theme. At load it reads every answer in fixture.json again with the
-// extension's readings and says whether they all held to mathematics' API.
+// extension's readings and says whether they all held to mathematics' API, or to ahead.json's answer where TinyKit has
+// changed a reading first (README, "A reading changed here first").
 import "./all.js";
 import { STARTERS, words } from "./cell.js";
 import { hold } from "./hold.js";
@@ -17,18 +18,21 @@ const OWN = {
   en: { blochHere: "On this page the gates run on a one-qubit port of mathematics' api/quantum.py, not on its engine; the line at the top holds its numbers to mathematics' API.",
     eyebrow: "TinyKit extension · diagram cells", language: "language", theme: "theme", paper: "paper", night: "night",
     held: "{held} of {n} answers read here match mathematics' API, every number and every refusal's words (taken {taken}).",
-    failed: "{bad} of {n} answers read here differ from mathematics' API (taken {taken}). The first: {first}.",
-    source: "Ported from tinymachines/mathematics at 043fb4f: its readings, drawings, starters and words. Until tinykit #15's switch is agreed, mathematics' copy is the source of truth; the line above holds this one to it." },
+    ahead: "{held} of {n} answers read here match mathematics' API, every number and every refusal's words (taken {taken}); {ahead} changed here first match TinyKit's own answers until mathematics follows ({what}).",
+    failed: "{bad} of {n} answers read here differ from mathematics' API or from TinyKit's own (taken {taken}). The first: {first}.",
+    source: "Ported from tinymachines/mathematics at 043fb4f: its readings, drawings, starters and words. Mathematics now imports this copy (20 Nov); its API answers the same from Python, and the line above holds the two together." },
   es: { blochHere: "En esta página las puertas corren en una versión de un qubit de api/quantum.py de mathematics, no en su motor; la línea de arriba sujeta sus números a la API de mathematics.",
     eyebrow: "Extensión de TinyKit · celdas de diagramas", language: "idioma", theme: "tema", paper: "papel", night: "noche",
     held: "{held} de {n} respuestas leídas aquí coinciden con la API de mathematics, cada número y las palabras de cada rechazo (tomadas el {taken}).",
-    failed: "{bad} de {n} respuestas leídas aquí difieren de la API de mathematics (tomadas el {taken}). La primera: {first}.",
-    source: "Traído de tinymachines/mathematics en 043fb4f: sus lecturas, dibujos, ejemplos y palabras. Hasta que se acuerde el cambio de tinykit #15, la copia de mathematics es la de referencia; la línea de arriba sujeta esta a ella." },
+    ahead: "{held} de {n} respuestas leídas aquí coinciden con la API de mathematics, cada número y las palabras de cada rechazo (tomadas el {taken}); {ahead} cambiadas aquí primero coinciden con las respuestas propias de TinyKit hasta que mathematics las siga ({what}).",
+    failed: "{bad} de {n} respuestas leídas aquí difieren de la API de mathematics o de las propias de TinyKit (tomadas el {taken}). La primera: {first}.",
+    source: "Traído de tinymachines/mathematics en 043fb4f: sus lecturas, dibujos, ejemplos y palabras. Mathematics importa ahora esta copia (20 de nov.); su API responde lo mismo desde Python, y la línea de arriba sujeta las dos." },
   ja: { blochHere: "このページでは、ゲートは mathematics のエンジンではなく、その api/quantum.py を 1 量子ビット分移植したもので計算します。上の行がその数値を mathematics の API に合わせています。",
     eyebrow: "TinyKit 拡張 · 図のセル", language: "言語", theme: "テーマ", paper: "紙", night: "夜",
     held: "ここで読んだ答え {n} 件中 {held} 件が mathematics の API と一致しました。すべての数値と、拒否の文言も同じです({taken} 取得)。",
-    failed: "ここで読んだ答え {n} 件中 {bad} 件が mathematics の API と異なります({taken} 取得)。最初のもの: {first}。",
-    source: "tinymachines/mathematics の 043fb4f から移植しました。読み取り、描画、例、文言を含みます。tinykit #15 の切り替えが決まるまでは mathematics のものが基準で、上の行がこのコピーをそれに合わせています。" },
+    ahead: "ここで読んだ答え {n} 件中 {held} 件が mathematics の API と一致しました。すべての数値と、拒否の文言も同じです({taken} 取得)。ここで先に変えた {ahead} 件は、mathematics が追いつくまで TinyKit 自身の答えと一致しています({what})。",
+    failed: "ここで読んだ答え {n} 件中 {bad} 件が mathematics の API か TinyKit 自身の答えと異なります({taken} 取得)。最初のもの: {first}。",
+    source: "tinymachines/mathematics の 043fb4f から移植しました。読み取り、描画、例、文言を含みます。mathematics は今このコピーを読み込んでいます(11 月 20 日から)。その API は Python で同じ答えを返し、上の行が両者を合わせています。" },
 };
 const own = (lang, key, data = {}) => (OWN[lang]?.[key] ?? OWN.en[key]).replace(/\{(\w+)\}/g, (m, k) => String(data[k] ?? ""));
 const $ = (s, el = document) => el.querySelector(s);
@@ -119,17 +123,19 @@ say();
 
 // every answer in the fixture read again here, held to mathematics' API
 try {
-  const fixture = await (await fetch("fixture.json")).json();
+  const [fixture, ahead] = await Promise.all(["fixture.json", "ahead.json"].map(async (f) => (await fetch(f)).json()));
   const said = (kind, p) => words("en", `${kind}.p.${p.code}`, p.data);
-  const r = hold(fixture, READERS, said), n = fixture.entries.length;
-  window.diagrams = { held: r.held, entries: n, failed: r.failed, taken: fixture.taken };
+  const r = hold(fixture, READERS, said, ahead, STARTERS), n = r.entries;
+  // what is ahead, by kind: "levels no-photon" (the word the change adds, as its entry says it)
+  const what = ahead.changes.map((c) => `${c.kind} ${c.name}`).join(", ");
+  window.diagrams = { held: r.held, ahead: r.ahead, entries: n, failed: r.failed, taken: fixture.taken, changes: ahead.changes.map((c) => c.kind) };
   heldNote = () => {
     const box = $("#held");
     box.dataset.state = r.failed.length ? "failed" : "held";
     const f = r.failed[0];
     box.textContent = r.failed.length
-      ? own(lang, "failed", { bad: n - r.held, n, taken: fixture.taken, first: `${f.kind} ${f.id} ${f.path}: ${f.want} / ${f.got}` })
-      : own(lang, "held", { held: r.held, n, taken: fixture.taken });
+      ? own(lang, "failed", { bad: n - r.held - r.ahead, n, taken: fixture.taken, first: `${f.kind} ${f.id} ${f.path}: ${f.want} / ${f.got}` })
+      : own(lang, r.ahead ? "ahead" : "held", { held: r.held, ahead: r.ahead, n, taken: fixture.taken, what });
   };
   heldNote();
 } catch (e) {

@@ -96,8 +96,8 @@ export default {
         "n     782 keV     free neutron",
         "C12   0           carbon-12",
         "N12   17.338 MeV  nitrogen-12, a neutron made a proton",
-        "beta    n ~> pev",
-        "inside  C12 x> N12",
+        "beta    n ~> pev  no-photon",
+        "inside  C12 x> N12  no-photon",
         "# the free neutron is 782 keV above what it decays to, so it decays, in about 15 minutes",
         "# inside carbon the same step would cost 17.3 MeV, so it never happens"
       ]

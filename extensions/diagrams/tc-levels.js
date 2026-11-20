@@ -1,7 +1,8 @@
 // <tc-levels> (tinykit #15): energy levels and the transitions between them, drawn from text. Ported from
 // tinymachines/mathematics' src/diagrams/LevelsOut.tsx at 043fb4f, from React to plain DOM: the levels as lines, the
-// transitions as arrows, each photon's wavelength on its arrow and in the list under it, the two-photon resonance of a
-// pair that shares an upper state, and every problem in words with its line. The reading is ./read/levels.js.
+// transitions as arrows, each photon's wavelength on its arrow and in the list under it (a no-photon step's energy
+// alone), the two-photon resonance of a pair that shares an upper state, and every problem in words with its line.
+// The reading is ./read/levels.js.
 import { h, Fragment, words, DiagramCell, define } from "./cell.js";
 import { readLevels, panels, si } from "./read/levels.js";
 
@@ -12,11 +13,11 @@ const W = 360, X0 = 74, X1 = 266, TOP = 26, FOOT = 22;
 const CH = 7.3;
 /** a problem in the reader's words (the API says the same in English, from the same copy) */
 const problemText = (t, p) => t(`dg.levels.p.${p.code}`, p.data);
-const photon = (tr) => (tr.wavelength_m !== null ? si(tr.wavelength_m, "m") : tr.frequency_hz !== null ? si(tr.frequency_hz, "Hz") : "");
+const photon = (tr) => (tr.no_photon ? si(tr.energy_ev, "eV") : tr.wavelength_m !== null ? si(tr.wavelength_m, "m") : tr.frequency_hz !== null ? si(tr.frequency_hz, "Hz") : "");
 function LevelsOut(d) {
   const ps = (panels(d));
   const said = d.problems.map((p) => ({ line: p.line, code: p.code, text: problemText(t, p) }));
-  const how = (tr) => [t(`dg.levels.arrow.${tr.drawn_forbidden && tr.arrow !== "coherence" ? "forbidden" : tr.arrow}`), tr.two_photon ? t("dg.levels.twoPhoton") : "", tr.detuning ? t("dg.levels.detuned", { d: tr.detuning }) : ""].filter(Boolean).join(", ");
+  const how = (tr) => [t(`dg.levels.arrow.${tr.drawn_forbidden && tr.arrow !== "coherence" ? "forbidden" : tr.arrow}`), tr.two_photon ? t("dg.levels.twoPhoton") : "", tr.no_photon ? t("dg.levels.noPhoton") : "", tr.detuning ? t("dg.levels.detuned", { d: tr.detuning }) : ""].filter(Boolean).join(", ");
   const drawn = d.transitions.filter((tr) => tr.energy_ev !== null);
   const label = t("dg.levels.figure", {
     title: d.title,
@@ -33,7 +34,8 @@ function LevelsOut(d) {
       t("dg.levels.row", { between: `${tr.from} ${tr.arrow === "coherence" ? "↔" : "→"} ${tr.to}`, how: how(tr) }),
       ":",
       " ",
-      h("span", { className: "dg-num" },
+      // a no-photon step: its energy alone (the row's words already say no photon)
+      tr.no_photon ? h("span", { className: "dg-num" }, si(tr.energy_ev, "eV")) : h("span", { className: "dg-num" },
         si(tr.energy_ev, "eV"),
         " \u00B7 ",
         si(tr.frequency_hz, "Hz"),
@@ -105,10 +107,10 @@ function LevelPanel({ d, p }) {
     trs.map((tr, i) => h(Arrow, { key: `l${i}`, tr: tr, ...ends[i], part: "label" }))));
 }
 /** What an arrow says: its photon by wavelength, or by frequency for microwaves and radio (longer than a millimetre)
-*  and a coherence; the whole label along a long arrow, the number alone along a shorter one, and none along it (the
+*  and a coherence, or the energy alone for a step with no photon; the whole label along a long arrow, the number alone along a shorter one, and none along it (the
 *  number goes beside) when even that is longer than the arrow. */
 function fitLabel(tr, length) {
-  const value = tr.arrow === "coherence" || (tr.wavelength_m ?? 0) > 1e-3 ? si(tr.frequency_hz, "Hz") : tr.wavelength_m !== null ? si(tr.wavelength_m, "m") : "";
+  const value = tr.no_photon ? si(tr.energy_ev, "eV") : tr.arrow === "coherence" || (tr.wavelength_m ?? 0) > 1e-3 ? si(tr.frequency_hz, "Hz") : tr.wavelength_m !== null ? si(tr.wavelength_m, "m") : "";
   const room = length - 10 - (tr.detuning ? 12 : 2), full = value ? `${tr.name} · ${value}` : tr.name;
   return { value, along: full.length * CH <= room ? full : value && value.length * CH <= room ? value : null };
 }

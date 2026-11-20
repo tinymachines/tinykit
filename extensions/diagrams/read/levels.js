@@ -1,6 +1,7 @@
 // Ported from tinymachines/mathematics, src/diagrams/levels.ts at 043fb4f (tinykit #15): the types taken out, the comments
-// kept. Until the switch in tinykit #15 is agreed, mathematics' copy is the source of truth and this one follows it;
-// extensions/diagrams/fixture.json, taken from mathematics' API, holds the two to each other in TinyKit's check.
+// kept. Since mathematics switched (20 Nov, its issue 9) this is the one browser copy and mathematics imports it;
+// extensions/diagrams/fixture.json, taken from mathematics' API, holds it to api/levels.py in TinyKit's check, and
+// ahead.json holds what changed here first (no-photon, 20 Nov) until api/levels.py follows.
 //
 // The levels cell (docs/diagrams.md, section 1; issue 8): energy levels and the transitions between them, read from
 // text. This works every number out for the page; api/levels.py does the same for /api/v1/diagrams/levels, line for
@@ -9,7 +10,8 @@
 //   Slow light in sodium            the first line is the title
 //   A  0          ground, F = 1     a state: name, energy and unit, then words, then n= l= j= f= m= s= if known
 //   E  589 nm     excited, 3P       nm: the photon that reaches it from the lowest state
-//   probe    A -> E                 a transition: name, state, arrow, state, then strong, weak, detuned 10 MHz, two-photon
+//   probe    A -> E                 a transition: name, state, arrow, state, then strong, weak, detuned 10 MHz, two-photon,
+//                                   no-photon (not made by light: its energy alone, no frequency or wavelength)
 //   decay    E ~> A                 -> driven by light, ~> spontaneous decay, x> forbidden, <> a coherence (no photon)
 //   # a remark                      scale linear, scale log or scale broken (the default) on a line of its own
 //
@@ -159,7 +161,7 @@ export function readLevels(text) {
   const byName = new Map(out.states.map((x) => [x.name, x]));
   for (const r of rawT) {
     const t = { name: r.name, line: r.line, from: r.from, to: r.to, arrow: r.arrow, strength: null, two_photon: false, detuning_ev: null, detuning: null,
-      energy_ev: null, frequency_hz: null, wavelength_m: null, breaks: null, drawn_forbidden: r.arrow === "forbidden" };
+      no_photon: false, energy_ev: null, frequency_hz: null, wavelength_m: null, breaks: null, drawn_forbidden: r.arrow === "forbidden" };
     let bad = false;
     for (let k = 0; k < r.words.length; k++) {
       const w = r.words[k];
@@ -167,6 +169,8 @@ export function readLevels(text) {
         t.strength = w;
       else if (w === "two-photon")
         t.two_photon = true;
+      else if (w === "no-photon")
+        t.no_photon = true;
       else if (w === "detuned") {
         const a = amount(r.words, k + 1);
         if (!a || a.unit === null || a.unit === "nm") {
@@ -202,13 +206,15 @@ export function readLevels(text) {
     const gap = Math.abs(b.energy_ev - a.energy_ev);
     const e = r.arrow === "coherence" ? gap : gap + (t.detuning_ev ?? 0);
     t.energy_ev = e;
-    t.frequency_hz = e / H_EV;
-    t.wavelength_m = r.arrow !== "coherence" && e > 0 ? HC / e : null;
+    // a step not made by light (a beta decay, a collision) has its energy alone: no photon, so no frequency or wavelength
+    t.frequency_hz = t.no_photon ? null : e / H_EV;
+    t.wavelength_m = !t.no_photon && r.arrow !== "coherence" && e > 0 ? HC / e : null;
     if (r.arrow === "decay" && !(b.energy_ev < a.energy_ev)) {
       say(r.line, "up", { name: r.name, from: r.from, to: r.to });
       t.drawn_forbidden = true;
     }
-    if (r.arrow !== "coherence") {
+    // the dipole rules are a photon's: a step with none claims nothing (breaks stays null)
+    if (r.arrow !== "coherence" && !t.no_photon) {
       t.breaks = broken(a, b, t.two_photon);
       if (t.breaks && r.arrow !== "forbidden") {
         say(r.line, `rule.${t.breaks.rule}`, { name: r.name, a: t.breaks.a, b: t.breaks.b });
@@ -219,8 +225,8 @@ export function readLevels(text) {
     }
     out.transitions.push(t);
   }
-  // driven transitions sharing an upper state: their photons differ by the two-photon resonance
-  const driven = out.transitions.filter((t) => t.arrow === "drive" && !t.drawn_forbidden && t.energy_ev !== null);
+  // driven transitions sharing an upper state: their photons differ by the two-photon resonance (no photon, no pair)
+  const driven = out.transitions.filter((t) => t.arrow === "drive" && !t.drawn_forbidden && !t.no_photon && t.energy_ev !== null);
   const upper = (t) => { const a = byName.get(t.from), b = byName.get(t.to); return a.energy_ev > b.energy_ev ? a : b; };
   const lower = (t) => (upper(t).name === t.from ? t.to : t.from);
   for (let i = 0; i < driven.length; i++) {

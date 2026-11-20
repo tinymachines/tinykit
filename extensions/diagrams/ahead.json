@@ -1,0 +1,271 @@
+{
+ "rule": "Answers TinyKit gives before mathematics' API does (README, 'A reading changed here first'). The check holds each entry here to its answer, every other fixture entry to mathematics' with an added field set aside where it has its usual value. scripts/diagrams-fixture.ts --ahead writes the answers from TinyKit's readings; taking the fixture again drops what mathematics answers the same.",
+ "changes": [
+  {
+   "kind": "levels",
+   "name": "no-photon",
+   "what": "The word no-photon after a transition's target: the step is not made by light. Its answer has no_photon true, its energy_ev, and null for frequency_hz and wavelength_m. Every transition carries no_photon, false unless the word is given. A no-photon step is not tried against the dipole rules (breaks stays null, no rule or allowed problem) and makes no two-photon pair; a decay that goes up is still refused. The neutron starter's two steps take the word. The refusal of an unknown word now lists no-photon among the words a transition takes (dg.levels.p.word, en, es and ja).",
+   "spec": "mathematics docs/diagrams.md, section 1, at 287e78e",
+   "awaits": "mathematics' api/levels.py, to give the same answers; then this repo's fixture is taken again",
+   "added": [
+    {
+     "in": "transitions",
+     "field": "no_photon",
+     "usual": false
+    }
+   ],
+   "entries": [
+    {
+     "id": "nucleus",
+     "text": "A neutron alone, and one inside carbon\npev   0           proton, electron, antineutrino\nn     782 keV     free neutron\nC12   0           carbon-12\nN12   17.338 MeV  nitrogen-12, a neutron made a proton\nbeta    n ~> pev  no-photon\ninside  C12 x> N12  no-photon\n# the free neutron is 782 keV above what it decays to, so it decays, in about 15 minutes\n# inside carbon the same step would cost 17.3 MeV, so it never happens",
+     "answer": {
+      "kind": "levels",
+      "title": "A neutron alone, and one inside carbon",
+      "ok": true,
+      "scale": "broken",
+      "states": [
+       {
+        "name": "pev",
+        "line": 2,
+        "energy_ev": 0,
+        "given": "0",
+        "label": "proton, electron, antineutrino",
+        "numbers": {}
+       },
+       {
+        "name": "n",
+        "line": 3,
+        "energy_ev": 782000,
+        "given": "782 keV",
+        "label": "free neutron",
+        "numbers": {}
+       },
+       {
+        "name": "C12",
+        "line": 4,
+        "energy_ev": 0,
+        "given": "0",
+        "label": "carbon-12",
+        "numbers": {}
+       },
+       {
+        "name": "N12",
+        "line": 5,
+        "energy_ev": 17338000,
+        "given": "17.338 MeV",
+        "label": "nitrogen-12, a neutron made a proton",
+        "numbers": {}
+       }
+      ],
+      "transitions": [
+       {
+        "name": "beta",
+        "line": 6,
+        "from": "n",
+        "to": "pev",
+        "arrow": "decay",
+        "strength": null,
+        "two_photon": false,
+        "detuning_ev": null,
+        "detuning": null,
+        "no_photon": true,
+        "energy_ev": 782000,
+        "frequency_hz": null,
+        "wavelength_m": null,
+        "breaks": null,
+        "drawn_forbidden": false
+       },
+       {
+        "name": "inside",
+        "line": 7,
+        "from": "C12",
+        "to": "N12",
+        "arrow": "forbidden",
+        "strength": null,
+        "two_photon": false,
+        "detuning_ev": null,
+        "detuning": null,
+        "no_photon": true,
+        "energy_ev": 17338000,
+        "frequency_hz": null,
+        "wavelength_m": null,
+        "breaks": null,
+        "drawn_forbidden": true
+       }
+      ],
+      "pairs": [],
+      "remarks": [
+       "the free neutron is 782 keV above what it decays to, so it decays, in about 15 minutes",
+       "inside carbon the same step would cost 17.3 MeV, so it never happens"
+      ],
+      "problems": []
+     }
+    },
+    {
+     "id": "no-photon-rules",
+     "text": "Knocked up, not by light\n1s  0          n=1 l=0\n2s  10.2 eV   n=2 l=0\n3p  12.09 eV  n=3 l=1\nknock  1s -> 2s  no-photon\nprobe  1s -> 3p\nbump   2s -> 3p  no-photon",
+     "answer": {
+      "kind": "levels",
+      "title": "Knocked up, not by light",
+      "ok": true,
+      "scale": "broken",
+      "states": [
+       {
+        "name": "1s",
+        "line": 2,
+        "energy_ev": 0,
+        "given": "0",
+        "label": "",
+        "numbers": {
+         "n": "1",
+         "l": "0"
+        }
+       },
+       {
+        "name": "2s",
+        "line": 3,
+        "energy_ev": 10.2,
+        "given": "10.2 eV",
+        "label": "",
+        "numbers": {
+         "n": "2",
+         "l": "0"
+        }
+       },
+       {
+        "name": "3p",
+        "line": 4,
+        "energy_ev": 12.09,
+        "given": "12.09 eV",
+        "label": "",
+        "numbers": {
+         "n": "3",
+         "l": "1"
+        }
+       }
+      ],
+      "transitions": [
+       {
+        "name": "knock",
+        "line": 5,
+        "from": "1s",
+        "to": "2s",
+        "arrow": "drive",
+        "strength": null,
+        "two_photon": false,
+        "detuning_ev": null,
+        "detuning": null,
+        "no_photon": true,
+        "energy_ev": 10.2,
+        "frequency_hz": null,
+        "wavelength_m": null,
+        "breaks": null,
+        "drawn_forbidden": false
+       },
+       {
+        "name": "probe",
+        "line": 6,
+        "from": "1s",
+        "to": "3p",
+        "arrow": "drive",
+        "strength": null,
+        "two_photon": false,
+        "detuning_ev": null,
+        "detuning": null,
+        "no_photon": false,
+        "energy_ev": 12.09,
+        "frequency_hz": 2923348993680666,
+        "wavelength_m": 1.025510326163774e-7,
+        "breaks": null,
+        "drawn_forbidden": false
+       },
+       {
+        "name": "bump",
+        "line": 7,
+        "from": "2s",
+        "to": "3p",
+        "arrow": "drive",
+        "strength": null,
+        "two_photon": false,
+        "detuning_ev": null,
+        "detuning": null,
+        "no_photon": true,
+        "energy_ev": 1.8900000000000006,
+        "frequency_hz": null,
+        "wavelength_m": null,
+        "breaks": null,
+        "drawn_forbidden": false
+       }
+      ],
+      "pairs": [],
+      "remarks": [],
+      "problems": []
+     }
+    },
+    {
+     "id": "broken-names",
+     "text": "Missing and doubled\nA  0  ground\nA  1 eV  again\nB  3\nprobe  A -> C\nlight  A -> A loud",
+     "answer": {
+      "kind": "levels",
+      "title": "Missing and doubled",
+      "ok": false,
+      "scale": "broken",
+      "states": [
+       {
+        "name": "A",
+        "line": 2,
+        "energy_ev": 0,
+        "given": "0",
+        "label": "ground",
+        "numbers": {}
+       }
+      ],
+      "transitions": [
+       {
+        "name": "probe",
+        "line": 5,
+        "from": "A",
+        "to": "C",
+        "arrow": "drive",
+        "strength": null,
+        "two_photon": false,
+        "detuning_ev": null,
+        "detuning": null,
+        "no_photon": false,
+        "energy_ev": null,
+        "frequency_hz": null,
+        "wavelength_m": null,
+        "breaks": null,
+        "drawn_forbidden": false
+       }
+      ],
+      "pairs": [],
+      "remarks": [],
+      "problems": [
+       {
+        "line": 3,
+        "code": "twice",
+        "text": "Line 3: there is already a state called A, on line 2."
+       },
+       {
+        "line": 4,
+        "code": "unit",
+        "text": "Line 4: 3 needs a unit: eV, meV, keV, MeV, GHz, MHz, cm-1, or nm for the photon from the lowest state."
+       },
+       {
+        "line": 5,
+        "code": "nostate",
+        "text": "Line 5: no state called C."
+       },
+       {
+        "line": 6,
+        "code": "word",
+        "text": "Line 6: a transition does not take loud. After its second state it takes strong, weak, detuned 10 MHz, two-photon or no-photon."
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

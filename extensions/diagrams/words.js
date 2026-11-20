@@ -14,7 +14,7 @@ export default {
   "levels": {
    "title": "Energy levels",
    "lede": "Levels as lines, transitions as arrows: driven by light (->), a decay (~>), forbidden (x>), or a coherence with no photon (<>). Each photon's energy, frequency and wavelength are worked out from its two levels, and where both states carry quantum numbers the electric dipole rules are checked.",
-   "syntax": "A title, then a line for each state: its name, its energy and unit, words, then n= l= j= f= m= s= if known. Units are eV, meV, keV, MeV, GHz, MHz and cm-1, or nm for the photon that reaches it from the lowest state. Then a line for each transition: its name, a state, an arrow and a state, then strong, weak, detuned 10 MHz or two-photon. scale linear or scale log on a line of its own changes the ruler; # starts a remark.",
+   "syntax": "A title, then a line for each state: its name, its energy and unit, words, then n= l= j= f= m= s= if known. Units are eV, meV, keV, MeV, GHz, MHz and cm-1, or nm for the photon that reaches it from the lowest state. Then a line for each transition: its name, a state, an arrow and a state, then strong, weak, detuned 10 MHz, two-photon, or no-photon for a step not made by light (its energy alone). scale linear or scale log on a line of its own changes the ruler; # starts a remark.",
    "s": {
     "two-level": "Two levels and one photon",
     "hydrogen": "Hydrogen, n = 1 to 4",
@@ -59,7 +59,7 @@ export default {
     "number": "Line {line}: {token} is not a quantum number. Write n=2, l=1, j=3/2, f=2, m=-1 or s=1.",
     "wavelength": "Line {line}: a wavelength is more than 0 nm.",
     "detuned": "Line {line}: detuned takes an energy or a frequency, as detuned 10 MHz.",
-    "word": "Line {line}: a transition does not take {word}. After its second state it takes strong, weak, detuned 10 MHz or two-photon.",
+    "word": "Line {line}: a transition does not take {word}. After its second state it takes strong, weak, detuned 10 MHz, two-photon or no-photon.",
     "nostate": "Line {line}: no state called {name}.",
     "same": "Line {line}: a transition joins two different states, and this one starts and ends at {name}.",
     "up": "Line {line}: {name} is a decay, and a decay goes down, but {to} is not below {from}.",
@@ -267,7 +267,7 @@ export default {
   "levels": {
    "title": "Niveles de energía",
    "lede": "Los niveles como líneas y las transiciones como flechas: impulsada por luz (->), una desintegración (~>), prohibida (x>) o una coherencia sin fotón (<>). La energía, la frecuencia y la longitud de onda de cada fotón se calculan a partir de sus dos niveles, y donde los dos estados llevan números cuánticos se comprueban las reglas del dipolo eléctrico.",
-   "syntax": "Un título y luego una línea por estado: su nombre, su energía y unidad, palabras y después n= l= j= f= m= s= si se conocen. Las unidades son eV, meV, keV, MeV, GHz, MHz y cm-1, o nm para el fotón que llega a él desde el estado más bajo. Luego una línea por transición: su nombre, un estado, una flecha y un estado, y después strong, weak, detuned 10 MHz o two-photon. scale linear o scale log en una línea propia cambia la regla; # empieza un comentario.",
+   "syntax": "Un título y luego una línea por estado: su nombre, su energía y unidad, palabras y después n= l= j= f= m= s= si se conocen. Las unidades son eV, meV, keV, MeV, GHz, MHz y cm-1, o nm para el fotón que llega a él desde el estado más bajo. Luego una línea por transición: su nombre, un estado, una flecha y un estado, y después strong, weak, detuned 10 MHz, two-photon, o no-photon para un paso que no hace la luz (solo su energía). scale linear o scale log en una línea propia cambia la regla; # empieza un comentario.",
    "s": {
     "two-level": "Dos niveles y un fotón",
     "hydrogen": "Hidrógeno, n = 1 a 4",
@@ -312,7 +312,7 @@ export default {
     "number": "Línea {line}: {token} no es un número cuántico. Escribe n=2, l=1, j=3/2, f=2, m=-1 o s=1.",
     "wavelength": "Línea {line}: una longitud de onda es mayor que 0 nm.",
     "detuned": "Línea {line}: detuned lleva una energía o una frecuencia, como detuned 10 MHz.",
-    "word": "Línea {line}: una transición no lleva {word}. Después de su segundo estado lleva strong, weak, detuned 10 MHz o two-photon.",
+    "word": "Línea {line}: una transición no lleva {word}. Después de su segundo estado lleva strong, weak, detuned 10 MHz, two-photon o no-photon.",
     "nostate": "Línea {line}: no hay ningún estado llamado {name}.",
     "same": "Línea {line}: una transición une dos estados distintos, y esta empieza y acaba en {name}.",
     "up": "Línea {line}: {name} es una desintegración, y una desintegración baja, pero {to} no está por debajo de {from}.",
@@ -520,7 +520,7 @@ export default {
   "levels": {
    "title": "エネルギー準位",
    "lede": "準位は線、遷移は矢印です。光で駆動（->）、崩壊（~>）、禁制（x>）、光子のないコヒーレンス（<>）。光子のエネルギー、振動数、波長は二つの準位から計算し、両方の状態に量子数があるときは電気双極子の選択則を確かめます。",
-   "syntax": "一行目に題名、そのあと状態ごとに一行：名前、エネルギーと単位、説明、わかれば n= l= j= f= m= s=。単位は eV、meV、keV、MeV、GHz、MHz、cm-1、または最も低い状態からその状態に届く光子の nm。遷移ごとに一行：名前、状態、矢印、状態、そのあと strong、weak、detuned 10 MHz、two-photon。scale linear か scale log を一行で書くと目盛りが変わります。# で始まる行は注釈です。",
+   "syntax": "一行目に題名、そのあと状態ごとに一行：名前、エネルギーと単位、説明、わかれば n= l= j= f= m= s=。単位は eV、meV、keV、MeV、GHz、MHz、cm-1、または最も低い状態からその状態に届く光子の nm。遷移ごとに一行：名前、状態、矢印、状態、そのあと strong、weak、detuned 10 MHz、two-photon、光によらない段階には no-photon（エネルギーだけを示します）。scale linear か scale log を一行で書くと目盛りが変わります。# で始まる行は注釈です。",
    "s": {
     "two-level": "二つの準位と一つの光子",
     "hydrogen": "水素、n = 1 から 4",
@@ -565,7 +565,7 @@ export default {
     "number": "{line} 行目：{token} は量子数ではありません。n=2、l=1、j=3/2、f=2、m=-1、s=1 のように書きます。",
     "wavelength": "{line} 行目：波長は 0 nm より大きくなります。",
     "detuned": "{line} 行目：detuned にはエネルギーか振動数をつけます（detuned 10 MHz のように）。",
-    "word": "{line} 行目：遷移に {word} はつけられません。二つ目の状態のあとには strong、weak、detuned 10 MHz、two-photon をつけます。",
+    "word": "{line} 行目：遷移に {word} はつけられません。二つ目の状態のあとには strong、weak、detuned 10 MHz、two-photon、no-photon をつけます。",
     "nostate": "{line} 行目：{name} という状態はありません。",
     "same": "{line} 行目：遷移は二つの違う状態を結びますが、これは {name} で始まり {name} で終わります。",
     "up": "{line} 行目：{name} は崩壊で、崩壊は下へ向かいますが、{to} は {from} より下にありません。",

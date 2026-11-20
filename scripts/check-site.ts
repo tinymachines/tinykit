@@ -451,17 +451,19 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
      `extensions/themekit: ${tk0.areas} areas in force, "${tk0.verdict.slice(0, 16)}", ${tk0.rows} rows of words all read, ${tk0.icons} icons and ${tk0.minis} small pictures; a pool asked at 50% is "${tk1.verdict.slice(0, 7)}" and drawn at ${tk1.pool}, fits a phone`);
 }
 // diagrams/ (tinykit #15, the diagram cells from mathematics): every answer in fixture.json, taken from mathematics' API,
-// is read again in the page and held, every number and every refusal's words; every starter of the five kinds draws
-// legal; a broken text is refused in words with its line; the bench's phase slider rewrites its line and moves the
-// shares with the slider still in hand; the sphere steps back; the orbital's canvas is painted; Spanish is spoken on
-// asking; nothing scrolls sideways
+// is read again in the page and held, every number and every refusal's words, to mathematics' answer or, where TinyKit
+// changed the reading first, to ahead.json's (the extension's README); every starter of the five kinds draws legal; a
+// no-photon step shows its energy alone, on the arrow and in the list; a broken text is refused in words with its
+// line; the bench's phase slider rewrites its line and moves the shares with the slider still in hand; the sphere
+// steps back, and reads on a simulator handed to it (.sim) and on its own again; the orbital's canvas is painted;
+// Spanish is spoken on asking; nothing scrolls sideways
 {
   await page.goto(`${origin}/extensions/diagrams/`, { waitUntil: "networkidle0" });
   await page.waitForSelector("html[data-ready]", { timeout: 15000 }); await sleep(400);
   type Cell = HTMLElement & { source: string | null; result: { ok: boolean; problems: { line: number; code: string }[] } | null; step?: number };
   const dg = await page.evaluate(async () => {
     const pause = () => new Promise((r) => setTimeout(r, 30));
-    const held = (window as unknown as { diagrams: { held: number; entries: number; failed: unknown[] } }).diagrams;
+    const held = (window as unknown as { diagrams: { held: number; ahead: number; entries: number; failed: unknown[]; changes: string[] } }).diagrams;
     const drawn: string[] = [], bad: string[] = [];
     for (const kind of ["levels", "bloch", "bench", "orbital", "spacetime"]) {
       const sec = document.getElementById(kind)!, el = sec.querySelector(`tc-${kind}`) as Cell;
@@ -472,8 +474,14 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
         else bad.push(`${kind}/${b.dataset.starter}`);
       }
     }
+    // the neutron starter: two steps not made by light, each with its energy alone on the arrow and in the list
+    const lvEl = document.querySelector("tc-levels") as Cell;
+    document.querySelector<HTMLButtonElement>('#levels [data-starter="nucleus"]')!.click(); await pause();
+    const np = { arrows: [...lvEl.shadowRoot!.querySelectorAll(".dg-tlabel")].map((x) => x.textContent ?? ""),
+      list: [...lvEl.shadowRoot!.querySelectorAll(".dg-list .dg-num")].map((x) => x.textContent ?? ""),
+      flags: ((lvEl.result as unknown as { transitions: { no_photon: boolean; wavelength_m: number | null }[] }).transitions).map((t) => t.no_photon && t.wavelength_m === null) };
     // a broken text, refused in words with its line
-    const lv = document.querySelector("#levels textarea") as HTMLTextAreaElement, lvEl = document.querySelector("tc-levels") as Cell;
+    const lv = document.querySelector("#levels textarea") as HTMLTextAreaElement;
     lv.value = "A decay that goes up\nA  0     ground\nB  2 eV  upper\nfall  A ~> B"; lv.dispatchEvent(new Event("input")); await pause();
     const refused = [...lvEl.shadowRoot!.querySelectorAll(".dg-problems li")].map((li) => li.textContent ?? "");
     // the bench's slider: Mach-Zehnder, the plate's phase moved to a half
@@ -495,11 +503,24 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     const es = { h: document.querySelector("#levels h2")?.textContent ?? "", said: lvEl.shadowRoot!.querySelector(".dg-problems li")?.textContent ?? "", lang: document.documentElement.lang };
     document.querySelector<HTMLButtonElement>('[data-lang="en"]')!.click(); await pause();
     const kept = blEl.step ?? -1;   // the words changed language and the sphere kept its step
-    return { held, drawn: drawn.length, bad, refused, before, after, slid, phase: /phase 0\.5\b/.test(text), last, back, kept,
+    // a simulator handed in: the sphere reads on it, keeps its step, and gives the same numbers as its own
+    type Sim = (t: string) => unknown;
+    const bs = blEl as Cell & { sim: Sim | null }, own = JSON.stringify(blEl.result);
+    const { simulate } = await import(`${location.origin}/extensions/diagrams/read/qubit.js`) as { simulate: Sim };
+    let calls = 0;
+    bs.sim = (t) => { calls++; return simulate(t); };
+    const sim = { calls, same: JSON.stringify(blEl.result) === own, step: blEl.step ?? -1, refused: false, after: 0 };
+    bs.sim = null; sim.after = calls - sim.calls;
+    try { (bs as unknown as { sim: unknown }).sim = "engine"; } catch (e) { sim.refused = e instanceof TypeError; }
+    return { held, np, sim, drawn: drawn.length, bad, refused, before, after, slid, phase: /phase 0\.5\b/.test(text), last, back, kept,
       painted: canvas?.dataset.painted === "1", es, title: document.title, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
   });
-  ok(dg.held.entries === 42 && dg.held.held === 42 && dg.held.failed.length === 0,
-     `extensions/diagrams: ${dg.held.held} of ${dg.held.entries} answers read in the page hold to mathematics' API, every number and every refusal's words`);
+  ok(dg.held.entries === 43 && dg.held.held + dg.held.ahead === dg.held.entries && dg.held.failed.length === 0,
+     `extensions/diagrams: ${dg.held.held} of ${dg.held.entries} answers read in the page hold to mathematics' API, every number and every refusal's words; ${dg.held.ahead} changed here first hold to TinyKit's own (ahead.json: ${dg.held.changes.join(", ")})${dg.held.failed.length ? ` (not: ${JSON.stringify(dg.held.failed[0])})` : ""}`);
+  ok(dg.np.arrows.join(" | ") === "beta · 782.0 keV | inside · 17.34 MeV" && dg.np.list.join(" | ") === "782.0 keV | 17.34 MeV" && dg.np.flags.join() === "true,true",
+     `extensions/diagrams: the neutron's two no-photon steps show their energy alone, on the arrows "${dg.np.arrows.join(" | ")}" and in the list "${dg.np.list.join(" | ")}"`);
+  ok(dg.sim.calls > 0 && dg.sim.same && dg.sim.step === dg.kept && dg.sim.after === 0 && dg.sim.refused,
+     `extensions/diagrams: <tc-bloch> reads on a simulator handed to it (${dg.sim.calls} calls, the same numbers, step ${dg.sim.step} kept), on its own again when it is taken away, and refuses one that is not a function`);
   ok(dg.drawn === 31 && dg.bad.length === 0 && dg.refused.length === 1 && /^Line 4: fall is a decay, and a decay goes down/.test(dg.refused[0]),
      `extensions/diagrams: all ${dg.drawn} starters of the five kinds draw legal${dg.bad.length ? ` (not: ${dg.bad.join(", ")})` : ""}; a decay that goes up is refused: "${(dg.refused[0] ?? "").slice(0, 60)}"`);
   ok(dg.phase && dg.slid && dg.before !== dg.after && dg.last > 0 && dg.back === dg.last - 1 && dg.kept === dg.back && dg.painted && /^Niveles/.test(dg.es.h) && /^Línea 4/.test(dg.es.said) && dg.es.lang === "es" && /^Diagrams/.test(dg.title) && !dg.wide,

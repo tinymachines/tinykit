@@ -2,7 +2,8 @@
 // Ported from tinymachines/mathematics' src/diagrams/BlochOut.tsx at 043fb4f, from React to plain DOM: the sphere, its
 // axes named for the states, the point and the path it took, one arc a line of text. Drag sideways to turn the sphere
 // (up and down too, with a mouse); step through the lines and the point moves along its arc, or jumps when the reader
-// asks for less motion. The reading is ./read/bloch.js, on ./read/qubit.js in place of mathematics' engine.
+// asks for less motion. The reading is ./read/bloch.js, on ./read/qubit.js unless a page hands the element a simulator
+// of its own (.sim; mathematics hands it its engine's, so its gates run where its circuit calculator's do).
 import { h, Fragment, words, DiagramCell, define } from "./cell.js";
 import { readBloch, turn, turnOf } from "./read/bloch.js";
 
@@ -60,15 +61,24 @@ function sphere(d, k, prog, view) {
 }
 
 /** <tc-bloch>: the text in, the sphere and the state at each step on the page, the reading on .result. .step is the
- *  step shown (0 is the start); setting it steps there as the buttons do. */
+ *  step shown (0 is the start); setting it steps there as the buttons do. .sim is the simulator the gates run on, in
+ *  the shape readBloch(text, sim) takes and answering at once: set it and the element reads again on it, keeping its
+ *  step; null (the start) runs on ./read/qubit.js. */
 class TcBloch extends DiagramCell {
   static kind = "bloch";
-  #d = null; #at = null; #prog = 1; #view = { yaw: -0.6, el: 0.35 }; #drag = null; #lang = "en"; #frame = 0; #text = null;
+  #d = null; #at = null; #prog = 1; #view = { yaw: -0.6, el: 0.35 }; #drag = null; #lang = "en"; #frame = 0; #text = null; #sim = null;
+  get sim() { return this.#sim; }
+  set sim(s) {
+    if (s != null && typeof s !== "function") throw new TypeError("tc-bloch: sim is a function, as readBloch(text, sim) takes, or null");
+    this.#sim = s ?? null;
+    if (this.isConnected) this.redraw();
+  }
   get step() { return this.#d ? Math.min(this.#at ?? this.#d.steps.length - 1, this.#d.steps.length - 1) : 0; }
   set step(n) { this.#go(Math.max(0, Math.min(Number(n) || 0, this.#d ? this.#d.steps.length - 1 : 0))); }
   draw(text, lang) {
     this.#lang = lang;
-    this.#d = readBloch(text);
+    // with no simulator handed in, readBloch runs on read/qubit.js (its default), exactly as before .sim
+    this.#d = this.#sim ? readBloch(text, this.#sim) : readBloch(text);
     // a new text starts at its last step; the same text drawn again (its words in another language) keeps its place
     if (text !== this.#text) { this.#at = null; this.#prog = 1; cancelAnimationFrame(this.#frame); }
     this.#text = text;

@@ -1,6 +1,6 @@
 // Ported from tinymachines/mathematics, src/diagrams/bloch.ts at 043fb4f (tinykit #15): the types taken out, the comments
-// kept. Until the switch in tinykit #15 is agreed, mathematics' copy is the source of truth and this one follows it;
-// extensions/diagrams/fixture.json, taken from mathematics' API, holds the two to each other in TinyKit's check.
+// kept. Since mathematics switched (20 Nov, its issue 9) this is the one browser copy and mathematics imports it;
+// extensions/diagrams/fixture.json, taken from mathematics' API, holds it to api/bloch.py in TinyKit's check.
 //
 // One difference, on purpose: mathematics passes in its engine's circuit simulator (wasm) and waits for it. Here the
 // simulator is ./qubit.js, api/quantum.py's one-qubit path in plain JavaScript, so readBloch(text) answers at once. A

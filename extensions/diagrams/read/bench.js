@@ -1,6 +1,6 @@
 // Ported from tinymachines/mathematics, src/diagrams/bench.ts at 043fb4f (tinykit #15): the types taken out, the comments
-// kept. Until the switch in tinykit #15 is agreed, mathematics' copy is the source of truth and this one follows it;
-// extensions/diagrams/fixture.json, taken from mathematics' API, holds the two to each other in TinyKit's check.
+// kept. Since mathematics switched (20 Nov, its issue 9) this is the one browser copy and mathematics imports it;
+// extensions/diagrams/fixture.json, taken from mathematics' API, holds it to api/bench.py in TinyKit's check.
 //
 // The bench cell (docs/diagrams.md, section 3; issue 8): an optical bench on a square grid, one photon's amplitude
 // traced along every beam from each laser to wherever it ends. api/bench.py does the same for /api/v1/diagrams/bench,
