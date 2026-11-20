@@ -1,0 +1,4279 @@
+{
+ "from": "https://mathematics.tinymachines.ai",
+ "commit": null,
+ "taken": "2026-11-19",
+ "entries": [
+  {
+   "kind": "levels",
+   "id": "two-level",
+   "text": "Two levels and one photon\ng  0       lower state\ne  589 nm  upper state\nlight  g -> e\ndecay  e ~> g\n# a qubit, or any one spectral line",
+   "answer": {
+    "kind": "levels",
+    "title": "Two levels and one photon",
+    "ok": true,
+    "scale": "broken",
+    "states": [
+     {
+      "name": "g",
+      "line": 2,
+      "energy_ev": 0,
+      "given": "0",
+      "label": "lower state",
+      "numbers": {}
+     },
+     {
+      "name": "e",
+      "line": 3,
+      "energy_ev": 2.1049948800203784,
+      "given": "589 nm",
+      "label": "upper state",
+      "numbers": {}
+     }
+    ],
+    "transitions": [
+     {
+      "name": "light",
+      "line": 4,
+      "from": "g",
+      "to": "e",
+      "arrow": "drive",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 2.1049948800203784,
+      "frequency_hz": 508985497453310.75,
+      "wavelength_m": 5.89e-7,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "decay",
+      "line": 5,
+      "from": "e",
+      "to": "g",
+      "arrow": "decay",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 2.1049948800203784,
+      "frequency_hz": 508985497453310.75,
+      "wavelength_m": 5.89e-7,
+      "breaks": null,
+      "drawn_forbidden": false
+     }
+    ],
+    "pairs": [],
+    "remarks": [
+     "a qubit, or any one spectral line"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "levels",
+   "id": "hydrogen",
+   "text": "Hydrogen, n = 1 to 4\n1  -13.5984 eV  n=1\n2  -3.39960 eV  n=2\n3  -1.51093 eV  n=3\n4  -0.84990 eV  n=4\nLyman-α   2 ~> 1\nLyman-β   3 ~> 1\nBalmer-α  3 ~> 2\nBalmer-β  4 ~> 2\nPaschen-α 4 ~> 3\n# each level at -13.598 eV / n², the Rydberg energy with the proton's recoil\n# Balmer-α is 656.5 nm in vacuum and 656.3 nm in air",
+   "answer": {
+    "kind": "levels",
+    "title": "Hydrogen, n = 1 to 4",
+    "ok": true,
+    "scale": "broken",
+    "states": [
+     {
+      "name": "1",
+      "line": 2,
+      "energy_ev": -13.5984,
+      "given": "-13.5984 eV",
+      "label": "",
+      "numbers": {
+       "n": "1"
+      }
+     },
+     {
+      "name": "2",
+      "line": 3,
+      "energy_ev": -3.3996,
+      "given": "-3.39960 eV",
+      "label": "",
+      "numbers": {
+       "n": "2"
+      }
+     },
+     {
+      "name": "3",
+      "line": 4,
+      "energy_ev": -1.51093,
+      "given": "-1.51093 eV",
+      "label": "",
+      "numbers": {
+       "n": "3"
+      }
+     },
+     {
+      "name": "4",
+      "line": 5,
+      "energy_ev": -0.8499,
+      "given": "-0.84990 eV",
+      "label": "",
+      "numbers": {
+       "n": "4"
+      }
+     }
+    ],
+    "transitions": [
+     {
+      "name": "Lyman-α",
+      "line": 6,
+      "from": "2",
+      "to": "1",
+      "arrow": "decay",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 10.1988,
+      "frequency_hz": 2466058868217566,
+      "wavelength_m": 1.215674377703262e-7,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "Lyman-β",
+      "line": 7,
+      "from": "3",
+      "to": "1",
+      "arrow": "decay",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 12.08747,
+      "frequency_hz": 2922737242402418,
+      "wavelength_m": 1.0257249733252723e-7,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "Balmer-α",
+      "line": 8,
+      "from": "3",
+      "to": "2",
+      "arrow": "decay",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 1.8886699999999998,
+      "frequency_hz": 456678374184852.2,
+      "wavelength_m": 6.564630053593285e-7,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "Balmer-β",
+      "line": 9,
+      "from": "4",
+      "to": "2",
+      "arrow": "decay",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 2.5497,
+      "frequency_hz": 616514717054391.5,
+      "wavelength_m": 4.862697510813048e-7,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "Paschen-α",
+      "line": 10,
+      "from": "4",
+      "to": "3",
+      "arrow": "decay",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 0.6610300000000001,
+      "frequency_hz": 159836342869539.34,
+      "wavelength_m": 0.000001875621355054994,
+      "breaks": null,
+      "drawn_forbidden": false
+     }
+    ],
+    "pairs": [],
+    "remarks": [
+     "each level at -13.598 eV / n², the Rydberg energy with the proton's recoil",
+     "Balmer-α is 656.5 nm in vacuum and 656.3 nm in air"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "levels",
+   "id": "lamb",
+   "text": "Hydrogen's n = 2 up close\n2P1/2  0           n=2 l=1 j=1/2\n2S1/2  1057.8 MHz  n=2 l=0 j=1/2\n2P3/2  10969 MHz   n=2 l=1 j=3/2\nLamb        2P1/2 -> 2S1/2\nRetherford  2S1/2 -> 2P3/2\nfine        2P1/2 x> 2P3/2\n# the Lamb shift, 2S over 2P at j = 1/2, is the vacuum's doing (the coupling matrix's notes)\n# the fine structure joins two P states: one photon cannot, since l must change",
+   "answer": {
+    "kind": "levels",
+    "title": "Hydrogen's n = 2 up close",
+    "ok": true,
+    "scale": "broken",
+    "states": [
+     {
+      "name": "2P1/2",
+      "line": 2,
+      "energy_ev": 0,
+      "given": "0",
+      "label": "",
+      "numbers": {
+       "n": "2",
+       "l": "1",
+       "j": "1/2"
+      }
+     },
+     {
+      "name": "2S1/2",
+      "line": 3,
+      "energy_ev": 0.000004374709289806058,
+      "given": "1057.8 MHz",
+      "label": "",
+      "numbers": {
+       "n": "2",
+       "l": "0",
+       "j": "1/2"
+      }
+     },
+     {
+      "name": "2P3/2",
+      "line": 4,
+      "energy_ev": 0.000045364138967557806,
+      "given": "10969 MHz",
+      "label": "",
+      "numbers": {
+       "n": "2",
+       "l": "1",
+       "j": "3/2"
+      }
+     }
+    ],
+    "transitions": [
+     {
+      "name": "Lamb",
+      "line": 5,
+      "from": "2P1/2",
+      "to": "2S1/2",
+      "arrow": "drive",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 0.000004374709289806058,
+      "frequency_hz": 1057799999.9999999,
+      "wavelength_m": 0.2834112856872755,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "Retherford",
+      "line": 6,
+      "from": "2S1/2",
+      "to": "2P3/2",
+      "arrow": "drive",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 0.00004098942967775175,
+      "frequency_hz": 9911200000,
+      "wavelength_m": 0.03024784667850513,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "fine",
+      "line": 7,
+      "from": "2P1/2",
+      "to": "2P3/2",
+      "arrow": "forbidden",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 0.000045364138967557806,
+      "frequency_hz": 10969000000,
+      "wavelength_m": 0.027330883216336956,
+      "breaks": {
+       "rule": "l",
+       "a": "1",
+       "b": "1"
+      },
+      "drawn_forbidden": true
+     }
+    ],
+    "pairs": [],
+    "remarks": [
+     "the Lamb shift, 2S over 2P at j = 1/2, is the vacuum's doing (the coupling matrix's notes)",
+     "the fine structure joins two P states: one photon cannot, since l must change"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "levels",
+   "id": "slow-light",
+   "text": "Slow light in sodium\nA  0          ground, F = 1\nB  1.772 GHz  ground, F = 2\nE  589 nm     excited, 3P\nprobe    A -> E\ncontrol  B -> E  strong\ndecay    E ~> A\ndark     A <> B",
+   "answer": {
+    "kind": "levels",
+    "title": "Slow light in sodium",
+    "ok": true,
+    "scale": "broken",
+    "states": [
+     {
+      "name": "A",
+      "line": 2,
+      "energy_ev": 0,
+      "given": "0",
+      "label": "ground, F = 1",
+      "numbers": {}
+     },
+     {
+      "name": "B",
+      "line": 3,
+      "energy_ev": 0.000007328403158949077,
+      "given": "1.772 GHz",
+      "label": "ground, F = 2",
+      "numbers": {}
+     },
+     {
+      "name": "E",
+      "line": 4,
+      "energy_ev": 2.1049948800203784,
+      "given": "589 nm",
+      "label": "excited, 3P",
+      "numbers": {}
+     }
+    ],
+    "transitions": [
+     {
+      "name": "probe",
+      "line": 5,
+      "from": "A",
+      "to": "E",
+      "arrow": "drive",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 2.1049948800203784,
+      "frequency_hz": 508985497453310.75,
+      "wavelength_m": 5.89e-7,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "control",
+      "line": 6,
+      "from": "B",
+      "to": "E",
+      "arrow": "drive",
+      "strength": "strong",
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 2.1049875516172194,
+      "frequency_hz": 508983725453310.75,
+      "wavelength_m": 5.890020505724403e-7,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "decay",
+      "line": 7,
+      "from": "E",
+      "to": "A",
+      "arrow": "decay",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 2.1049948800203784,
+      "frequency_hz": 508985497453310.75,
+      "wavelength_m": 5.89e-7,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "dark",
+      "line": 8,
+      "from": "A",
+      "to": "B",
+      "arrow": "coherence",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 0.000007328403158949077,
+      "frequency_hz": 1771999999.9999998,
+      "wavelength_m": null,
+      "breaks": null,
+      "drawn_forbidden": false
+     }
+    ],
+    "pairs": [
+     {
+      "a": "probe",
+      "b": "control",
+      "upper": "E",
+      "energy_ev": 0.000007328403158979313,
+      "frequency_hz": 1772000000.0073109
+     }
+    ],
+    "remarks": [],
+    "problems": []
+   }
+  },
+  {
+   "kind": "levels",
+   "id": "helium",
+   "text": "Helium's first excited states\n1¹S  0           ground, 1s²       n=1 l=0 s=0\n2³S  19.8196 eV  triplet, 1s 2s    n=2 l=0 s=1\n2¹S  20.6158 eV  singlet, 1s 2s    n=2 l=0 s=0\n2³P  20.9641 eV  triplet, 1s 2p    n=2 l=1 s=1\n2¹P  21.2180 eV  singlet, 1s 2p    n=2 l=1 s=0\nUV        2¹P ~> 1¹S\ninfrared  2³P ~> 2³S\nstuck     2³S x> 1¹S\n# the same orbitals, the two ways of combining the spins: the triplet sits 0.80 eV lower\n# that gap is the exchange energy of Why matter takes up space",
+   "answer": {
+    "kind": "levels",
+    "title": "Helium's first excited states",
+    "ok": true,
+    "scale": "broken",
+    "states": [
+     {
+      "name": "1¹S",
+      "line": 2,
+      "energy_ev": 0,
+      "given": "0",
+      "label": "ground, 1s²",
+      "numbers": {
+       "n": "1",
+       "l": "0",
+       "s": "0"
+      }
+     },
+     {
+      "name": "2³S",
+      "line": 3,
+      "energy_ev": 19.8196,
+      "given": "19.8196 eV",
+      "label": "triplet, 1s 2s",
+      "numbers": {
+       "n": "2",
+       "l": "0",
+       "s": "1"
+      }
+     },
+     {
+      "name": "2¹S",
+      "line": 4,
+      "energy_ev": 20.6158,
+      "given": "20.6158 eV",
+      "label": "singlet, 1s 2s",
+      "numbers": {
+       "n": "2",
+       "l": "0",
+       "s": "0"
+      }
+     },
+     {
+      "name": "2³P",
+      "line": 5,
+      "energy_ev": 20.9641,
+      "given": "20.9641 eV",
+      "label": "triplet, 1s 2p",
+      "numbers": {
+       "n": "2",
+       "l": "1",
+       "s": "1"
+      }
+     },
+     {
+      "name": "2¹P",
+      "line": 6,
+      "energy_ev": 21.218,
+      "given": "21.2180 eV",
+      "label": "singlet, 1s 2p",
+      "numbers": {
+       "n": "2",
+       "l": "1",
+       "s": "0"
+      }
+     }
+    ],
+    "transitions": [
+     {
+      "name": "UV",
+      "line": 7,
+      "from": "2¹P",
+      "to": "1¹S",
+      "arrow": "decay",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 21.218,
+      "frequency_hz": 5130489573855779,
+      "wavelength_m": 5.843349912018111e-8,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "infrared",
+      "line": 8,
+      "from": "2³P",
+      "to": "2³S",
+      "arrow": "decay",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 1.1444999999999972,
+      "frequency_hz": 276738868756618.2,
+      "wavelength_m": 0.0000010833044860917483,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "stuck",
+      "line": 9,
+      "from": "2³S",
+      "to": "1¹S",
+      "arrow": "forbidden",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 19.8196,
+      "frequency_hz": 4792357958242624,
+      "wavelength_m": 6.255635756180764e-8,
+      "breaks": {
+       "rule": "l",
+       "a": "0",
+       "b": "0"
+      },
+      "drawn_forbidden": true
+     }
+    ],
+    "pairs": [],
+    "remarks": [
+     "the same orbitals, the two ways of combining the spins: the triplet sits 0.80 eV lower",
+     "that gap is the exchange energy of Why matter takes up space"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "levels",
+   "id": "laser",
+   "text": "A four-level laser\nG  0           ground\nL  2111 cm-1   lower laser level\nU  11502 cm-1  upper laser level\nP  12376 cm-1  pump band\npump   G -> P  strong\nfast   P ~> U\nlaser  U -> L  strong\ndrain  L ~> G\n# neodymium in YAG: pumped at 808 nm, lasing at 1064 nm",
+   "answer": {
+    "kind": "levels",
+    "title": "A four-level laser",
+    "ok": true,
+    "scale": "broken",
+    "states": [
+     {
+      "name": "G",
+      "line": 2,
+      "energy_ev": 0,
+      "given": "0",
+      "label": "ground",
+      "numbers": {}
+     },
+     {
+      "name": "L",
+      "line": 3,
+      "energy_ev": 0.2617306428924858,
+      "given": "2111 cm-1",
+      "label": "lower laser level",
+      "numbers": {}
+     },
+     {
+      "name": "U",
+      "line": 4,
+      "energy_ev": 1.4260662503786696,
+      "given": "11502 cm-1",
+      "label": "upper laser level",
+      "numbers": {}
+     },
+     {
+      "name": "P",
+      "line": 5,
+      "energy_ev": 1.5344284398092867,
+      "given": "12376 cm-1",
+      "label": "pump band",
+      "numbers": {}
+     }
+    ],
+    "transitions": [
+     {
+      "name": "pump",
+      "line": 6,
+      "from": "G",
+      "to": "P",
+      "arrow": "drive",
+      "strength": "strong",
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 1.5344284398092867,
+      "frequency_hz": 371023146020800,
+      "wavelength_m": 8.080155138978669e-7,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "fast",
+      "line": 7,
+      "from": "P",
+      "to": "U",
+      "arrow": "decay",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 0.10836218943061704,
+      "frequency_hz": 26201860829200,
+      "wavelength_m": 0.000011441647597254006,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "laser",
+      "line": 8,
+      "from": "U",
+      "to": "L",
+      "arrow": "drive",
+      "strength": "strong",
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 1.164335607486184,
+      "frequency_hz": 281535097307800.06,
+      "wavelength_m": 0.0000010648493238206793,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "drain",
+      "line": 9,
+      "from": "L",
+      "to": "G",
+      "arrow": "decay",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 0.2617306428924858,
+      "frequency_hz": 63286187883800.01,
+      "wavelength_m": 0.000004737091425864519,
+      "breaks": null,
+      "drawn_forbidden": false
+     }
+    ],
+    "pairs": [],
+    "remarks": [
+     "neodymium in YAG: pumped at 808 nm, lasing at 1064 nm"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "levels",
+   "id": "nucleus",
+   "text": "A neutron alone, and one inside carbon\npev   0           proton, electron, antineutrino\nn     782 keV     free neutron\nC12   0           carbon-12\nN12   17.338 MeV  nitrogen-12, a neutron made a proton\nbeta    n ~> pev\ninside  C12 x> N12\n# the free neutron is 782 keV above what it decays to, so it decays, in about 15 minutes\n# inside carbon the same step would cost 17.3 MeV, so it never happens",
+   "answer": {
+    "kind": "levels",
+    "title": "A neutron alone, and one inside carbon",
+    "ok": true,
+    "scale": "broken",
+    "states": [
+     {
+      "name": "pev",
+      "line": 2,
+      "energy_ev": 0,
+      "given": "0",
+      "label": "proton, electron, antineutrino",
+      "numbers": {}
+     },
+     {
+      "name": "n",
+      "line": 3,
+      "energy_ev": 782000,
+      "given": "782 keV",
+      "label": "free neutron",
+      "numbers": {}
+     },
+     {
+      "name": "C12",
+      "line": 4,
+      "energy_ev": 0,
+      "given": "0",
+      "label": "carbon-12",
+      "numbers": {}
+     },
+     {
+      "name": "N12",
+      "line": 5,
+      "energy_ev": 17338000,
+      "given": "17.338 MeV",
+      "label": "nitrogen-12, a neutron made a proton",
+      "numbers": {}
+     }
+    ],
+    "transitions": [
+     {
+      "name": "beta",
+      "line": 6,
+      "from": "n",
+      "to": "pev",
+      "arrow": "decay",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 782000,
+      "frequency_hz": 189086758731040600000,
+      "wavelength_m": 1.5854756832890062e-12,
+      "breaks": null,
+      "drawn_forbidden": false
+     },
+     {
+      "name": "inside",
+      "line": 7,
+      "from": "C12",
+      "to": "N12",
+      "arrow": "forbidden",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 17338000,
+      "frequency_hz": 4.1923097479268307e+21,
+      "wavelength_m": 7.15100925327029e-14,
+      "breaks": null,
+      "drawn_forbidden": true
+     }
+    ],
+    "pairs": [],
+    "remarks": [
+     "the free neutron is 782 keV above what it decays to, so it decays, in about 15 minutes",
+     "inside carbon the same step would cost 17.3 MeV, so it never happens"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "levels",
+   "id": "broken-up",
+   "text": "A decay that goes up\nA  0     ground\nB  2 eV  upper\nfall  A ~> B",
+   "answer": {
+    "kind": "levels",
+    "title": "A decay that goes up",
+    "ok": false,
+    "scale": "broken",
+    "states": [
+     {
+      "name": "A",
+      "line": 2,
+      "energy_ev": 0,
+      "given": "0",
+      "label": "ground",
+      "numbers": {}
+     },
+     {
+      "name": "B",
+      "line": 3,
+      "energy_ev": 2,
+      "given": "2 eV",
+      "label": "upper",
+      "numbers": {}
+     }
+    ],
+    "transitions": [
+     {
+      "name": "fall",
+      "line": 4,
+      "from": "A",
+      "to": "B",
+      "arrow": "decay",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 2,
+      "frequency_hz": 483597848416983.56,
+      "wavelength_m": 6.199209921660014e-7,
+      "breaks": null,
+      "drawn_forbidden": true
+     }
+    ],
+    "pairs": [],
+    "remarks": [],
+    "problems": [
+     {
+      "line": 4,
+      "code": "up",
+      "text": "Line 4: fall is a decay, and a decay goes down, but B is not below A."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "levels",
+   "id": "broken-names",
+   "text": "Missing and doubled\nA  0  ground\nA  1 eV  again\nB  3\nprobe  A -> C\nlight  A -> A loud",
+   "answer": {
+    "kind": "levels",
+    "title": "Missing and doubled",
+    "ok": false,
+    "scale": "broken",
+    "states": [
+     {
+      "name": "A",
+      "line": 2,
+      "energy_ev": 0,
+      "given": "0",
+      "label": "ground",
+      "numbers": {}
+     }
+    ],
+    "transitions": [
+     {
+      "name": "probe",
+      "line": 5,
+      "from": "A",
+      "to": "C",
+      "arrow": "drive",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": null,
+      "frequency_hz": null,
+      "wavelength_m": null,
+      "breaks": null,
+      "drawn_forbidden": false
+     }
+    ],
+    "pairs": [],
+    "remarks": [],
+    "problems": [
+     {
+      "line": 3,
+      "code": "twice",
+      "text": "Line 3: there is already a state called A, on line 2."
+     },
+     {
+      "line": 4,
+      "code": "unit",
+      "text": "Line 4: 3 needs a unit: eV, meV, keV, MeV, GHz, MHz, cm-1, or nm for the photon from the lowest state."
+     },
+     {
+      "line": 5,
+      "code": "nostate",
+      "text": "Line 5: no state called C."
+     },
+     {
+      "line": 6,
+      "code": "word",
+      "text": "Line 6: a transition does not take loud. After its second state it takes strong, weak, detuned 10 MHz or two-photon."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "levels",
+   "id": "broken-dipole",
+   "text": "A dipole rule\n1s  0         n=1 l=0\n2s  10.2 eV  n=2 l=0\njump  1s -> 2s",
+   "answer": {
+    "kind": "levels",
+    "title": "A dipole rule",
+    "ok": false,
+    "scale": "broken",
+    "states": [
+     {
+      "name": "1s",
+      "line": 2,
+      "energy_ev": 0,
+      "given": "0",
+      "label": "",
+      "numbers": {
+       "n": "1",
+       "l": "0"
+      }
+     },
+     {
+      "name": "2s",
+      "line": 3,
+      "energy_ev": 10.2,
+      "given": "10.2 eV",
+      "label": "",
+      "numbers": {
+       "n": "2",
+       "l": "0"
+      }
+     }
+    ],
+    "transitions": [
+     {
+      "name": "jump",
+      "line": 4,
+      "from": "1s",
+      "to": "2s",
+      "arrow": "drive",
+      "strength": null,
+      "two_photon": false,
+      "detuning_ev": null,
+      "detuning": null,
+      "energy_ev": 10.2,
+      "frequency_hz": 2466349026926616,
+      "wavelength_m": 1.215531357188238e-7,
+      "breaks": {
+       "rule": "l",
+       "a": "0",
+       "b": "0"
+      },
+      "drawn_forbidden": true
+     }
+    ],
+    "pairs": [],
+    "remarks": [],
+    "problems": [
+     {
+      "line": 4,
+      "code": "rule.l",
+      "text": "Line 4: jump is forbidden for one photon: l goes from 0 to 0, and one photon changes l by one."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "bloch",
+   "id": "pulse",
+   "text": "The mix a pulse writes\nstart 0\nry pi/2\nrz pi/3\n# a quarter turn takes |0> to the equator, half and half; rz then sets the phase between the two",
+   "answer": {
+    "kind": "bloch",
+    "title": "The mix a pulse writes",
+    "ok": true,
+    "steps": [
+     {
+      "line": 2,
+      "op": "start",
+      "mixed": false,
+      "amplitudes": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "probabilities": [
+       1,
+       0
+      ],
+      "bloch": [
+       0,
+       0,
+       1
+      ],
+      "length": 1,
+      "theta": 0,
+      "phi": null
+     },
+     {
+      "line": 3,
+      "op": "ry pi/2",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.7071067811865476,
+        0
+       ],
+       [
+        0.7071067811865475,
+        0
+       ]
+      ],
+      "probabilities": [
+       0.5000000000000001,
+       0.4999999999999999
+      ],
+      "bloch": [
+       1,
+       0,
+       2.220446049250313e-16
+      ],
+      "length": 1,
+      "theta": 1.5707963267948963,
+      "phi": 0
+     },
+     {
+      "line": 4,
+      "op": "rz pi/3",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.6123724356957946,
+        -0.35355339059327373
+       ],
+       [
+        0.6123724356957945,
+        0.3535533905932737
+       ]
+      ],
+      "probabilities": [
+       0.5,
+       0.4999999999999999
+      ],
+      "bloch": [
+       0.5000000000000001,
+       0.8660254037844385,
+       1.1102230246251565e-16
+      ],
+      "length": 0.9999999999999999,
+      "theta": 1.5707963267948966,
+      "phi": 1.0471975511965976
+     }
+    ],
+    "remarks": [
+     "a quarter turn takes |0> to the equator, half and half; rz then sets the phase between the two"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "bloch",
+   "id": "poles",
+   "text": "The two poles and the equator\nstart 0\nx\nh\ns\ns\ns\ns\n# x goes from pole to pole; h takes |1> to the equator; each s is a quarter turn round it, and four come back",
+   "answer": {
+    "kind": "bloch",
+    "title": "The two poles and the equator",
+    "ok": true,
+    "steps": [
+     {
+      "line": 2,
+      "op": "start",
+      "mixed": false,
+      "amplitudes": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "probabilities": [
+       1,
+       0
+      ],
+      "bloch": [
+       0,
+       0,
+       1
+      ],
+      "length": 1,
+      "theta": 0,
+      "phi": null
+     },
+     {
+      "line": 3,
+      "op": "x",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      "probabilities": [
+       0,
+       1
+      ],
+      "bloch": [
+       0,
+       0,
+       -1
+      ],
+      "length": 1,
+      "theta": 3.141592653589793,
+      "phi": null
+     },
+     {
+      "line": 4,
+      "op": "h",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.7071067811865475,
+        0
+       ],
+       [
+        -0.7071067811865475,
+        0
+       ]
+      ],
+      "probabilities": [
+       0.4999999999999999,
+       0.4999999999999999
+      ],
+      "bloch": [
+       -0.9999999999999998,
+       0,
+       0
+      ],
+      "length": 0.9999999999999998,
+      "theta": 1.5707963267948966,
+      "phi": -3.141592653589793
+     },
+     {
+      "line": 5,
+      "op": "s",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.7071067811865475,
+        0
+       ],
+       [
+        0,
+        -0.7071067811865475
+       ]
+      ],
+      "probabilities": [
+       0.4999999999999999,
+       0.4999999999999999
+      ],
+      "bloch": [
+       0,
+       -0.9999999999999998,
+       0
+      ],
+      "length": 0.9999999999999998,
+      "theta": 1.5707963267948966,
+      "phi": -1.5707963267948966
+     },
+     {
+      "line": 6,
+      "op": "s",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.7071067811865475,
+        0
+       ],
+       [
+        0.7071067811865475,
+        0
+       ]
+      ],
+      "probabilities": [
+       0.4999999999999999,
+       0.4999999999999999
+      ],
+      "bloch": [
+       0.9999999999999998,
+       0,
+       0
+      ],
+      "length": 0.9999999999999998,
+      "theta": 1.5707963267948966,
+      "phi": 0
+     },
+     {
+      "line": 7,
+      "op": "s",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.7071067811865475,
+        0
+       ],
+       [
+        0,
+        0.7071067811865475
+       ]
+      ],
+      "probabilities": [
+       0.4999999999999999,
+       0.4999999999999999
+      ],
+      "bloch": [
+       0,
+       0.9999999999999998,
+       0
+      ],
+      "length": 0.9999999999999998,
+      "theta": 1.5707963267948966,
+      "phi": 1.5707963267948966
+     },
+     {
+      "line": 8,
+      "op": "s",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.7071067811865475,
+        0
+       ],
+       [
+        -0.7071067811865475,
+        0
+       ]
+      ],
+      "probabilities": [
+       0.4999999999999999,
+       0.4999999999999999
+      ],
+      "bloch": [
+       -0.9999999999999998,
+       0,
+       0
+      ],
+      "length": 0.9999999999999998,
+      "theta": 1.5707963267948966,
+      "phi": -3.141592653589793
+     }
+    ],
+    "remarks": [
+     "x goes from pole to pole; h takes |1> to the equator; each s is a quarter turn round it, and four come back"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "bloch",
+   "id": "h-back",
+   "text": "h there and back\nstart 0\nh\nh\n# h takes a pole to the equator, and the same h brings it back",
+   "answer": {
+    "kind": "bloch",
+    "title": "h there and back",
+    "ok": true,
+    "steps": [
+     {
+      "line": 2,
+      "op": "start",
+      "mixed": false,
+      "amplitudes": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "probabilities": [
+       1,
+       0
+      ],
+      "bloch": [
+       0,
+       0,
+       1
+      ],
+      "length": 1,
+      "theta": 0,
+      "phi": null
+     },
+     {
+      "line": 3,
+      "op": "h",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.7071067811865475,
+        0
+       ],
+       [
+        0.7071067811865475,
+        0
+       ]
+      ],
+      "probabilities": [
+       0.4999999999999999,
+       0.4999999999999999
+      ],
+      "bloch": [
+       0.9999999999999998,
+       0,
+       0
+      ],
+      "length": 0.9999999999999998,
+      "theta": 1.5707963267948966,
+      "phi": 0
+     },
+     {
+      "line": 4,
+      "op": "h",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.9999999999999998,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "probabilities": [
+       0.9999999999999996,
+       0
+      ],
+      "bloch": [
+       0,
+       0,
+       0.9999999999999996
+      ],
+      "length": 0.9999999999999996,
+      "theta": 0,
+      "phi": null
+     }
+    ],
+    "remarks": [
+     "h takes a pole to the equator, and the same h brings it back"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "bloch",
+   "id": "flip",
+   "text": "A half turn\nstart 0\nrx pi\n# rx pi flips |0> to |1>, by way of the equator",
+   "answer": {
+    "kind": "bloch",
+    "title": "A half turn",
+    "ok": true,
+    "steps": [
+     {
+      "line": 2,
+      "op": "start",
+      "mixed": false,
+      "amplitudes": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "probabilities": [
+       1,
+       0
+      ],
+      "bloch": [
+       0,
+       0,
+       1
+      ],
+      "length": 1,
+      "theta": 0,
+      "phi": null
+     },
+     {
+      "line": 3,
+      "op": "rx pi",
+      "mixed": false,
+      "amplitudes": [
+       [
+        6.123233995736766e-17,
+        0
+       ],
+       [
+        0,
+        -1
+       ]
+      ],
+      "probabilities": [
+       3.749399456654644e-33,
+       1
+      ],
+      "bloch": [
+       0,
+       -1.2246467991473532e-16,
+       -1
+      ],
+      "length": 1,
+      "theta": 3.141592653589793,
+      "phi": null
+     }
+    ],
+    "remarks": [
+     "rx pi flips |0> to |1>, by way of the equator"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "bloch",
+   "id": "echo",
+   "text": "A spin echo\nstart 0\nrx pi/2\nrz 0.6\ndephase 0.2\nrx pi\nrz 0.6\ndephase 0.2\nrx pi/2\n# the same drift (rz 0.6) before and after the flip cancels, and the point comes back to the pole\n# the dephasing does not cancel: it comes back short, inside the sphere",
+   "answer": {
+    "kind": "bloch",
+    "title": "A spin echo",
+    "ok": true,
+    "steps": [
+     {
+      "line": 2,
+      "op": "start",
+      "mixed": false,
+      "amplitudes": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "probabilities": [
+       1,
+       0
+      ],
+      "bloch": [
+       0,
+       0,
+       1
+      ],
+      "length": 1,
+      "theta": 0,
+      "phi": null
+     },
+     {
+      "line": 3,
+      "op": "rx pi/2",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.7071067811865476,
+        0
+       ],
+       [
+        0,
+        -0.7071067811865475
+       ]
+      ],
+      "probabilities": [
+       0.5000000000000001,
+       0.4999999999999999
+      ],
+      "bloch": [
+       0,
+       -1,
+       2.220446049250313e-16
+      ],
+      "length": 1,
+      "theta": 1.5707963267948963,
+      "phi": -1.5707963267948966
+     },
+     {
+      "line": 4,
+      "op": "rz 0.6",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.6755249097756645,
+        -0.20896434210788314
+       ],
+       [
+        0.20896434210788312,
+        -0.6755249097756644
+       ]
+      ],
+      "probabilities": [
+       0.5000000000000001,
+       0.4999999999999999
+      ],
+      "bloch": [
+       0.5646424733950353,
+       -0.8253356149096782,
+       2.220446049250313e-16
+      ],
+      "length": 0.9999999999999999,
+      "theta": 1.5707963267948963,
+      "phi": -0.9707963267948967
+     },
+     {
+      "line": 5,
+      "op": "dephase 0.2",
+      "mixed": true,
+      "amplitudes": null,
+      "probabilities": [
+       0.5000000000000001,
+       0.4999999999999999
+      ],
+      "bloch": [
+       0.45171397871602825,
+       -0.6602684919277426,
+       2.220446049250313e-16
+      ],
+      "length": 0.7999999999999999,
+      "theta": 1.5707963267948963,
+      "phi": -0.9707963267948967
+     },
+     {
+      "line": 6,
+      "op": "rx pi",
+      "mixed": true,
+      "amplitudes": null,
+      "probabilities": [
+       0.4999999999999999,
+       0.5000000000000001
+      ],
+      "bloch": [
+       0.45171397871602825,
+       0.6602684919277426,
+       -2.220446049250313e-16
+      ],
+      "length": 0.7999999999999999,
+      "theta": 1.570796326794897,
+      "phi": 0.9707963267948967
+     },
+     {
+      "line": 7,
+      "op": "rz 0.6",
+      "mixed": true,
+      "amplitudes": null,
+      "probabilities": [
+       0.49999999999999983,
+       0.5000000000000001
+      ],
+      "bloch": [
+       2.7755575615628914e-17,
+       0.7999999999999999,
+       -2.7755575615628914e-16
+      ],
+      "length": 0.7999999999999999,
+      "theta": 1.570796326794897,
+      "phi": 1.5707963267948966
+     },
+     {
+      "line": 8,
+      "op": "dephase 0.2",
+      "mixed": true,
+      "amplitudes": null,
+      "probabilities": [
+       0.49999999999999983,
+       0.5000000000000001
+      ],
+      "bloch": [
+       2.2204460492503132e-17,
+       0.64,
+       -2.7755575615628914e-16
+      ],
+      "length": 0.64,
+      "theta": 1.570796326794897,
+      "phi": 1.5707963267948966
+     },
+     {
+      "line": 9,
+      "op": "rx pi/2",
+      "mixed": true,
+      "amplitudes": null,
+      "probabilities": [
+       0.8199999999999998,
+       0.17999999999999994
+      ],
+      "bloch": [
+       2.2204460492503132e-17,
+       4.440892098500626e-16,
+       0.6399999999999999
+      ],
+      "length": 0.6399999999999999,
+      "theta": 0,
+      "phi": null
+     }
+    ],
+    "remarks": [
+     "the same drift (rz 0.6) before and after the flip cancels, and the point comes back to the pole",
+     "the dephasing does not cancel: it comes back short, inside the sphere"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "bloch",
+   "id": "fading",
+   "text": "The stored pulse fading\nstart pi/2 0\ndephase 0.1\ndephase 0.2\ndephase 0.4\nrelax 0.3\n# the atoms drift apart in phase: still half and half, but the point sinks toward the axis\n# relax is excited atoms falling back to |0>, the ground state",
+   "answer": {
+    "kind": "bloch",
+    "title": "The stored pulse fading",
+    "ok": true,
+    "steps": [
+     {
+      "line": 2,
+      "op": "start",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.7071067811865476,
+        0
+       ],
+       [
+        0.7071067811865475,
+        0
+       ]
+      ],
+      "probabilities": [
+       0.5000000000000001,
+       0.4999999999999999
+      ],
+      "bloch": [
+       1,
+       0,
+       2.220446049250313e-16
+      ],
+      "length": 1,
+      "theta": 1.5707963267948963,
+      "phi": 0
+     },
+     {
+      "line": 3,
+      "op": "dephase 0.1",
+      "mixed": true,
+      "amplitudes": null,
+      "probabilities": [
+       0.5000000000000001,
+       0.4999999999999999
+      ],
+      "bloch": [
+       0.9,
+       0,
+       2.220446049250313e-16
+      ],
+      "length": 0.9,
+      "theta": 1.5707963267948963,
+      "phi": 0
+     },
+     {
+      "line": 4,
+      "op": "dephase 0.2",
+      "mixed": true,
+      "amplitudes": null,
+      "probabilities": [
+       0.5000000000000001,
+       0.4999999999999999
+      ],
+      "bloch": [
+       0.7200000000000001,
+       0,
+       2.220446049250313e-16
+      ],
+      "length": 0.7200000000000001,
+      "theta": 1.5707963267948963,
+      "phi": 0
+     },
+     {
+      "line": 5,
+      "op": "dephase 0.4",
+      "mixed": true,
+      "amplitudes": null,
+      "probabilities": [
+       0.5000000000000001,
+       0.4999999999999999
+      ],
+      "bloch": [
+       0.43200000000000005,
+       0,
+       2.220446049250313e-16
+      ],
+      "length": 0.43200000000000005,
+      "theta": 1.5707963267948961,
+      "phi": 0
+     },
+     {
+      "line": 6,
+      "op": "relax 0.3",
+      "mixed": true,
+      "amplitudes": null,
+      "probabilities": [
+       0.6500000000000001,
+       0.3499999999999999
+      ],
+      "bloch": [
+       0.36143713146272066,
+       0,
+       0.3000000000000002
+      ],
+      "length": 0.46971991654602013,
+      "theta": 0.8780167278834473,
+      "phi": 0
+     }
+    ],
+    "remarks": [
+     "the atoms drift apart in phase: still half and half, but the point sinks toward the axis",
+     "relax is excited atoms falling back to |0>, the ground state"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "bloch",
+   "id": "broken-two",
+   "text": "Two systems\nstart 0\ncx 0 1\nh 1\nrx 0 pie",
+   "answer": {
+    "kind": "bloch",
+    "title": "Two systems",
+    "ok": false,
+    "steps": [
+     {
+      "line": 2,
+      "op": "start",
+      "mixed": false,
+      "amplitudes": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "probabilities": [
+       1,
+       0
+      ],
+      "bloch": [
+       0,
+       0,
+       1
+      ],
+      "length": 1,
+      "theta": 0,
+      "phi": null
+     }
+    ],
+    "remarks": [],
+    "problems": [
+     {
+      "line": 3,
+      "code": "one",
+      "text": "Line 3: cx works on more than one system, and this sphere holds one."
+     },
+     {
+      "line": 4,
+      "code": "qubit",
+      "text": "Line 4: qubit 1 is not here. This sphere holds one system, qubit 0."
+     },
+     {
+      "line": 5,
+      "code": "circuit",
+      "text": "Line 5: cannot read the angle 'pie'. Write a number, pi, or forms like pi/4 and -2*pi/3."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "bloch",
+   "id": "broken-start",
+   "text": "A late start\nh\nstart 1\ndephase 2\nfrob",
+   "answer": {
+    "kind": "bloch",
+    "title": "A late start",
+    "ok": false,
+    "steps": [
+     {
+      "line": 0,
+      "op": "start",
+      "mixed": false,
+      "amplitudes": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "probabilities": [
+       1,
+       0
+      ],
+      "bloch": [
+       0,
+       0,
+       1
+      ],
+      "length": 1,
+      "theta": 0,
+      "phi": null
+     },
+     {
+      "line": 2,
+      "op": "h",
+      "mixed": false,
+      "amplitudes": [
+       [
+        0.7071067811865475,
+        0
+       ],
+       [
+        0.7071067811865475,
+        0
+       ]
+      ],
+      "probabilities": [
+       0.4999999999999999,
+       0.4999999999999999
+      ],
+      "bloch": [
+       0.9999999999999998,
+       0,
+       0
+      ],
+      "length": 0.9999999999999998,
+      "theta": 1.5707963267948966,
+      "phi": 0
+     }
+    ],
+    "remarks": [],
+    "problems": [
+     {
+      "line": 3,
+      "code": "startLate",
+      "text": "Line 3: start goes before the first gate."
+     },
+     {
+      "line": 4,
+      "code": "channel",
+      "text": "Line 4: dephase takes a probability from 0 to 1, as dephase 0.3."
+     },
+     {
+      "line": 5,
+      "code": "line",
+      "text": "Line 5: frob is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "bench",
+   "id": "one-splitter",
+   "text": "One splitter\nlaser     L   0,0  east\nsplitter  S   3,0  \\\ndetector  D1  6,0\ndetector  D2  3,3\n# half the light goes through and half is turned; one photon goes one way or the other, half the time each",
+   "answer": {
+    "kind": "bench",
+    "title": "One splitter",
+    "ok": true,
+    "parts": [
+     {
+      "kind": "laser",
+      "name": "L",
+      "line": 2,
+      "at": [
+       0,
+       0
+      ],
+      "dir": "east",
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "splitter",
+      "name": "S",
+      "line": 3,
+      "at": [
+       3,
+       0
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "detector",
+      "name": "D1",
+      "line": 4,
+      "at": [
+       6,
+       0
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "detector",
+      "name": "D2",
+      "line": 5,
+      "at": [
+       3,
+       3
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     }
+    ],
+    "beams": [
+     {
+      "laser": "L",
+      "from": "L",
+      "to": "S",
+      "start": [
+       0,
+       0
+      ],
+      "end": [
+       3,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       1,
+       0
+      ],
+      "intensity": 1
+     },
+     {
+      "laser": "L",
+      "from": "S",
+      "to": "D2",
+      "start": [
+       3,
+       0
+      ],
+      "end": [
+       3,
+       3
+      ],
+      "dir": "south",
+      "amplitude": [
+       0,
+       0.7071067811865475
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "S",
+      "to": "D1",
+      "start": [
+       3,
+       0
+      ],
+      "end": [
+       6,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     }
+    ],
+    "detectors": [
+     {
+      "name": "D1",
+      "kind": "detector",
+      "line": 4,
+      "share": 0.4999999999999999,
+      "fringes": null
+     },
+     {
+      "name": "D2",
+      "kind": "detector",
+      "line": 5,
+      "share": 0.4999999999999999,
+      "fringes": null
+     }
+    ],
+    "lost": {
+     "blocked": 0,
+     "left": 0,
+     "absorbed": 0,
+     "looped": 0
+    },
+    "total": 0.9999999999999998,
+    "remarks": [
+     "half the light goes through and half is turned; one photon goes one way or the other, half the time each"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "bench",
+   "id": "mach-zehnder",
+   "text": "Mach-Zehnder\nlaser     L   0,0  east\nsplitter  S1  2,0  \\\nmirror    M1  6,0  \\\nmirror    M2  2,3  \\\nplate     P   4,3  phase 0\nsplitter  S2  6,3  \\\ndetector  D1  8,3\ndetector  D2  6,5\n# equal arms: the two ways to D2 cancel, and every photon reaches D1. Move the plate's phase and watch",
+   "answer": {
+    "kind": "bench",
+    "title": "Mach-Zehnder",
+    "ok": true,
+    "parts": [
+     {
+      "kind": "laser",
+      "name": "L",
+      "line": 2,
+      "at": [
+       0,
+       0
+      ],
+      "dir": "east",
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "splitter",
+      "name": "S1",
+      "line": 3,
+      "at": [
+       2,
+       0
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "mirror",
+      "name": "M1",
+      "line": 4,
+      "at": [
+       6,
+       0
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "mirror",
+      "name": "M2",
+      "line": 5,
+      "at": [
+       2,
+       3
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "plate",
+      "name": "P",
+      "line": 6,
+      "at": [
+       4,
+       3
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": 0,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "splitter",
+      "name": "S2",
+      "line": 7,
+      "at": [
+       6,
+       3
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "detector",
+      "name": "D1",
+      "line": 8,
+      "at": [
+       8,
+       3
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "detector",
+      "name": "D2",
+      "line": 9,
+      "at": [
+       6,
+       5
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     }
+    ],
+    "beams": [
+     {
+      "laser": "L",
+      "from": "L",
+      "to": "S1",
+      "start": [
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       1,
+       0
+      ],
+      "intensity": 1
+     },
+     {
+      "laser": "L",
+      "from": "S1",
+      "to": "M2",
+      "start": [
+       2,
+       0
+      ],
+      "end": [
+       2,
+       3
+      ],
+      "dir": "south",
+      "amplitude": [
+       0,
+       0.7071067811865475
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "M2",
+      "to": "P",
+      "start": [
+       2,
+       3
+      ],
+      "end": [
+       4,
+       3
+      ],
+      "dir": "east",
+      "amplitude": [
+       -0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "P",
+      "to": "S2",
+      "start": [
+       4,
+       3
+      ],
+      "end": [
+       6,
+       3
+      ],
+      "dir": "east",
+      "amplitude": [
+       -0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "S1",
+      "to": "M1",
+      "start": [
+       2,
+       0
+      ],
+      "end": [
+       6,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "M1",
+      "to": "S2",
+      "start": [
+       6,
+       0
+      ],
+      "end": [
+       6,
+       3
+      ],
+      "dir": "south",
+      "amplitude": [
+       0,
+       0.7071067811865475
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "S2",
+      "to": "D1",
+      "start": [
+       6,
+       3
+      ],
+      "end": [
+       8,
+       3
+      ],
+      "dir": "east",
+      "amplitude": [
+       -0.9999999999999998,
+       0
+      ],
+      "intensity": 0.9999999999999996
+     },
+     {
+      "laser": "L",
+      "from": "S2",
+      "to": "D2",
+      "start": [
+       6,
+       3
+      ],
+      "end": [
+       6,
+       5
+      ],
+      "dir": "south",
+      "amplitude": [
+       0,
+       0
+      ],
+      "intensity": 0
+     }
+    ],
+    "detectors": [
+     {
+      "name": "D1",
+      "kind": "detector",
+      "line": 8,
+      "share": 0.9999999999999996,
+      "fringes": null
+     },
+     {
+      "name": "D2",
+      "kind": "detector",
+      "line": 9,
+      "share": 0,
+      "fringes": null
+     }
+    ],
+    "lost": {
+     "blocked": 0,
+     "left": 0,
+     "absorbed": 0,
+     "looped": 0
+    },
+    "total": 0.9999999999999996,
+    "remarks": [
+     "equal arms: the two ways to D2 cancel, and every photon reaches D1. Move the plate's phase and watch"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "bench",
+   "id": "which-path",
+   "text": "One arm blocked\nlaser     L   0,0  east\nsplitter  S1  2,0  \\\nmirror    M1  6,0  \\\nmirror    M2  2,3  \\\nplate     P   4,3  block\nsplitter  S2  6,3  \\\ndetector  D1  8,3\ndetector  D2  6,5\n# with one way shut, a quarter reaches each detector and half is lost: which path is known, and the interference is gone",
+   "answer": {
+    "kind": "bench",
+    "title": "One arm blocked",
+    "ok": true,
+    "parts": [
+     {
+      "kind": "laser",
+      "name": "L",
+      "line": 2,
+      "at": [
+       0,
+       0
+      ],
+      "dir": "east",
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "splitter",
+      "name": "S1",
+      "line": 3,
+      "at": [
+       2,
+       0
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "mirror",
+      "name": "M1",
+      "line": 4,
+      "at": [
+       6,
+       0
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "mirror",
+      "name": "M2",
+      "line": 5,
+      "at": [
+       2,
+       3
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "plate",
+      "name": "P",
+      "line": 6,
+      "at": [
+       4,
+       3
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": null,
+      "block": true,
+      "wavelength_m": null
+     },
+     {
+      "kind": "splitter",
+      "name": "S2",
+      "line": 7,
+      "at": [
+       6,
+       3
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "detector",
+      "name": "D1",
+      "line": 8,
+      "at": [
+       8,
+       3
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "detector",
+      "name": "D2",
+      "line": 9,
+      "at": [
+       6,
+       5
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     }
+    ],
+    "beams": [
+     {
+      "laser": "L",
+      "from": "L",
+      "to": "S1",
+      "start": [
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       1,
+       0
+      ],
+      "intensity": 1
+     },
+     {
+      "laser": "L",
+      "from": "S1",
+      "to": "M2",
+      "start": [
+       2,
+       0
+      ],
+      "end": [
+       2,
+       3
+      ],
+      "dir": "south",
+      "amplitude": [
+       0,
+       0.7071067811865475
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "M2",
+      "to": "P",
+      "start": [
+       2,
+       3
+      ],
+      "end": [
+       4,
+       3
+      ],
+      "dir": "east",
+      "amplitude": [
+       -0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "S1",
+      "to": "M1",
+      "start": [
+       2,
+       0
+      ],
+      "end": [
+       6,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "M1",
+      "to": "S2",
+      "start": [
+       6,
+       0
+      ],
+      "end": [
+       6,
+       3
+      ],
+      "dir": "south",
+      "amplitude": [
+       0,
+       0.7071067811865475
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "S2",
+      "to": "D1",
+      "start": [
+       6,
+       3
+      ],
+      "end": [
+       8,
+       3
+      ],
+      "dir": "east",
+      "amplitude": [
+       -0.4999999999999999,
+       0
+      ],
+      "intensity": 0.2499999999999999
+     },
+     {
+      "laser": "L",
+      "from": "S2",
+      "to": "D2",
+      "start": [
+       6,
+       3
+      ],
+      "end": [
+       6,
+       5
+      ],
+      "dir": "south",
+      "amplitude": [
+       0,
+       0.4999999999999999
+      ],
+      "intensity": 0.2499999999999999
+     }
+    ],
+    "detectors": [
+     {
+      "name": "D1",
+      "kind": "detector",
+      "line": 8,
+      "share": 0.2499999999999999,
+      "fringes": null
+     },
+     {
+      "name": "D2",
+      "kind": "detector",
+      "line": 9,
+      "share": 0.2499999999999999,
+      "fringes": null
+     }
+    ],
+    "lost": {
+     "blocked": 0.4999999999999999,
+     "left": 0,
+     "absorbed": 0,
+     "looped": 0
+    },
+    "total": 0.9999999999999997,
+    "remarks": [
+     "with one way shut, a quarter reaches each detector and half is lost: which path is known, and the interference is gone"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "bench",
+   "id": "delayed-choice",
+   "text": "Delayed choice: the second splitter out\nlaser     L   0,0  east\nsplitter  S1  2,0  \\\nmirror    M1  6,0  \\\nmirror    M2  2,3  \\\nplate     P   4,3  phase 0\ndetector  D1  8,3\ndetector  D2  6,5\n# without S2 each detector sees one arm: half and half, and which way the photon went is known\n# put it back (splitter S2 6,3 \\) after the photon has passed S1, and it is all at D1 again",
+   "answer": {
+    "kind": "bench",
+    "title": "Delayed choice: the second splitter out",
+    "ok": true,
+    "parts": [
+     {
+      "kind": "laser",
+      "name": "L",
+      "line": 2,
+      "at": [
+       0,
+       0
+      ],
+      "dir": "east",
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "splitter",
+      "name": "S1",
+      "line": 3,
+      "at": [
+       2,
+       0
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "mirror",
+      "name": "M1",
+      "line": 4,
+      "at": [
+       6,
+       0
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "mirror",
+      "name": "M2",
+      "line": 5,
+      "at": [
+       2,
+       3
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "plate",
+      "name": "P",
+      "line": 6,
+      "at": [
+       4,
+       3
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": 0,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "detector",
+      "name": "D1",
+      "line": 7,
+      "at": [
+       8,
+       3
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "detector",
+      "name": "D2",
+      "line": 8,
+      "at": [
+       6,
+       5
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     }
+    ],
+    "beams": [
+     {
+      "laser": "L",
+      "from": "L",
+      "to": "S1",
+      "start": [
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       1,
+       0
+      ],
+      "intensity": 1
+     },
+     {
+      "laser": "L",
+      "from": "S1",
+      "to": "M2",
+      "start": [
+       2,
+       0
+      ],
+      "end": [
+       2,
+       3
+      ],
+      "dir": "south",
+      "amplitude": [
+       0,
+       0.7071067811865475
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "M2",
+      "to": "P",
+      "start": [
+       2,
+       3
+      ],
+      "end": [
+       4,
+       3
+      ],
+      "dir": "east",
+      "amplitude": [
+       -0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "P",
+      "to": "D1",
+      "start": [
+       4,
+       3
+      ],
+      "end": [
+       8,
+       3
+      ],
+      "dir": "east",
+      "amplitude": [
+       -0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "S1",
+      "to": "M1",
+      "start": [
+       2,
+       0
+      ],
+      "end": [
+       6,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "M1",
+      "to": "D2",
+      "start": [
+       6,
+       0
+      ],
+      "end": [
+       6,
+       5
+      ],
+      "dir": "south",
+      "amplitude": [
+       0,
+       0.7071067811865475
+      ],
+      "intensity": 0.4999999999999999
+     }
+    ],
+    "detectors": [
+     {
+      "name": "D1",
+      "kind": "detector",
+      "line": 7,
+      "share": 0.4999999999999999,
+      "fringes": null
+     },
+     {
+      "name": "D2",
+      "kind": "detector",
+      "line": 8,
+      "share": 0.4999999999999999,
+      "fringes": null
+     }
+    ],
+    "lost": {
+     "blocked": 0,
+     "left": 0,
+     "absorbed": 0,
+     "looped": 0
+    },
+    "total": 0.9999999999999998,
+    "remarks": [
+     "without S2 each detector sees one arm: half and half, and which way the photon went is known",
+     "put it back (splitter S2 6,3 \\) after the photon has passed S1, and it is all at D1 again"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "bench",
+   "id": "hologram",
+   "text": "Recording a hologram\nlaser     L     0,0  east  633 nm\nsplitter  S     2,0  \\\nmirror    obj   6,0  \\\nmirror    M     2,4  \\\nscreen    film  6,4\n# the object's light and the reference meet on the film at a right angle and write fringes there",
+   "answer": {
+    "kind": "bench",
+    "title": "Recording a hologram",
+    "ok": true,
+    "parts": [
+     {
+      "kind": "laser",
+      "name": "L",
+      "line": 2,
+      "at": [
+       0,
+       0
+      ],
+      "dir": "east",
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": 6.33e-7
+     },
+     {
+      "kind": "splitter",
+      "name": "S",
+      "line": 3,
+      "at": [
+       2,
+       0
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "mirror",
+      "name": "obj",
+      "line": 4,
+      "at": [
+       6,
+       0
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "mirror",
+      "name": "M",
+      "line": 5,
+      "at": [
+       2,
+       4
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "screen",
+      "name": "film",
+      "line": 6,
+      "at": [
+       6,
+       4
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     }
+    ],
+    "beams": [
+     {
+      "laser": "L",
+      "from": "L",
+      "to": "S",
+      "start": [
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       1,
+       0
+      ],
+      "intensity": 1
+     },
+     {
+      "laser": "L",
+      "from": "S",
+      "to": "M",
+      "start": [
+       2,
+       0
+      ],
+      "end": [
+       2,
+       4
+      ],
+      "dir": "south",
+      "amplitude": [
+       0,
+       0.7071067811865475
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "M",
+      "to": "film",
+      "start": [
+       2,
+       4
+      ],
+      "end": [
+       6,
+       4
+      ],
+      "dir": "east",
+      "amplitude": [
+       -0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "S",
+      "to": "obj",
+      "start": [
+       2,
+       0
+      ],
+      "end": [
+       6,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "obj",
+      "to": "film",
+      "start": [
+       6,
+       0
+      ],
+      "end": [
+       6,
+       4
+      ],
+      "dir": "south",
+      "amplitude": [
+       0,
+       0.7071067811865475
+      ],
+      "intensity": 0.4999999999999999
+     }
+    ],
+    "detectors": [
+     {
+      "name": "film",
+      "kind": "screen",
+      "line": 6,
+      "share": 0.9999999999999998,
+      "fringes": {
+       "angle_deg": 90,
+       "visibility": 1,
+       "spacing_m": 4.4759859249108465e-7
+      }
+     }
+    ],
+    "lost": {
+     "blocked": 0,
+     "left": 0,
+     "absorbed": 0,
+     "looped": 0
+    },
+    "total": 0.9999999999999998,
+    "remarks": [
+     "the object's light and the reference meet on the film at a right angle and write fringes there"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "bench",
+   "id": "read-back",
+   "text": "Reading it back\nlaser     L     0,0  east  633 nm\nsplitter  S     2,0  \\\nplate     shut  4,0  block\nmirror    M     2,4  \\\nscreen    film  6,4\n# the object's half is shut off: the reference alone reaches the film\n# the fringes written there send part of it on as the object's own light; this cell does not trace that",
+   "answer": {
+    "kind": "bench",
+    "title": "Reading it back",
+    "ok": true,
+    "parts": [
+     {
+      "kind": "laser",
+      "name": "L",
+      "line": 2,
+      "at": [
+       0,
+       0
+      ],
+      "dir": "east",
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": 6.33e-7
+     },
+     {
+      "kind": "splitter",
+      "name": "S",
+      "line": 3,
+      "at": [
+       2,
+       0
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "plate",
+      "name": "shut",
+      "line": 4,
+      "at": [
+       4,
+       0
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": null,
+      "block": true,
+      "wavelength_m": null
+     },
+     {
+      "kind": "mirror",
+      "name": "M",
+      "line": 5,
+      "at": [
+       2,
+       4
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "screen",
+      "name": "film",
+      "line": 6,
+      "at": [
+       6,
+       4
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     }
+    ],
+    "beams": [
+     {
+      "laser": "L",
+      "from": "L",
+      "to": "S",
+      "start": [
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       1,
+       0
+      ],
+      "intensity": 1
+     },
+     {
+      "laser": "L",
+      "from": "S",
+      "to": "M",
+      "start": [
+       2,
+       0
+      ],
+      "end": [
+       2,
+       4
+      ],
+      "dir": "south",
+      "amplitude": [
+       0,
+       0.7071067811865475
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "M",
+      "to": "film",
+      "start": [
+       2,
+       4
+      ],
+      "end": [
+       6,
+       4
+      ],
+      "dir": "east",
+      "amplitude": [
+       -0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "L",
+      "from": "S",
+      "to": "shut",
+      "start": [
+       2,
+       0
+      ],
+      "end": [
+       4,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     }
+    ],
+    "detectors": [
+     {
+      "name": "film",
+      "kind": "screen",
+      "line": 6,
+      "share": 0.4999999999999999,
+      "fringes": null
+     }
+    ],
+    "lost": {
+     "blocked": 0.4999999999999999,
+     "left": 0,
+     "absorbed": 0,
+     "looped": 0
+    },
+    "total": 0.9999999999999998,
+    "remarks": [
+     "the object's half is shut off: the reference alone reaches the film",
+     "the fringes written there send part of it on as the object's own light; this cell does not trace that"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "bench",
+   "id": "stopped-light",
+   "text": "Stopped light as the same bench\nlaser     control  0,0  east  589 nm\nsplitter  S        2,0  \\\nmirror    pulse    6,0  \\\nmirror    M        2,4  \\\nscreen    cloud    6,4\n# the pulse plays the object beam, the control laser the reference, the cloud of atoms the plate\n# what the cloud stores is the pattern of the two, written in the atoms' spins",
+   "answer": {
+    "kind": "bench",
+    "title": "Stopped light as the same bench",
+    "ok": true,
+    "parts": [
+     {
+      "kind": "laser",
+      "name": "control",
+      "line": 2,
+      "at": [
+       0,
+       0
+      ],
+      "dir": "east",
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": 5.89e-7
+     },
+     {
+      "kind": "splitter",
+      "name": "S",
+      "line": 3,
+      "at": [
+       2,
+       0
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "mirror",
+      "name": "pulse",
+      "line": 4,
+      "at": [
+       6,
+       0
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "mirror",
+      "name": "M",
+      "line": 5,
+      "at": [
+       2,
+       4
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "screen",
+      "name": "cloud",
+      "line": 6,
+      "at": [
+       6,
+       4
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     }
+    ],
+    "beams": [
+     {
+      "laser": "control",
+      "from": "control",
+      "to": "S",
+      "start": [
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       1,
+       0
+      ],
+      "intensity": 1
+     },
+     {
+      "laser": "control",
+      "from": "S",
+      "to": "M",
+      "start": [
+       2,
+       0
+      ],
+      "end": [
+       2,
+       4
+      ],
+      "dir": "south",
+      "amplitude": [
+       0,
+       0.7071067811865475
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "control",
+      "from": "M",
+      "to": "cloud",
+      "start": [
+       2,
+       4
+      ],
+      "end": [
+       6,
+       4
+      ],
+      "dir": "east",
+      "amplitude": [
+       -0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "control",
+      "from": "S",
+      "to": "pulse",
+      "start": [
+       2,
+       0
+      ],
+      "end": [
+       6,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       0.7071067811865475,
+       0
+      ],
+      "intensity": 0.4999999999999999
+     },
+     {
+      "laser": "control",
+      "from": "pulse",
+      "to": "cloud",
+      "start": [
+       6,
+       0
+      ],
+      "end": [
+       6,
+       4
+      ],
+      "dir": "south",
+      "amplitude": [
+       0,
+       0.7071067811865475
+      ],
+      "intensity": 0.4999999999999999
+     }
+    ],
+    "detectors": [
+     {
+      "name": "cloud",
+      "kind": "screen",
+      "line": 6,
+      "share": 0.9999999999999998,
+      "fringes": {
+       "angle_deg": 90,
+       "visibility": 1,
+       "spacing_m": 4.1648589411887655e-7
+      }
+     }
+    ],
+    "lost": {
+     "blocked": 0,
+     "left": 0,
+     "absorbed": 0,
+     "looped": 0
+    },
+    "total": 0.9999999999999998,
+    "remarks": [
+     "the pulse plays the object beam, the control laser the reference, the cloud of atoms the plate",
+     "what the cloud stores is the pattern of the two, written in the atoms' spins"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "bench",
+   "id": "broken-place",
+   "text": "Two in one square\nlaser L 0,0 east\nmirror M 3,0 /\ndetector D 3,0\nplate P 5,5 phase x",
+   "answer": {
+    "kind": "bench",
+    "title": "Two in one square",
+    "ok": false,
+    "parts": [
+     {
+      "kind": "laser",
+      "name": "L",
+      "line": 2,
+      "at": [
+       0,
+       0
+      ],
+      "dir": "east",
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "mirror",
+      "name": "M",
+      "line": 3,
+      "at": [
+       3,
+       0
+      ],
+      "dir": null,
+      "slant": "/",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     }
+    ],
+    "beams": [
+     {
+      "laser": "L",
+      "from": "L",
+      "to": "M",
+      "start": [
+       0,
+       0
+      ],
+      "end": [
+       3,
+       0
+      ],
+      "dir": "east",
+      "amplitude": [
+       1,
+       0
+      ],
+      "intensity": 1
+     },
+     {
+      "laser": "L",
+      "from": "M",
+      "to": null,
+      "start": [
+       3,
+       0
+      ],
+      "end": [
+       3,
+       -1
+      ],
+      "dir": "north",
+      "amplitude": [
+       0,
+       1
+      ],
+      "intensity": 1
+     }
+    ],
+    "detectors": [],
+    "lost": {
+     "blocked": 0,
+     "left": 1,
+     "absorbed": 0,
+     "looped": 0
+    },
+    "total": 1,
+    "remarks": [],
+    "problems": [
+     {
+      "line": 3,
+      "code": "leaves",
+      "text": "Line 3: the beam leaving M going north runs off the bench."
+     },
+     {
+      "line": 4,
+      "code": "taken",
+      "text": "Line 4: D is in the square 3,0, where M already is (line 3). Two things cannot share a square."
+     },
+     {
+      "line": 5,
+      "code": "plate",
+      "text": "Line 5: the plate P takes phase and a number in turns of π, as phase 1/2, or block."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "bench",
+   "id": "broken-none",
+   "text": "No light\nmirror M 1,1 \\\ndetector D 4,1",
+   "answer": {
+    "kind": "bench",
+    "title": "No light",
+    "ok": false,
+    "parts": [
+     {
+      "kind": "mirror",
+      "name": "M",
+      "line": 2,
+      "at": [
+       1,
+       1
+      ],
+      "dir": null,
+      "slant": "\\",
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     },
+     {
+      "kind": "detector",
+      "name": "D",
+      "line": 3,
+      "at": [
+       4,
+       1
+      ],
+      "dir": null,
+      "slant": null,
+      "phase": null,
+      "block": false,
+      "wavelength_m": null
+     }
+    ],
+    "beams": [],
+    "detectors": [
+     {
+      "name": "D",
+      "kind": "detector",
+      "line": 3,
+      "share": 0,
+      "fringes": null
+     }
+    ],
+    "lost": {
+     "blocked": 0,
+     "left": 0,
+     "absorbed": 0,
+     "looped": 0
+    },
+    "total": 0,
+    "remarks": [],
+    "problems": [
+     {
+      "line": 0,
+      "code": "nolaser",
+      "text": "There is no laser to light the bench: write one, as laser L 0,0 east."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "orbital",
+   "id": "1s",
+   "text": "Hydrogen 1s\nhydrogen n=1 l=0 m=0\nview both\n# no nodes at all: the density is highest at the nucleus, and the most likely distance is one Bohr radius",
+   "answer": {
+    "kind": "orbital",
+    "title": "Hydrogen 1s",
+    "ok": true,
+    "view": "both",
+    "items": [
+     {
+      "type": "hydrogen",
+      "line": 2,
+      "n": 1,
+      "l": 0,
+      "m": 0,
+      "energy_ev": -13.598,
+      "radial_nodes": 0,
+      "angular_nodes": 0,
+      "node_radii": [],
+      "cone_angles_deg": [],
+      "planes": 0,
+      "counted_radial": 0,
+      "counted_angular": 0,
+      "most_likely_r": 1.0000041343197454,
+      "integral": 0.9999999999314539,
+      "extent": 14.5
+     }
+    ],
+    "remarks": [
+     "no nodes at all: the density is highest at the nucleus, and the most likely distance is one Bohr radius"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "orbital",
+   "id": "2s",
+   "text": "Hydrogen 2s\nhydrogen n=2 l=0 m=0\nview both\n# one radial node: a sphere at two Bohr radii where the electron is never found",
+   "answer": {
+    "kind": "orbital",
+    "title": "Hydrogen 2s",
+    "ok": true,
+    "view": "both",
+    "items": [
+     {
+      "type": "hydrogen",
+      "line": 2,
+      "n": 2,
+      "l": 0,
+      "m": 0,
+      "energy_ev": -3.3995,
+      "radial_nodes": 1,
+      "angular_nodes": 0,
+      "node_radii": [
+       2
+      ],
+      "cone_angles_deg": [],
+      "planes": 0,
+      "counted_radial": 1,
+      "counted_angular": 0,
+      "most_likely_r": 5.236072490375243,
+      "integral": 0.9999999466642141,
+      "extent": 28
+     }
+    ],
+    "remarks": [
+     "one radial node: a sphere at two Bohr radii where the electron is never found"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "orbital",
+   "id": "2p",
+   "text": "Hydrogen 2p\nhydrogen n=2 l=1 m=0\nview slice\n# one angular node: the plane through the nucleus between the two lobes, which have opposite signs",
+   "answer": {
+    "kind": "orbital",
+    "title": "Hydrogen 2p",
+    "ok": true,
+    "view": "slice",
+    "items": [
+     {
+      "type": "hydrogen",
+      "line": 2,
+      "n": 2,
+      "l": 1,
+      "m": 0,
+      "energy_ev": -3.3995,
+      "radial_nodes": 0,
+      "angular_nodes": 1,
+      "node_radii": [],
+      "cone_angles_deg": [
+       90
+      ],
+      "planes": 0,
+      "counted_radial": 0,
+      "counted_angular": 1,
+      "most_likely_r": 4.00000182936775,
+      "integral": 0.9999999794709155,
+      "extent": 28
+     }
+    ],
+    "remarks": [
+     "one angular node: the plane through the nucleus between the two lobes, which have opposite signs"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "orbital",
+   "id": "3d",
+   "text": "Hydrogen 3d\nhydrogen n=3 l=2 m=0\nview slice\n# two angular nodes: the cones at 54.7 degrees from the axis",
+   "answer": {
+    "kind": "orbital",
+    "title": "Hydrogen 3d",
+    "ok": true,
+    "view": "slice",
+    "items": [
+     {
+      "type": "hydrogen",
+      "line": 2,
+      "n": 3,
+      "l": 2,
+      "m": 0,
+      "energy_ev": -1.510888888888889,
+      "radial_nodes": 0,
+      "angular_nodes": 2,
+      "node_radii": [],
+      "cone_angles_deg": [
+       54.735610317245346,
+       125.26438968275468
+      ],
+      "planes": 0,
+      "counted_radial": 0,
+      "counted_angular": 2,
+      "most_likely_r": 9.000004437287357,
+      "integral": 0.999999947840345,
+      "extent": 46.5
+     }
+    ],
+    "remarks": [
+     "two angular nodes: the cones at 54.7 degrees from the axis"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "orbital",
+   "id": "radial",
+   "text": "2s and 2p on one axis\nhydrogen n=2 l=0 m=0\nhydrogen n=2 l=1 m=0\nview radial\n# the same energy and different shapes: 2s reaches in close to the nucleus, inside its node",
+   "answer": {
+    "kind": "orbital",
+    "title": "2s and 2p on one axis",
+    "ok": true,
+    "view": "radial",
+    "items": [
+     {
+      "type": "hydrogen",
+      "line": 2,
+      "n": 2,
+      "l": 0,
+      "m": 0,
+      "energy_ev": -3.3995,
+      "radial_nodes": 1,
+      "angular_nodes": 0,
+      "node_radii": [
+       2
+      ],
+      "cone_angles_deg": [],
+      "planes": 0,
+      "counted_radial": 1,
+      "counted_angular": 0,
+      "most_likely_r": 5.236072490375243,
+      "integral": 0.9999999466642141,
+      "extent": 28
+     },
+     {
+      "type": "hydrogen",
+      "line": 3,
+      "n": 2,
+      "l": 1,
+      "m": 0,
+      "energy_ev": -3.3995,
+      "radial_nodes": 0,
+      "angular_nodes": 1,
+      "node_radii": [],
+      "cone_angles_deg": [
+       90
+      ],
+      "planes": 0,
+      "counted_radial": 0,
+      "counted_angular": 1,
+      "most_likely_r": 4.00000182936775,
+      "integral": 0.9999999794709155,
+      "extent": 28
+     }
+    ],
+    "remarks": [
+     "the same energy and different shapes: 2s reaches in close to the nucleus, inside its node"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "orbital",
+   "id": "gap",
+   "text": "The exclusion gap\npair box states 1 2 antisymmetric\npair box states 1 2 symmetric\n# first, two electrons with the same spin: zero all along the diagonal, where the two would be in the same place\n# then the symmetric pair, the same two states: a ridge in that same place",
+   "answer": {
+    "kind": "orbital",
+    "title": "The exclusion gap",
+    "ok": true,
+    "view": "slice",
+    "items": [
+     {
+      "type": "pair",
+      "line": 2,
+      "integral": 0.9999999999999909,
+      "a": 1,
+      "b": 2,
+      "symmetry": "antisymmetric",
+      "diagonal": 0,
+      "near": 0.015936505779841736,
+      "near_distinguishable": 0.2005420771943097
+     },
+     {
+      "type": "pair",
+      "line": 3,
+      "integral": 0.9999999999999911,
+      "a": 1,
+      "b": 2,
+      "symmetry": "symmetric",
+      "diagonal": 2.000000000000001,
+      "near": 0.38514764860878054,
+      "near_distinguishable": 0.2005420771943097
+     }
+    ],
+    "remarks": [
+     "first, two electrons with the same spin: zero all along the diagonal, where the two would be in the same place",
+     "then the symmetric pair, the same two states: a ridge in that same place"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "orbital",
+   "id": "broken-numbers",
+   "text": "Out of range\nhydrogen n=2 l=2 m=0\nhydrogen n=3 l=1 m=3\nview sideways",
+   "answer": {
+    "kind": "orbital",
+    "title": "Out of range",
+    "ok": false,
+    "view": "slice",
+    "items": [],
+    "remarks": [],
+    "problems": [
+     {
+      "line": 2,
+      "code": "l",
+      "text": "Line 2: l runs from 0 to n − 1, so for n = 2 it is from 0 to 1."
+     },
+     {
+      "line": 3,
+      "code": "m",
+      "text": "Line 3: m runs from −l to l, so here from −1 to 1."
+     },
+     {
+      "line": 4,
+      "code": "view",
+      "text": "Line 4: the view is slice, radial or both."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "orbital",
+   "id": "broken-pair",
+   "text": "A pair too many\npair box states 1 1 antisymmetric",
+   "answer": {
+    "kind": "orbital",
+    "title": "A pair too many",
+    "ok": false,
+    "view": "slice",
+    "items": [],
+    "remarks": [],
+    "problems": [
+     {
+      "line": 2,
+      "code": "pauli",
+      "text": "Line 2: two particles of the same kind and spin cannot both be in state 1. The antisymmetric pair of a state with itself is zero everywhere: that is the exclusion principle."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "spacetime",
+   "id": "cone",
+   "text": "One light cone\ncone 0,0\nevent here 0,0\nevent later 0,3\nevent away 4,1\n# the future cone holds every event this one can reach, the past every event that can reach it, and elsewhere neither: away is out of touch with here",
+   "answer": {
+    "kind": "spacetime",
+    "title": "One light cone",
+    "ok": true,
+    "form": "flat",
+    "events": [
+     {
+      "name": "here",
+      "line": 3,
+      "x": 0,
+      "t": 0,
+      "t_boosted": null,
+      "x_boosted": null
+     },
+     {
+      "name": "later",
+      "line": 4,
+      "x": 0,
+      "t": 3,
+      "t_boosted": null,
+      "x_boosted": null
+     },
+     {
+      "name": "away",
+      "line": 5,
+      "x": 4,
+      "t": 1,
+      "t_boosted": null,
+      "x_boosted": null
+     }
+    ],
+    "worldlines": [],
+    "lights": [],
+    "cones": [
+     {
+      "line": 2,
+      "x": 0,
+      "t": 0
+     }
+    ],
+    "boost": null,
+    "rays": [],
+    "falls": [],
+    "hovers": [],
+    "mass_suns": null,
+    "unit_s": null,
+    "remarks": [
+     "the future cone holds every event this one can reach, the past every event that can reach it, and elsewhere neither: away is out of touch with here"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "spacetime",
+   "id": "observers",
+   "text": "Two observers, two nows\nevent here 0,0\nevent A 2,1\nevent B -2,1\nboost 0.5\n# for the observer at rest, A and B happen at the same time, t = 1\n# for the one moving at half the speed of light, A happens now (t′ = 0) and B later: same time is the observer's own",
+   "answer": {
+    "kind": "spacetime",
+    "title": "Two observers, two nows",
+    "ok": true,
+    "form": "flat",
+    "events": [
+     {
+      "name": "here",
+      "line": 2,
+      "x": 0,
+      "t": 0,
+      "t_boosted": 0,
+      "x_boosted": 0
+     },
+     {
+      "name": "A",
+      "line": 3,
+      "x": 2,
+      "t": 1,
+      "t_boosted": 0,
+      "x_boosted": 1.7320508075688776
+     },
+     {
+      "name": "B",
+      "line": 4,
+      "x": -2,
+      "t": 1,
+      "t_boosted": 2.3094010767585034,
+      "x_boosted": -2.886751345948129
+     }
+    ],
+    "worldlines": [],
+    "lights": [],
+    "cones": [],
+    "boost": {
+     "line": 5,
+     "v": 0.5,
+     "gamma": 1.1547005383792517
+    },
+    "rays": [],
+    "falls": [],
+    "hovers": [],
+    "mass_suns": null,
+    "unit_s": null,
+    "remarks": [
+     "for the observer at rest, A and B happen at the same time, t = 1",
+     "for the one moving at half the speed of light, A happens now (t′ = 0) and B later: same time is the observer's own"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "spacetime",
+   "id": "twins",
+   "text": "The twins\nworldline home 0,0 0,10\nworldline away 0,0 4,5 0,10\nevent part 0,0\nevent meet 0,10\n# both meet again at t = 10, but the one who went away has lived 6 years to the other's 10",
+   "answer": {
+    "kind": "spacetime",
+    "title": "The twins",
+    "ok": true,
+    "form": "flat",
+    "events": [
+     {
+      "name": "part",
+      "line": 4,
+      "x": 0,
+      "t": 0,
+      "t_boosted": null,
+      "x_boosted": null
+     },
+     {
+      "name": "meet",
+      "line": 5,
+      "x": 0,
+      "t": 10,
+      "t_boosted": null,
+      "x_boosted": null
+     }
+    ],
+    "worldlines": [
+     {
+      "name": "home",
+      "line": 2,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        10
+       ]
+      ],
+      "proper_time": 10,
+      "coordinate_time": 10
+     },
+     {
+      "name": "away",
+      "line": 3,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        0,
+        10
+       ]
+      ],
+      "proper_time": 6,
+      "coordinate_time": 10
+     }
+    ],
+    "lights": [],
+    "cones": [],
+    "boost": null,
+    "rays": [],
+    "falls": [],
+    "hovers": [],
+    "mass_suns": null,
+    "unit_s": null,
+    "remarks": [
+     "both meet again at t = 10, but the one who went away has lived 6 years to the other's 10"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "spacetime",
+   "id": "horizon",
+   "text": "A horizon\nschwarzschild\ncones 1.2 2 3 5\nlight out from 2.5\nlight out from 1.5\n# outside, light aimed outward gets away, slowly near the horizon; on it, it stands still; inside, even outward light falls to the centre",
+   "answer": {
+    "kind": "spacetime",
+    "title": "A horizon",
+    "ok": true,
+    "form": "schwarzschild",
+    "events": [],
+    "worldlines": [],
+    "lights": [],
+    "cones": [
+     {
+      "line": 3,
+      "r": 1.2
+     },
+     {
+      "line": 3,
+      "r": 2
+     },
+     {
+      "line": 3,
+      "r": 3
+     },
+     {
+      "line": 3,
+      "r": 5
+     }
+    ],
+    "boost": null,
+    "rays": [
+     {
+      "line": 4,
+      "dir": "out",
+      "from": 2.5,
+      "centre_t": null,
+      "fate": "away"
+     },
+     {
+      "line": 5,
+      "dir": "out",
+      "from": 1.5,
+      "centre_t": 4.045177444479562,
+      "fate": "centre"
+     }
+    ],
+    "falls": [],
+    "hovers": [],
+    "mass_suns": null,
+    "unit_s": null,
+    "remarks": [
+     "outside, light aimed outward gets away, slowly near the horizon; on it, it stands still; inside, even outward light falls to the centre"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "spacetime",
+   "id": "fall",
+   "text": "Falling in\nschwarzschild\nfall from 6\nmass 10 suns\n# the flashes it sends outward on the way down get away later and later; the ones from inside the horizon fall in too\n# on its own clock the fall is short: under a thousandth of a second for a black hole of ten suns",
+   "answer": {
+    "kind": "spacetime",
+    "title": "Falling in",
+    "ok": true,
+    "form": "schwarzschild",
+    "events": [],
+    "worldlines": [],
+    "lights": [],
+    "cones": [],
+    "boost": null,
+    "rays": [],
+    "falls": [
+     {
+      "line": 3,
+      "from": 6,
+      "tau_horizon": 7.413460502502754,
+      "tau_centre": 8.16209713905398,
+      "tau_horizon_s": 0.0007302986519154678,
+      "tau_centre_s": 0.0008040467114435811
+     }
+    ],
+    "hovers": [],
+    "mass_suns": 10,
+    "unit_s": 0.00009850981895282533,
+    "remarks": [
+     "the flashes it sends outward on the way down get away later and later; the ones from inside the horizon fall in too",
+     "on its own clock the fall is short: under a thousandth of a second for a black hole of ten suns"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "kind": "spacetime",
+   "id": "broken-flat",
+   "text": "Too fast\nworldline rocket 0,0 5,2\nworldline back 0,4 1,2\nboost 1.2",
+   "answer": {
+    "kind": "spacetime",
+    "title": "Too fast",
+    "ok": false,
+    "form": "flat",
+    "events": [],
+    "worldlines": [],
+    "lights": [],
+    "cones": [],
+    "boost": null,
+    "rays": [],
+    "falls": [],
+    "hovers": [],
+    "mass_suns": null,
+    "unit_s": null,
+    "remarks": [],
+    "problems": [
+     {
+      "line": 2,
+      "code": "ftl",
+      "text": "Line 2: rocket goes as fast as light or faster between 0,0 and 5,2. A body's worldline is steeper than 45 degrees everywhere."
+     },
+     {
+      "line": 3,
+      "code": "back",
+      "text": "Line 3: back goes back in time between 0,4 and 1,2."
+     },
+     {
+      "line": 4,
+      "code": "boost",
+      "text": "Line 4: boost takes a speed below the speed of light, as boost 0.6."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "spacetime",
+   "id": "broken-horizon",
+   "text": "Holding still inside\nschwarzschild\nhover at 1.5\nfall from 1",
+   "answer": {
+    "kind": "spacetime",
+    "title": "Holding still inside",
+    "ok": false,
+    "form": "schwarzschild",
+    "events": [],
+    "worldlines": [],
+    "lights": [],
+    "cones": [],
+    "boost": null,
+    "rays": [],
+    "falls": [],
+    "hovers": [],
+    "mass_suns": null,
+    "unit_s": null,
+    "remarks": [],
+    "problems": [
+     {
+      "line": 3,
+      "code": "inside",
+      "text": "Line 3: hover at 1.5 is inside the horizon, where nothing holds still: there, toward the centre is later."
+     },
+     {
+      "line": 4,
+      "code": "inside",
+      "text": "Line 4: fall from 1 is inside the horizon, where nothing holds still: there, toward the centre is later."
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 // no error and the frame carries the name and the mark; the Menu lists the doors; Home lists every app in apps.json
 // (apps/*.yaml) with its commits and kit tag; the zoo renders every specimen with its markup read back; the busy portal
 // covers and settles; every widget on the bench is a defined custom element and the scrubber has the real data; the
-// sensors page has its tiles; the account service answers and offers passkeys; the extensions (world, canvas, gamekit, bench, scratchkit, themekit) are
+// sensors page has its tiles; the account service answers and offers passkeys; the extensions (world, canvas, gamekit, bench, scratchkit, themekit, diagrams) are
 // served beside the app with Cel Engine from /docs; a theme pick survives a reload; the app opens offline. Ends in ALL OK or a failure.
 //   bun run scripts/check-site.ts [origin]      default http://127.0.0.1:4441
 import { sun } from "@tinymachines/kit/lib/sky";
@@ -450,7 +450,60 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
      && /^Refused/.test(tk1.verdict) && Number(tk1.pool) === 0.87 && tk1.faint === 0 && !tk1.wide,
      `extensions/themekit: ${tk0.areas} areas in force, "${tk0.verdict.slice(0, 16)}", ${tk0.rows} rows of words all read, ${tk0.icons} icons and ${tk0.minis} small pictures; a pool asked at 50% is "${tk1.verdict.slice(0, 7)}" and drawn at ${tk1.pool}, fits a phone`);
 }
-// 6. /screens (kit #68; cards since kit v0.3.193): the kit's six families and the six extensions, one a card each. An
+// diagrams/ (tinykit #15, the diagram cells from mathematics): every answer in fixture.json, taken from mathematics' API,
+// is read again in the page and held, every number and every refusal's words; every starter of the five kinds draws
+// legal; a broken text is refused in words with its line; the bench's phase slider rewrites its line and moves the
+// shares with the slider still in hand; the sphere steps back; the orbital's canvas is painted; Spanish is spoken on
+// asking; nothing scrolls sideways
+{
+  await page.goto(`${origin}/extensions/diagrams/`, { waitUntil: "networkidle0" });
+  await page.waitForSelector("html[data-ready]", { timeout: 15000 }); await sleep(400);
+  type Cell = HTMLElement & { source: string | null; result: { ok: boolean; problems: { line: number; code: string }[] } | null; step?: number };
+  const dg = await page.evaluate(async () => {
+    const pause = () => new Promise((r) => setTimeout(r, 30));
+    const held = (window as unknown as { diagrams: { held: number; entries: number; failed: unknown[] } }).diagrams;
+    const drawn: string[] = [], bad: string[] = [];
+    for (const kind of ["levels", "bloch", "bench", "orbital", "spacetime"]) {
+      const sec = document.getElementById(kind)!, el = sec.querySelector(`tc-${kind}`) as Cell;
+      for (const b of sec.querySelectorAll<HTMLButtonElement>(".starters button")) {
+        b.click(); await pause();
+        const marks = el.shadowRoot!.querySelectorAll("svg, canvas").length;
+        if (el.result?.ok && marks > 0 && b.getAttribute("aria-pressed") === "true") drawn.push(`${kind}/${b.dataset.starter}`);
+        else bad.push(`${kind}/${b.dataset.starter}`);
+      }
+    }
+    // a broken text, refused in words with its line
+    const lv = document.querySelector("#levels textarea") as HTMLTextAreaElement, lvEl = document.querySelector("tc-levels") as Cell;
+    lv.value = "A decay that goes up\nA  0     ground\nB  2 eV  upper\nfall  A ~> B"; lv.dispatchEvent(new Event("input")); await pause();
+    const refused = [...lvEl.shadowRoot!.querySelectorAll(".dg-problems li")].map((li) => li.textContent ?? "");
+    // the bench's slider: Mach-Zehnder, the plate's phase moved to a half
+    const bench = document.getElementById("bench")!, bEl = bench.querySelector("tc-bench") as Cell;
+    bench.querySelector<HTMLButtonElement>('[data-starter="mach-zehnder"]')!.click(); await pause();
+    const shares = () => [...bEl.shadowRoot!.querySelectorAll(".dg-list li .dg-num")].map((x) => x.textContent).join(" ");
+    const before = shares(), slider = bEl.shadowRoot!.querySelector<HTMLInputElement>('input[type="range"]')!;
+    slider.value = "0.5"; slider.dispatchEvent(new Event("input", { bubbles: true })); await pause();
+    const after = shares(), text = (bench.querySelector("textarea") as HTMLTextAreaElement).value;
+    // the sphere: the spin echo, one step back
+    const bl = document.getElementById("bloch")!, blEl = bl.querySelector("tc-bloch") as Cell;
+    bl.querySelector<HTMLButtonElement>('[data-starter="echo"]')?.click(); await pause();
+    const last = blEl.step ?? -1;
+    blEl.shadowRoot!.querySelector<HTMLButtonElement>('[data-go="back"]')!.click(); await pause();
+    const canvas = document.querySelector("tc-orbital")!.shadowRoot!.querySelector("canvas") as HTMLCanvasElement | null;
+    // Spanish, on asking
+    document.querySelector<HTMLButtonElement>('[data-lang="es"]')!.click(); await pause();
+    const es = { h: document.querySelector("#levels h2")?.textContent ?? "", said: lvEl.shadowRoot!.querySelector(".dg-problems li")?.textContent ?? "", lang: document.documentElement.lang };
+    document.querySelector<HTMLButtonElement>('[data-lang="en"]')!.click(); await pause();
+    return { held, drawn: drawn.length, bad, refused, before, after, slid: slider.isConnected, phase: /phase 0\.5\b/.test(text), last, back: blEl.step ?? -1,
+      painted: canvas?.dataset.painted === "1", es, title: document.title, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+  });
+  ok(dg.held.entries === 42 && dg.held.held === 42 && dg.held.failed.length === 0,
+     `extensions/diagrams: ${dg.held.held} of ${dg.held.entries} answers read in the page hold to mathematics' API, every number and every refusal's words`);
+  ok(dg.drawn === 31 && dg.bad.length === 0 && dg.refused.length === 1 && /^Line 4: fall is a decay, and a decay goes down/.test(dg.refused[0]),
+     `extensions/diagrams: all ${dg.drawn} starters of the five kinds draw legal${dg.bad.length ? ` (not: ${dg.bad.join(", ")})` : ""}; a decay that goes up is refused: "${(dg.refused[0] ?? "").slice(0, 60)}"`);
+  ok(dg.phase && dg.slid && dg.before !== dg.after && dg.last > 0 && dg.back === dg.last - 1 && dg.painted && /^Niveles/.test(dg.es.h) && /^Línea 4/.test(dg.es.said) && dg.es.lang === "es" && /^Diagrams/.test(dg.title) && !dg.wide,
+     `extensions/diagrams: the bench's slider writes "phase 0.5" into the text and the shares go from ${dg.before} to ${dg.after}, the slider still in hand; the sphere steps back from ${dg.last} to ${dg.back}; the orbital's canvas is painted; in Spanish "${dg.es.h}"; fits a phone`);
+}
+// 6. /screens (kit #68; cards since kit v0.3.193): the kit's six families and the seven extensions, one a card each. An
 // extension's card shows its page small: a frame a phone wide, scaled to the card, that takes no touch, inside a link
 // to the page. The world card's page loads in its preview, and nothing scrolls sideways
 {
@@ -466,10 +519,10 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
       title: f?.contentDocument?.title ?? "", stations: f?.contentDocument?.querySelectorAll(".cell").length ?? 0, door: document.querySelector("#world a.btn")?.getAttribute("href") ?? "",
       wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
   });
-  const all = "/extensions/world/ /extensions/canvas/ /extensions/gamekit/ /extensions/bench/ /extensions/scratchkit/ /extensions/themekit/";
-  ok(sc.cards === 12 && sc.first === "foundations" && /^12 of 12/.test(sc.kicker) && sc.links === all && sc.frames === all && sc.grid === 0 && sc.laid === 390 && Math.abs(sc.shown - sc.box) <= 2 && sc.touch === "none" && sc.inert
+  const all = "/extensions/world/ /extensions/canvas/ /extensions/gamekit/ /extensions/bench/ /extensions/scratchkit/ /extensions/themekit/ /extensions/diagrams/";
+  ok(sc.cards === 13 && sc.first === "foundations" && /^12 of 13/.test(sc.kicker) && sc.links === all && sc.frames === all && sc.grid === 0 && sc.laid === 390 && Math.abs(sc.shown - sc.box) <= 2 && sc.touch === "none" && sc.inert
      && sc.title === "World Grid" && sc.stations === 5 && sc.door === "/extensions/world/" && !sc.wide,
-     `screens: ${sc.cards} cards, the six extensions each shown small in a link to its page (${sc.frames}); the world's is laid out ${sc.laid}px wide and shown at ${sc.shown}px, takes no touch, and shows "${sc.title}" with ${sc.stations} stations; its door opens ${sc.door}`);
+     `screens: ${sc.cards} cards, the seven extensions each shown small in a link to its page (${sc.frames}); the world's is laid out ${sc.laid}px wide and shown at ${sc.shown}px, takes no touch, and shows "${sc.title}" with ${sc.stations} stations; its door opens ${sc.door}`);
 }
 
 await page.goto(`${origin}/theme`, { waitUntil: "networkidle0" });

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%231f5fbf%27/%3E%3Cpath d=%27M3 12h10M3 4h10%27 stroke=%27%23fff%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M8 11V6%27 stroke=%27%23fff%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M6 7l2-2.5L10 7%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.4%27/%3E%3C/svg%3E">
+<title>Diagrams · TinyKit</title>
+<meta name="description" content="Five kinds of diagram that draw themselves from a few lines of text: energy levels, a two-state system on a sphere, an optical bench, a wavefunction's shape, and worldlines and light cones.">
+<link rel="stylesheet" href="diagrams.css">
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <div class="eyebrow" data-say="eyebrow">TinyKit extension · diagram cells</div>
+      <h1 data-say="title">Diagrams</h1>
+    </div>
+    <div class="picks">
+      <span class="picks" role="group" aria-label="Language" id="langs">
+        <span class="lbl" data-say="language">language</span>
+        <button class="btn" type="button" data-lang="en" lang="en">English</button>
+        <button class="btn" type="button" data-lang="es" lang="es">Español</button>
+        <button class="btn" type="button" data-lang="ja" lang="ja">日本語</button>
+      </span>
+      <span class="picks" role="group" aria-label="Theme" id="themes">
+        <span class="lbl" data-say="theme">theme</span>
+        <button class="btn" type="button" data-theme="paper" data-say="paper">paper</button>
+        <button class="btn" type="button" data-theme="night" data-say="night">night</button>
+      </span>
+    </div>
+  </div>
+  <p class="lede" data-say="lede"></p>
+  <p class="held" id="held" role="status" data-state="reading">…</p>
+  <nav class="kinds" id="kinds" aria-label="Kinds"></nav>
+  <div id="sheet"></div>
+  <footer>
+    <p data-say="shape"></p>
+    <p data-say="source"></p>
+  </footer>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>

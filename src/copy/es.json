@@ -225,6 +225,11 @@
       "title": "ThemeKit",
       "kicker": "Las áreas de un tema",
       "line": "Un tema que es más que sus colores: un fondo, un estanque donde se apoyan las palabras, una imagen principal, una marca y un panel, cada uno encendido y apagado sobre un tema, Tide. Las palabras se comprueban contra la imagen que de verdad tienen detrás, y un estanque demasiado fino para leer se rechaza."
+    },
+    "diagrams": {
+      "title": "Celdas de diagramas",
+      "kicker": "Cinco diagramas desde texto",
+      "line": "Niveles de energía, un sistema de dos estados sobre una esfera, un banco óptico, la forma de una función de onda, y líneas de universo y conos de luz, cada uno dibujado desde unas pocas líneas de texto con sus números calculados. Treinta y un ejemplos de las notas de mathematics, cada uno sujeto a las respuestas de mathematics."
     }
   },
   "notHere": {

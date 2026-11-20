@@ -28,7 +28,7 @@ import Start from "./pages/Start";
 import NotHerePage from "@tinymachines/kit/pages/NotHerePage";
 import ScreensPage, { type ScreenExtra } from "@tinymachines/kit/pages/ScreensPage";
 
-// /screens (kit #68; cards since kit v0.3.193): the kit's six families one a card, and this demo's six extension
+// /screens (kit #68; cards since kit v0.3.193): the kit's six families one a card, and this demo's seven extension
 // families beside them (extensions/README.md), each its own page shown small in its card with a door to open it full.
 const screensExtra = (t: ReturnType<typeof useCopy>): ScreenExtra[] => [
   { id: "world", title: t("screens.world.title"), kicker: t("screens.world.kicker"), href: "/extensions/world/", line: t("screens.world.line") },
@@ -37,6 +37,7 @@ const screensExtra = (t: ReturnType<typeof useCopy>): ScreenExtra[] => [
   { id: "bench", title: t("screens.bench.title"), kicker: t("screens.bench.kicker"), href: "/extensions/bench/", line: t("screens.bench.line") },
   { id: "scratchkit", title: t("screens.scratchkit.title"), kicker: t("screens.scratchkit.kicker"), href: "/extensions/scratchkit/", line: t("screens.scratchkit.line") },
   { id: "themekit", title: t("screens.themekit.title"), kicker: t("screens.themekit.kicker"), href: "/extensions/themekit/", line: t("screens.themekit.line") },
+  { id: "diagrams", title: t("screens.diagrams.title"), kicker: t("screens.diagrams.kicker"), href: "/extensions/diagrams/", line: t("screens.diagrams.line") },
 ];
 
 export function App() {
