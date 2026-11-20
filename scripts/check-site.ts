@@ -488,20 +488,22 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     bl.querySelector<HTMLButtonElement>('[data-starter="echo"]')?.click(); await pause();
     const last = blEl.step ?? -1;
     blEl.shadowRoot!.querySelector<HTMLButtonElement>('[data-go="back"]')!.click(); await pause();
+    const back = blEl.step ?? -1;
     const canvas = document.querySelector("tc-orbital")!.shadowRoot!.querySelector("canvas") as HTMLCanvasElement | null;
     // Spanish, on asking
     document.querySelector<HTMLButtonElement>('[data-lang="es"]')!.click(); await pause();
     const es = { h: document.querySelector("#levels h2")?.textContent ?? "", said: lvEl.shadowRoot!.querySelector(".dg-problems li")?.textContent ?? "", lang: document.documentElement.lang };
     document.querySelector<HTMLButtonElement>('[data-lang="en"]')!.click(); await pause();
-    return { held, drawn: drawn.length, bad, refused, before, after, slid: slider.isConnected, phase: /phase 0\.5\b/.test(text), last, back: blEl.step ?? -1,
+    const kept = blEl.step ?? -1;   // the words changed language and the sphere kept its step
+    return { held, drawn: drawn.length, bad, refused, before, after, slid: slider.isConnected, phase: /phase 0\.5\b/.test(text), last, back, kept,
       painted: canvas?.dataset.painted === "1", es, title: document.title, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
   });
   ok(dg.held.entries === 42 && dg.held.held === 42 && dg.held.failed.length === 0,
      `extensions/diagrams: ${dg.held.held} of ${dg.held.entries} answers read in the page hold to mathematics' API, every number and every refusal's words`);
   ok(dg.drawn === 31 && dg.bad.length === 0 && dg.refused.length === 1 && /^Line 4: fall is a decay, and a decay goes down/.test(dg.refused[0]),
      `extensions/diagrams: all ${dg.drawn} starters of the five kinds draw legal${dg.bad.length ? ` (not: ${dg.bad.join(", ")})` : ""}; a decay that goes up is refused: "${(dg.refused[0] ?? "").slice(0, 60)}"`);
-  ok(dg.phase && dg.slid && dg.before !== dg.after && dg.last > 0 && dg.back === dg.last - 1 && dg.painted && /^Niveles/.test(dg.es.h) && /^Línea 4/.test(dg.es.said) && dg.es.lang === "es" && /^Diagrams/.test(dg.title) && !dg.wide,
-     `extensions/diagrams: the bench's slider writes "phase 0.5" into the text and the shares go from ${dg.before} to ${dg.after}, the slider still in hand; the sphere steps back from ${dg.last} to ${dg.back}; the orbital's canvas is painted; in Spanish "${dg.es.h}"; fits a phone`);
+  ok(dg.phase && dg.slid && dg.before !== dg.after && dg.last > 0 && dg.back === dg.last - 1 && dg.kept === dg.back && dg.painted && /^Niveles/.test(dg.es.h) && /^Línea 4/.test(dg.es.said) && dg.es.lang === "es" && /^Diagrams/.test(dg.title) && !dg.wide,
+     `extensions/diagrams: the bench's slider writes "phase 0.5" into the text and the shares go from ${dg.before} to ${dg.after}, the slider still in hand; the sphere steps back from ${dg.last} to ${dg.back} and keeps step ${dg.kept} through a change of language; the orbital's canvas is painted; in Spanish "${dg.es.h}"; fits a phone`);
 }
 // 6. /screens (kit #68; cards since kit v0.3.193): the kit's six families and the seven extensions, one a card each. An
 // extension's card shows its page small: a frame a phone wide, scaled to the card, that takes no touch, inside a link

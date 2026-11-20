@@ -63,14 +63,15 @@ function sphere(d, k, prog, view) {
  *  step shown (0 is the start); setting it steps there as the buttons do. */
 class TcBloch extends DiagramCell {
   static kind = "bloch";
-  #d = null; #at = null; #prog = 1; #view = { yaw: -0.6, el: 0.35 }; #drag = null; #lang = "en"; #frame = 0;
+  #d = null; #at = null; #prog = 1; #view = { yaw: -0.6, el: 0.35 }; #drag = null; #lang = "en"; #frame = 0; #text = null;
   get step() { return this.#d ? Math.min(this.#at ?? this.#d.steps.length - 1, this.#d.steps.length - 1) : 0; }
   set step(n) { this.#go(Math.max(0, Math.min(Number(n) || 0, this.#d ? this.#d.steps.length - 1 : 0))); }
   draw(text, lang) {
     this.#lang = lang;
     this.#d = readBloch(text);
-    this.#at = null; this.#prog = 1;
-    cancelAnimationFrame(this.#frame);
+    // a new text starts at its last step; the same text drawn again (its words in another language) keeps its place
+    if (text !== this.#text) { this.#at = null; this.#prog = 1; cancelAnimationFrame(this.#frame); }
+    this.#text = text;
     return { node: this.#build(), result: this.#d };
   }
   #t(key, data) { return words(this.#lang, key.replace(/^dg\./, ""), data); }
