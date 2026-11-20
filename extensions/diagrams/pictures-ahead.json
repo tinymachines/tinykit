@@ -1,0 +1,4 @@
+{
+ "rule": "Pictures changed here on purpose (tinykit #17; README, Pictures, held). Each change names its kind, says what it changes and why, and lists the texts it touches with their new pictures, written by bun run scripts/diagrams-pictures.ts --ahead from the page's drawing and reviewed in the commit. Every text not listed is held to pictures.json as taken before any kind moved.",
+ "changes": []
+}

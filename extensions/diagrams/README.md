@@ -71,7 +71,7 @@ A fenced block named after a kind (`levels`) maps to its element by name alone, 
 | `ahead.json` | Answers changed here before mathematics' API has them, with what mathematics has to do (above). Empty when nothing is ahead, as now. |
 | `hold.js` | Compares the readings with the fixture and `ahead.json`: numbers to a part in a billion, words exactly. |
 | `pictures.json` | The picture fixture (tinykit #17): every text in `fixture.json` as the five elements drew it before any moved onto the vector layer, in canonical form, and each canvas's pixels as a SHA-256. |
-| `pictures-ahead.json` | Pictures changed here on purpose, each change with what and why. Not there until a change needs it. |
+| `pictures-ahead.json` | Pictures changed here on purpose, each change with what and why. Empty until a change needs it. |
 | `pictures.js`, `pictures-hold.js` | What an element has drawn, in a page; and the pictures held to the two files above, anywhere. |
 | `index.html`, `page.js`, `diagrams.css` | The specimen sheet: every kind and every starter live and editable, in three languages and two themes. |
 
