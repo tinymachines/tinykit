@@ -22,7 +22,7 @@ const AHEAD = new URL("../extensions/diagrams/ahead.json", import.meta.url);
 const readers: Record<string, (t: string) => unknown> = { levels: readLevels, bloch: readBloch, bench: readBench, orbital: readOrbital, spacetime: readSpacetime };
 /** a problem in English, as cell.js's words() says it, without the element (bun has no HTMLElement) */
 const say = (kind: string, p: { code: string; data: Record<string, unknown> }) => {
-  const s = `${kind}.p.${p.code}`.split(".").reduce((o: any, k) => (o && typeof o === "object" ? o[k] : undefined), (WORDS as any).en);
+  const s = `${kind}.p.${p.code}`.split(".").reduce<unknown>((o, k) => (o && typeof o === "object" ? (o as Record<string, unknown>)[k] : undefined), (WORDS as Record<string, unknown>).en);
   return typeof s === "string" ? s.replace(/\{(\w+)\}/g, (_m: string, k: string) => (p.data[k] == null ? "" : String(p.data[k]))) : `${kind}.p.${p.code}`;
 };
 
@@ -66,7 +66,7 @@ if (process.argv[2] === "--ahead") {
       const t = texts(c.kind).find((x) => x.id === e.id);
       if (!t) throw new Error(`ahead.json: ${c.kind} ${e.id} is not a starter or one of this script's texts`);
       e.text = t.lines.join("\n");
-      e.answer = asAnswered(readers[c.kind](e.text) as any, say);
+      e.answer = asAnswered(readers[c.kind](e.text) as Parameters<typeof asAnswered>[0], say);
       console.log(`${c.kind} ${e.id}: TinyKit's answer written`);
     }
   }
