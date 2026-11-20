@@ -149,6 +149,8 @@ can draw their pictures with no browser. Each move is proved picture for picture
   made the clip as an HTML element, written back as `<clippath>`, and named it with an attribute SVG does not read, so
   nothing was ever clipped. It is now an SVG `clipPath`, named by `clip-path`. Those two lines are the whole
   difference, checked for all seven texts when the change was written. It doesn't show on a page.
+- **bench** (20 Nov): all nine pictures held to the fixture with no change. The phase slider still redraws the grid
+  and the numbers, and leaves itself in place.
 
 ## Serving
 

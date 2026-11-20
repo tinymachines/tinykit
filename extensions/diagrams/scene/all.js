@@ -7,11 +7,14 @@ import { readLevels } from "../read/levels.js";
 import { levelsScenes } from "./levels.js";
 import { readSpacetime } from "../read/spacetime.js";
 import { spacetimeScene } from "./spacetime.js";
+import { readBench } from "../read/bench.js";
+import { benchScene } from "./bench.js";
 
 /** text (and the language of the words the picture carries) to the kind's scenes, one a picture, in the order drawn */
 export const SCENES = {
   levels: (text) => levelsScenes(readLevels(text)),
   spacetime: (text, t) => [spacetimeScene(readSpacetime(text), t)],
+  bench: (text, t) => [benchScene(readBench(text), t)].filter(Boolean),
 };
 /** the kinds on the layer */
 export const MOVED = Object.keys(SCENES);
