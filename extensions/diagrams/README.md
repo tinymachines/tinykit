@@ -160,6 +160,17 @@ can draw their pictures with no browser. Each move is proved picture for picture
 - **bloch** (20 Nov): all eight pictures held to the fixture with no change. A drag draws the scene again at the new
   view, inside the same `<svg>`, so the pointer keeps its hold. The two `poles` texts are newer than the fixture. Their
   pictures, with the axes named, are in `pictures-ahead.json` as `poles`, a change that says it is new.
+- **orbital** (20 Nov): all six texts held to the fixture with no change, the canvases' pixels included. Each
+  density is a raster on the layer, painted into the same canvas. Under bun, its pixels in the fixture's colours give
+  the same bytes as Chrome's canvas, and `toSVG` puts it in a file as a PNG. Its labels did not crowd at 390 px: that
+  wish was levels', and is met there.
+
+All five kinds are on the layer. A server can draw every picture with `scenesOf(kind, text)` and
+`toSVG(scene, { css: DG_CSS, theme, fonts, zlib })`, and a PNG through resvg (given the kit's seven TTFs), with no
+browser. One known difference in a PNG: a Mono label with a Greek letter ("Lyman-α · 121.6 nm", "home · τ 10.00")
+comes out wholly in Plex Serif. When a face lacks a sign and another loaded face has the sign and all the line's Latin,
+resvg sets the whole line in that other face, even with the sign in a `<tspan>` of its own. A browser takes only the
+sign from Plex Math. `⟩` and `⁻`, which no face but Plex Math has, fall back per sign in resvg as well.
 
 ## Serving
 
