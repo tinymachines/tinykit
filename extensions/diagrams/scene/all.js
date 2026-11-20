@@ -3,9 +3,13 @@
 // the elements draw the same scenes through toNodes.
 import { sayer } from "../say.js";
 import { toSVG, pixels, kindOf } from "../../vector/scene.js";
+import { readLevels } from "../read/levels.js";
+import { levelsScenes } from "./levels.js";
 
 /** text (and the language of the words the picture carries) to the kind's scenes, one a picture, in the order drawn */
-export const SCENES = {};
+export const SCENES = {
+  levels: (text) => levelsScenes(readLevels(text)),
+};
 /** the kinds on the layer */
 export const MOVED = Object.keys(SCENES);
 /** a kind's scenes for a text, the picture's words in a language (English unless said) */

@@ -543,7 +543,7 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     // every name a reading (and cell.js, starters.js, words.js) exports is declared in the .d.ts beside it (tinykit #16)
     const names = (f: string) => [...readFileSync(f, "utf8").matchAll(/^export (?:const|function|class|type|interface|let) (\w+)|^export \{ ([\w, ]+) \}|^export default/gm)]
       .flatMap((m) => m[1] ? [m[1]] : m[2] ? m[2].split(",").map((x) => x.trim()) : ["default"]);
-    const dir = new URL("../extensions/diagrams/", import.meta.url).pathname, mods = ["read/levels", "read/bloch", "read/bench", "read/orbital", "read/spacetime", "read/qubit", "cell", "starters", "words", "say", "styles", "pictures", "pictures-hold", "scene/all", "../vector/scene", "../vector/same", "../vector/metrics"];
+    const dir = new URL("../extensions/diagrams/", import.meta.url).pathname, mods = ["read/levels", "read/bloch", "read/bench", "read/orbital", "read/spacetime", "read/qubit", "cell", "starters", "words", "say", "styles", "pictures", "pictures-hold", "scene/all", "scene/levels", "../vector/scene", "../vector/same", "../vector/metrics"];
     const missing = mods.flatMap((m) => { const typed = new Set([...names(`${dir}${m}.d.ts`), ...[...readFileSync(`${dir}${m}.d.ts`, "utf8").matchAll(/export \{ default as (\w+) \}/g)].map((x) => x[1])]); return names(`${dir}${m}.js`).filter((n) => !typed.has(n)).map((n) => `${m}.${n}`); });
     ok(missing.length === 0, `extensions/diagrams: every name the readings, cell.js, starters.js, words.js, the scenes, the picture fixture's modules and the vector layer export is declared in the .d.ts beside it (${mods.length} modules)${missing.length ? `; not: ${missing.join(", ")}` : ""}`);
   }

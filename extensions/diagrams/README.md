@@ -140,6 +140,12 @@ can draw their pictures with no browser. Each move is proved picture for picture
 
 `bun run scripts/diagrams-pictures.ts --check` says the same as the check, for a look while working.
 
+**Moved so far:**
+- **levels** (20 Nov). The port alone held all 11 of its pictures to the fixture, in Chrome and under bun. Then its
+  labels were placed (`pictures-ahead.json`, `labels-placed`). A label with nothing in its way stays where it was.
+  One that crossed a level line moves along its arrow or beside it. That changed two pictures: hydrogen's Balmer-beta
+  label had crossed the n = 3 line, and helium's two labels had crossed the 2³S and 2¹S lines.
+
 ## Serving
 
 ES modules: they open from any static host, the TinyKit deploy included. Chrome will not run a module from a

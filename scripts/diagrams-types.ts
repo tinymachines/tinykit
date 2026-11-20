@@ -15,6 +15,7 @@ import { DG_CSS, BASE_CSS } from "../extensions/diagrams/styles.js";
 import { holdPictures, expected, type Pictures, type PicturesAhead } from "../extensions/diagrams/pictures-hold.js";
 import { picturesOf, colours, draw, sha256 } from "../extensions/diagrams/pictures.js";
 import { SCENES, MOVED, scenesOf, drawn } from "../extensions/diagrams/scene/all.js";
+import { levelsScenes, photon, fitLabel } from "../extensions/diagrams/scene/levels.js";
 // the vector layer (tinykit #17)
 import { toSVG, toNodes, toPoints, measure, place, textBox, pixels, png, paint, type Scene } from "../extensions/vector/scene.js";
 import { normal, differ } from "../extensions/vector/same.js";
@@ -42,5 +43,6 @@ const svgText: string = toSVG(scene, { css: DG_CSS, theme: { ink: "#000" } }) + 
 const wide: number = measure("486.3 nm", { face: "mono", size: 12 }).width + textBox({ text: "a", x: 0, y: 0 }).w + toPoints(scene).length;
 const spot: number = place([{ at: [[0, 0]], w: 1, h: 1 }])[0].index;
 const pics: Pictures | null = null, ahead: PicturesAhead = { changes: [] };
+export const moved = [levelsScenes(lv).length, photon, fitLabel];
 export const later = [toNodes, pixels, png, paint, holdPictures, expected, picturesOf, colours, draw, sha256, SCENES, MOVED, scenesOf, drawn, METRICS.upm, say, sayer("en"), BASE_CSS, pics, ahead];
 export const used = [svgText, wide, spot, lv, beta, tall, shown, bl, pole, be, east, orb, nodes, st, toHorizon, path, h, said, kind, WORDS, angle("pi/2", 1)];
