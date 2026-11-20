@@ -7,7 +7,7 @@
 //   bun run scripts/check-site.ts [origin]      default http://127.0.0.1:4441
 import { sun } from "@tinymachines/kit/lib/sky";
 import puppeteer, { type Page } from "puppeteer-core";
-import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -543,14 +543,80 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     // every name a reading (and cell.js, starters.js, words.js) exports is declared in the .d.ts beside it (tinykit #16)
     const names = (f: string) => [...readFileSync(f, "utf8").matchAll(/^export (?:const|function|class|type|interface|let) (\w+)|^export \{ ([\w, ]+) \}|^export default/gm)]
       .flatMap((m) => m[1] ? [m[1]] : m[2] ? m[2].split(",").map((x) => x.trim()) : ["default"]);
-    const dir = new URL("../extensions/diagrams/", import.meta.url).pathname, mods = ["read/levels", "read/bloch", "read/bench", "read/orbital", "read/spacetime", "read/qubit", "cell", "starters", "words"];
+    const dir = new URL("../extensions/diagrams/", import.meta.url).pathname, mods = ["read/levels", "read/bloch", "read/bench", "read/orbital", "read/spacetime", "read/qubit", "cell", "starters", "words", "say", "styles", "pictures", "pictures-hold", "scene/all", "../vector/scene", "../vector/same", "../vector/metrics"];
     const missing = mods.flatMap((m) => { const typed = new Set([...names(`${dir}${m}.d.ts`), ...[...readFileSync(`${dir}${m}.d.ts`, "utf8").matchAll(/export \{ default as (\w+) \}/g)].map((x) => x[1])]); return names(`${dir}${m}.js`).filter((n) => !typed.has(n)).map((n) => `${m}.${n}`); });
-    ok(missing.length === 0, `extensions/diagrams: every name the readings, cell.js, starters.js and words.js export is declared in the .d.ts beside it (${mods.length} modules)${missing.length ? `; not: ${missing.join(", ")}` : ""}`);
+    ok(missing.length === 0, `extensions/diagrams: every name the readings, cell.js, starters.js, words.js, the scenes, the picture fixture's modules and the vector layer export is declared in the .d.ts beside it (${mods.length} modules)${missing.length ? `; not: ${missing.join(", ")}` : ""}`);
   }
   ok(dg.drawn === 31 && dg.bad.length === 0 && dg.refused.length === 1 && /^Line 4: fall is a decay, and a decay goes down/.test(dg.refused[0]),
      `extensions/diagrams: all ${dg.drawn} starters of the five kinds draw legal${dg.bad.length ? ` (not: ${dg.bad.join(", ")})` : ""}; a decay that goes up is refused: "${(dg.refused[0] ?? "").slice(0, 60)}"`);
   ok(dg.phase && dg.slid && dg.before !== dg.after && dg.last > 0 && dg.back === dg.last - 1 && dg.kept === dg.back && dg.painted && /^Niveles/.test(dg.es.h) && /^Línea 4/.test(dg.es.said) && dg.es.lang === "es" && /^Diagrams/.test(dg.title) && !dg.wide,
      `extensions/diagrams: the bench's slider writes "phase 0.5" into the text and the shares go from ${dg.before} to ${dg.after}, the slider still in hand; the sphere steps back from ${dg.last} to ${dg.back} and keeps step ${dg.kept} through a change of language; the orbital's canvas is painted; in Spanish "${dg.es.h}"; fits a phone`);
+}
+// vector/ (tinykit #17, the vector layer) and the diagrams' picture fixture: the layer's own tests pass under bun; its
+// metrics are the pinned kit's fonts' and the sheet's font files are the kit's, byte for byte; in Chrome, toNodes and
+// toSVG give the same picture and measure() gives Chrome's width for the Mono labels it places; every text in the
+// fixture, drawn by the page's elements, gives the pictures in pictures.json (or pictures-ahead.json, where a change
+// made on purpose lists it), and every text of a kind that has moved onto the layer gives them again from toSVG under
+// bun, with no browser
+{
+  const root = new URL("..", import.meta.url).pathname;
+  const t = spawnSync("bun", ["test", "./test/vector.test.ts"], { cwd: root, encoding: "utf8" });
+  const passed = /(\d+) pass/.exec(`${t.stdout}${t.stderr}`)?.[1] ?? "0", failedN = /(\d+) fail/.exec(`${t.stdout}${t.stderr}`)?.[1] ?? "?";
+  ok(t.status === 0 && failedN === "0", `vector: the layer's own tests pass under bun (${passed} pass, ${failedN} fail: what each item writes, the transforms, the coordinates, the measures, the placing, the raster and its PNG, the canonical form)`);
+  const mt = spawnSync("python3", ["scripts/vector-metrics.py", "--check"], { cwd: root, encoding: "utf8" });
+  const kitFonts = `${root}node_modules/@tinymachines/kit/src/fonts/plex/`, mine = `${root}extensions/diagrams/fonts/`;
+  const woff = readdirSync(mine).filter((f) => f.endsWith(".woff2")), unlike = woff.filter((f) => !readFileSync(`${mine}${f}`).equals(readFileSync(`${kitFonts}${f}`)));
+  ok(mt.status === 0 && woff.includes("IBMPlexMath-Regular.woff2") && unlike.length === 0,
+     `vector: metrics.js is the pinned kit's seven Plex faces (${mt.stdout.trim() || mt.stderr.trim()}); the sheet's ${woff.length} font files are the kit's byte for byte, Plex Math among them${unlike.length ? `; not: ${unlike.join(", ")}` : ""}`);
+  // the pictures, drawn by the page's elements in Chrome
+  await page.goto(`${origin}/extensions/diagrams/?lang=en`, { waitUntil: "networkidle0" });
+  await page.waitForSelector("html[data-ready]", { timeout: 15000 });
+  const pic = await page.evaluate(async () => {
+    const at = (p: string) => `${location.origin}/extensions/${p}`;
+    const { draw } = await import(at("diagrams/pictures.js"));
+    const { holdPictures } = await import(at("diagrams/pictures-hold.js"));
+    const { toNodes, toSVG, measure } = await import(at("vector/scene.js"));
+    const { differ } = await import(at("vector/same.js"));
+    const get = async (p: string, none: unknown) => { const r = await fetch(at(p)); return r.ok ? r.json() : none; };
+    const [pictures, ahead, fixture] = await Promise.all([get("diagrams/pictures.json", null), get("diagrams/pictures-ahead.json", { changes: [] }), get("diagrams/fixture.json", { entries: [] })]);
+    const taken = [];
+    for (const e of fixture.entries as { kind: string; id: string; text: string }[]) taken.push({ kind: e.kind, id: e.id, ...(await draw(document.querySelector(`#${e.kind} tc-${e.kind}`), e.text)) });
+    const held = holdPictures(pictures, ahead, taken);
+    // one scene with every kind of item, drawn both ways
+    const scene = { w: 120, h: 60, class: "dg-panel", label: "a & b", size: true, items: [
+      { defs: [{ marker: [{ path: "M0,0L10,5L0,10z" }], id: "t", class: "drive", box: "0 0 10 10", ref: ["9", "5"], units: "userSpaceOnUse", mark: ["12", "12"], orient: "auto-start-reverse" }, { clip: [{ rect: [null, null, 120, 60] }], id: "c" }] },
+      { g: [{ line: [1.25, 2, 3, 4], class: "dg-level", data: { line: 3 } }, { path: "M0,0L10,10", end: "t", style: { strokeWidth: 3.5, opacity: 0.873333 } }], clipTo: "c" },
+      { circle: [5, 6, 7] }, { ellipse: [0.5, 0.5, 0.2, 0.3], class: "dg-node" }, { rect: [0, 2, 10, 20], r: 3 }, { polyline: [[0, 0], [1.5, 2]] },
+      { text: ["n", { t: "<2>", class: "dg-given" }, { t: "e", shift: "sub" }], class: "dg-tlabel", at: [30, 40], turn: -84.9, nudge: [0, -7], anchor: "middle" },
+    ] };
+    const live = toNodes(scene, document).outerHTML, file = toSVG(scene);
+    // measure() against Chrome's own width, the Mono labels the layer places and a sign from Plex Math
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); document.body.append(svg);
+    const off: [string, number][] = [];
+    for (const [t, face, font] of [["486.3 nm", "mono", '400 12px "IBM Plex Mono", "IBM Plex Math"'], ["Lyman-α · 121.6 nm", "mono", '400 12px "IBM Plex Mono", "IBM Plex Math"'], ["|0⟩", "mono", '400 14px "IBM Plex Mono", "IBM Plex Math"'], ["rocket · τ 4.58", "mono-600", '600 13px "IBM Plex Mono", "IBM Plex Math"']]) {
+      await document.fonts.load(font, t);
+      const el = document.createElementNS("http://www.w3.org/2000/svg", "text"); el.textContent = t; el.style.font = font; svg.append(el);
+      off.push([t, Math.abs(measure(t, { face, size: Number(/(\d+)px/.exec(font)![1]) }).width - el.getComputedTextLength())]);
+    }
+    svg.remove();
+    return { held, same: differ(live, file), off, math: document.fonts.check('14px "IBM Plex Math"', "⟩") };
+  });
+  ok(pic.held.entries === 43 && pic.held.held + pic.held.ahead === 43 && pic.held.failed.length === 0,
+     `extensions/diagrams: all ${pic.held.entries} texts drawn by the page's elements give the picture fixture's pictures, element for element (${pic.held.held} as taken before any move${pic.held.ahead ? `, ${pic.held.ahead} as pictures-ahead.json has them: ${pic.held.changes.join(", ")}` : ""})${pic.held.failed.length ? `; not: ${pic.held.failed.slice(0, 3).map((f: { kind: string; id: string; why: string }) => `${f.kind}/${f.id}: ${f.why}`).join("; ")}` : ""}`);
+  ok(pic.same === null && pic.off.every(([, d]) => d < 0.05) && pic.math,
+     `vector: toNodes and toSVG give the same picture (${pic.same ? `not: line ${pic.same.line}, ${pic.same.was} / ${pic.same.now}` : "every kind of item"}); measure() is Chrome's width within ${Math.max(...pic.off.map(([, d]) => d)).toFixed(3)} px for ${pic.off.map(([t]) => `"${t}"`).join(", ")}, Plex Math loaded for the bracket`);
+  // the kinds on the layer, drawn by toSVG under bun with no browser
+  const { MOVED, drawn } = await import("../extensions/diagrams/scene/all.js");
+  const { holdPictures } = await import("../extensions/diagrams/pictures-hold.js");
+  const pj = JSON.parse(readFileSync(`${root}extensions/diagrams/pictures.json`, "utf8"));
+  const aheadFile = `${root}extensions/diagrams/pictures-ahead.json`;
+  const pa = existsSync(aheadFile) ? JSON.parse(readFileSync(aheadFile, "utf8")) : { changes: [] };
+  const fx = JSON.parse(readFileSync(`${root}extensions/diagrams/fixture.json`, "utf8")) as { entries: { kind: string; id: string; text: string }[] };
+  const here = await Promise.all(fx.entries.filter((e) => MOVED.includes(e.kind)).map(async (e) => ({ kind: e.kind, id: e.id, ...(await drawn(e.kind, e.text, pj.colours)) })));
+  const bunHeld = holdPictures(pj, pa, here);
+  ok(bunHeld.failed.length === 0 && bunHeld.held + bunHeld.ahead === here.length,
+     MOVED.length ? `extensions/diagrams: ${MOVED.join(", ")} on the vector layer: all ${here.length} texts drawn by toSVG under bun, no browser, give the same pictures (${bunHeld.held} as the fixture, ${bunHeld.ahead} as pictures-ahead.json)${bunHeld.failed.length ? `; not: ${bunHeld.failed.slice(0, 3).map((f: { kind: string; id: string; why: string }) => `${f.kind}/${f.id}: ${f.why}`).join("; ")}` : ""}`
+       : "extensions/diagrams: no kind has moved onto the vector layer yet; the fixture holds all five as drawn today");
 }
 // 6. /screens (kit #68; cards since kit v0.3.193): the kit's six families and the seven extensions, one a card each. An
 // extension's card shows its page small: a frame a phone wide, scaled to the card, that takes no touch, inside a link

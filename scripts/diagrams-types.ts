@@ -10,6 +10,15 @@ import { readSpacetime, fallTimes, fallPath, type Spacetime } from "../extension
 import { simulate, angle, type Matrix } from "../extensions/diagrams/read/qubit.js";
 import { langOf, problemText, words, DiagramCell, STARTERS } from "../extensions/diagrams/cell.js";
 import WORDS from "../extensions/diagrams/words.js";
+import { words as say, sayer } from "../extensions/diagrams/say.js";
+import { DG_CSS, BASE_CSS } from "../extensions/diagrams/styles.js";
+import { holdPictures, expected, type Pictures, type PicturesAhead } from "../extensions/diagrams/pictures-hold.js";
+import { picturesOf, colours, draw, sha256 } from "../extensions/diagrams/pictures.js";
+import { SCENES, MOVED, scenesOf, drawn } from "../extensions/diagrams/scene/all.js";
+// the vector layer (tinykit #17)
+import { toSVG, toNodes, toPoints, measure, place, textBox, pixels, png, paint, type Scene } from "../extensions/vector/scene.js";
+import { normal, differ } from "../extensions/vector/same.js";
+import METRICS from "../extensions/vector/metrics.js";
 
 const lv: Levels = readLevels(STARTERS.levels[0].lines.join("\n"));
 const beta: Transition | undefined = lv.transitions.find((t) => t.no_photon);
@@ -28,4 +37,10 @@ const path: [number, number][] = fallPath(6);
 const h: Matrix | undefined = undefined;
 const said: string = problemText(langOf(null), "levels", { code: "up", data: { line: 4 } }) + words("es", "levels.title");
 const kind: string = DiagramCell.kind;
-export const used = [lv, beta, tall, shown, bl, pole, be, east, orb, nodes, st, toHorizon, path, h, said, kind, WORDS, angle("pi/2", 1)];
+const scene: Scene = { w: 10, h: 10, label: "x", items: [{ line: [0, 0, 10, 10], class: "a" }, { text: ["a", { t: "2", shift: "sup" }], x: 1, y: 9, face: "mono", size: 12 }, { g: [{ circle: [5, 5, 1] }], at: [1, 1], turn: 30 }] };
+const svgText: string = toSVG(scene, { css: DG_CSS, theme: { ink: "#000" } }) + normal(toSVG(scene)) + (differ("<svg></svg>", "<svg></svg>")?.was ?? "");
+const wide: number = measure("486.3 nm", { face: "mono", size: 12 }).width + textBox({ text: "a", x: 0, y: 0 }).w + toPoints(scene).length;
+const spot: number = place([{ at: [[0, 0]], w: 1, h: 1 }])[0].index;
+const pics: Pictures | null = null, ahead: PicturesAhead = { changes: [] };
+export const later = [toNodes, pixels, png, paint, holdPictures, expected, picturesOf, colours, draw, sha256, SCENES, MOVED, scenesOf, drawn, METRICS.upm, say, sayer("en"), BASE_CSS, pics, ahead];
+export const used = [svgText, wide, spot, lv, beta, tall, shown, bl, pole, be, east, orb, nodes, st, toHorizon, path, h, said, kind, WORDS, angle("pi/2", 1)];

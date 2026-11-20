@@ -61,12 +61,18 @@ A fenced block named after a kind (`levels`) maps to its element by name alone, 
 | `read/qubit.js` | A one-qubit circuit simulator for `bloch`: mathematics' `api/quantum.py`, in place of its wasm engine. |
 | `read/<kind>.d.ts`, `cell.d.ts`, `starters.d.ts`, `words.d.ts` | Their types, beside them (tinykit #16). TinyKit's typecheck compiles `scripts/diagrams-types.ts` against them, and the check fails if a `.js` exports a name its `.d.ts` does not declare. |
 | `tc-<kind>.js` | The elements: mathematics' `src/diagrams/<Kind>Out.tsx`, from React to plain DOM. |
-| `cell.js` | What the five share: the words, `h()` to build what they draw, the element's base class, the styles. |
+| `scene/<kind>.js` | A kind's picture as a scene on the vector layer (`../vector/`, tinykit #17): the reading in, the scenes out, no DOM. The element draws them with `toNodes`, a server with `toSVG`. One a kind as each moves (below). |
+| `scene/all.js` | The kinds on the layer, each from its text, and their pictures as `toSVG` draws them. |
+| `cell.js` | What the five share: `h()` to build what they draw around the picture, the element's base class. |
+| `say.js`, `styles.js` | The words lookup and the styles, with no DOM, so a scene or a server can use them; `cell.js` re-exports both. |
 | `words.js`, `starters.js` | Mathematics' `dg` words in en, es and ja, and its `src/diagrams/starters.json`. |
 | `all.js` | All five elements, for a page that shows them all. |
 | `fixture.json` | Every starter's answer, and twelve other texts', taken from mathematics' API (`GET /api/v1/diagrams/<kind>?text=`). |
 | `ahead.json` | Answers changed here before mathematics' API has them, with what mathematics has to do (above). Empty when nothing is ahead, as now. |
 | `hold.js` | Compares the readings with the fixture and `ahead.json`: numbers to a part in a billion, words exactly. |
+| `pictures.json` | The picture fixture (tinykit #17): every text in `fixture.json` as the five elements drew it before any moved onto the vector layer, in canonical form, and each canvas's pixels as a SHA-256. |
+| `pictures-ahead.json` | Pictures changed here on purpose, each change with what and why. Not there until a change needs it. |
+| `pictures.js`, `pictures-hold.js` | What an element has drawn, in a page; and the pictures held to the two files above, anywhere. |
 | `index.html`, `page.js`, `diagrams.css` | The specimen sheet: every kind and every starter live and editable, in three languages and two themes. |
 
 ## One copy, and which to edit (tinykit #15)
@@ -112,9 +118,32 @@ One difference, on purpose: `readBloch(text, sim)` takes a simulator, and with n
 The fixture holds the numbers, so a negative zero matters: `qubit.js` sums as `quantum.py` does, so that φ keeps its
 sign.
 
+## Pictures, held (tinykit #17)
+
+The five kinds move onto the vector layer one at a time (levels, spacetime, bench, bloch, orbital), so that a server
+can draw their pictures with no browser. Each move is proved picture for picture:
+
+1. **The fixture was taken first,** before any kind moved: every text in `fixture.json` (the starters and the broken
+   texts, 43) drawn by the elements in headless Chrome at a phone's width, in English and the paper theme, by
+   `bun run scripts/diagrams-pictures.ts`. Each `<svg>` is kept in canonical form (`../vector/same.js`: attributes in
+   order, numbers to a tenth of a pixel, nothing else forgiven), and each canvas as a SHA-256 of its pixels with the
+   colours it was painted in. Taking it twice gave the same file.
+2. **The check holds every picture, every time.** In Chrome, every text drawn by the elements as they are must give
+   the fixture's pictures. Under bun, every text of a kind that has moved, drawn by `toSVG` with no browser, must give
+   them too, and the same pixels for its rasters.
+3. **An intended difference is never waved through.** It goes in `pictures-ahead.json` as a change: its kind, a name,
+   what it changes and why, and the texts it touches. Their new pictures are written by
+   `bun run scripts/diagrams-pictures.ts --ahead` from the page's drawing and reviewed in the commit. Those texts are
+   held to their new pictures, and every other text still to the fixture.
+4. **The fixture is not taken again to make a move pass.** `--again` is for a drawing that is to be the new standard,
+   said so in its commit.
+
+`bun run scripts/diagrams-pictures.ts --check` says the same as the check, for a look while working.
+
 ## Serving
 
 ES modules: they open from any static host, the TinyKit deploy included. Chrome will not run a module from a
 `file://` page, so a page opened straight from disk needs `python3 -m http.server` or the like, as ScratchKit and
 GameKit do. The fonts are beside the page: IBM Plex Sans and Mono, the kit's own cut (kit v0.3.204,
-`src/fonts/plex/`, OFL). Nothing comes from a CDN.
+`src/fonts/plex/`, OFL), and Plex Math (kit v0.3.206) for the signs they lack, which the drawings' font lists name after
+them; the check holds each file to the pinned kit's, byte for byte. Nothing comes from a CDN.

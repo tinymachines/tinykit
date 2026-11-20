@@ -1,10 +1,12 @@
 /* The diagrams' specimen sheet (tinykit #15). The elements style themselves inside their shadows from the tokens below,
    with plain fallbacks of their own; this sheet lays out the page around them. Fonts are beside the page, no CDN. */
-/* IBM Plex, the kit's own cut (kit v0.3.204, src/fonts/plex/, OFL): the files the kit serves and a PNG is drawn with (tinykit #16) */
+/* IBM Plex, the kit's own cut (kit v0.3.204, src/fonts/plex/, OFL): the files the kit serves and a PNG is drawn with (tinykit #16);
+   Plex Math (kit v0.3.206, tinykit #17) for the signs the others lack, named after them in the drawings' font lists */
 @font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url("fonts/IBMPlexMono-Regular.woff2") format("woff2"); }
 @font-face { font-family: "IBM Plex Mono"; font-weight: 600; font-display: swap; src: url("fonts/IBMPlexMono-SemiBold.woff2") format("woff2"); }
 @font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url("fonts/IBMPlexSans-Regular.woff2") format("woff2"); }
 @font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("fonts/IBMPlexSans-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Math"; font-weight: 400; font-display: swap; src: url("fonts/IBMPlexMath-Regular.woff2") format("woff2"); }
 
 /* ---------- tokens: paper (light) and night (dark), the names the kit uses ---------- */
 :root {
