@@ -53,14 +53,18 @@ export const Fragment = ({ children }) => children;
 const SVG_ATTR = { textAnchor: "text-anchor", markerEnd: "marker-end", markerUnits: "markerUnits", strokeWidth: "stroke-width", dominantBaseline: "dominant-baseline" };
 const HTML_ATTR = { htmlFor: "for", spellCheck: "spellcheck", autoCapitalize: "autocapitalize", autoCorrect: "autocorrect" };
 
-/** The styles every kind shares, inside its shadow: the page's tokens with plain fallbacks, so a bare page reads too. */
+/** The styles every kind shares, inside its shadow: the page's tokens with plain fallbacks, so a bare page reads too.
+ *  The type (tinykit #16): the picture names IBM Plex itself (Sans for its words, Mono for its numbers), so it is the
+ *  same drawing on every page and in a file; the words around it (title, list, problems, buttons) take the page's
+ *  family, so they read like the page they sit in, and its numbers stay Plex Mono. The page serves the faces (the kit's
+ *  base.css, or fonts/ beside this sheet). */
 export const BASE_CSS = `
-:host { display: block; color: var(--ink, #14181f); font: 16px/1.5 var(--sans, "IBM Plex Sans", system-ui, sans-serif);
+:host { display: block; color: var(--ink, #14181f); font-size: 16px; line-height: 1.5; font-family: inherit;
   --dg-ground: var(--ground, var(--sheet, #fff)); }
 :host([hidden]) { display: none; }
 [hidden] { display: none !important; }
 * { box-sizing: border-box; }
-code, .dg-num { font-family: var(--mono, "IBM Plex Mono", ui-monospace, monospace); }
+code, .dg-num { font-family: "IBM Plex Mono", var(--mono, ui-monospace, monospace); }
 .note { margin: 6px 0 0; color: var(--ink2, #3a4250); font-size: 15px; }
 .dg-title { margin: 0 0 6px; font-weight: 600; color: var(--ink, #14181f); }
 .dg-remark { margin: 6px 0 0; }
@@ -77,8 +81,8 @@ export const DG_CSS = `
 .dg-panels { display: flex; flex-wrap: wrap; gap: 10px; }
 .dg-panel { display: block; width: 100%; max-width: 360px; height: auto; background: var(--ground, #f6f7f9); border-radius: 6px; flex: 1 1 300px; }
 .dg-level line { stroke: var(--ink, #14181f); stroke-width: 2.5; }
-.dg-name { font: 600 15px/1 var(--sans, system-ui, sans-serif); fill: var(--ink, #14181f); }
-.dg-given { font: 400 13px/1 var(--mono, ui-monospace, monospace); fill: var(--ink2, #3a4250); }
+.dg-name { font: 600 15px/1 "IBM Plex Sans", var(--sans, system-ui, sans-serif); fill: var(--ink, #14181f); }
+.dg-given { font: 400 13px/1 "IBM Plex Mono", var(--mono, ui-monospace, monospace); fill: var(--ink2, #3a4250); }
 .dg-panel marker path { fill: var(--brand, #1f5fbf); }
 .dg-panel marker.decay path { fill: var(--c2, #b8460e); }
 .dg-panel marker.forbidden path { fill: var(--mute, #6b7280); }
@@ -91,14 +95,14 @@ export const DG_CSS = `
 .dg-arrow.coherence path { stroke: var(--ink2, #3a4250); stroke-dasharray: 1.5 4; stroke-linecap: round; stroke-width: 2.5; }
 .dg-arrow.coherence circle { fill: var(--ink2, #3a4250); }
 .dg-arrow .virtual { stroke: var(--ink2, #3a4250); stroke-width: 1.5; stroke-dasharray: 3 3; }
-.dg-tlabel { font: 400 12px/1 var(--mono, ui-monospace, monospace); fill: var(--ink, #14181f); paint-order: stroke; stroke: var(--ground, #f6f7f9); stroke-width: 4px; stroke-linejoin: round; }
+.dg-tlabel { font: 400 12px/1 "IBM Plex Mono", var(--mono, ui-monospace, monospace); fill: var(--ink, #14181f); paint-order: stroke; stroke: var(--ground, #f6f7f9); stroke-width: 4px; stroke-linejoin: round; }
 .dg-break rect { fill: var(--ground, #f6f7f9); }
 .dg-break path { fill: none; stroke: var(--ink2, #3a4250); stroke-width: 1.5; }
 .dg-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
 .dg-list li { overflow-wrap: anywhere; }
 .dg-list li.no b { text-decoration: line-through; text-decoration-color: var(--alert, #b3261e); }
 .dg-list small { display: block; color: var(--ink2, #3a4250); }
-.dg-num { font-family: var(--mono, ui-monospace, monospace); font-size: 15px; }
+.dg-num { font-family: "IBM Plex Mono", var(--mono, ui-monospace, monospace); font-size: 15px; }
 .dg-pair { margin: 10px 0 0; font-weight: 600; }
 .dg-remark { margin: 6px 0 0; }
 .dg-problems { margin-top: 10px; list-style: none; display: grid; gap: 4px; }
@@ -108,7 +112,7 @@ export const DG_CSS = `
 .dg-ring.faint { opacity: .45; }
 .dg-ring.back { stroke-dasharray: 3 4; opacity: .4; }
 .dg-axis line { stroke: var(--line, #b8bfcc); stroke-width: 1; }
-.dg-axis text { font: 400 14px/1 var(--mono, ui-monospace, monospace); fill: var(--ink2, #3a4250); }
+.dg-axis text { font: 400 14px/1 "IBM Plex Mono", var(--mono, ui-monospace, monospace); fill: var(--ink2, #3a4250); }
 .dg-path { stroke: var(--c2, #b8460e); stroke-width: 2.5; stroke-linecap: round; opacity: .55; }
 .dg-path.now { opacity: 1; stroke-width: 3; }
 .dg-path.back { opacity: .3; }
@@ -134,7 +138,7 @@ export const DG_CSS = `
 .dg-part.plate.block rect { fill: var(--alert, #b3261e); stroke: var(--alert, #b3261e); }
 .dg-part.detector circle { fill: var(--c3, #a37800); stroke: var(--c3, #a37800); }
 .dg-part.screen rect { stroke: var(--c3, #a37800); stroke-width: 3; fill: var(--ground, #f6f7f9); }
-.dg-pname { font: 600 12px/1 var(--mono, ui-monospace, monospace); fill: var(--ink, #14181f); paint-order: stroke; stroke: var(--ground, #f6f7f9); stroke-width: 4px; stroke-linejoin: round; }
+.dg-pname { font: 600 12px/1 "IBM Plex Mono", var(--mono, ui-monospace, monospace); fill: var(--ink, #14181f); paint-order: stroke; stroke: var(--ground, #f6f7f9); stroke-width: 4px; stroke-linejoin: round; }
 .dg-phase { margin-top: 10px; }
 .dg-total { color: var(--ink2, #3a4250); }
 .dg-beams { margin-top: 10px; }
@@ -158,26 +162,26 @@ export const DG_CSS = `
 .dg-radial polyline.c0, .dg-radial polyline.c1, .dg-radial polyline.c2 { fill: none; }
 .dg-radial .peak { stroke-dasharray: 3 4; stroke-width: 1.2; }
 .dg-radial .node { stroke: var(--ground, #f6f7f9); stroke-width: 1.5; }
-.dg-radial text { font: 600 13px/1 var(--mono, ui-monospace, monospace); stroke: none; }
+.dg-radial text { font: 600 13px/1 "IBM Plex Mono", var(--mono, ui-monospace, monospace); stroke: none; }
 .dg-radial text.unit { fill: var(--ink2, #3a4250); font-weight: 400; }
 .dg-st { display: block; width: 100%; max-width: 420px; height: auto; background: var(--ground, #f6f7f9); border-radius: 6px; }
 .dg-st line, .dg-st polyline { fill: none; }
 .dg-st-axis line { stroke: var(--line, #b8bfcc); stroke-width: 1.2; }
 .dg-st-cone line { stroke: var(--c2, #b8460e); stroke-width: 1.5; }
 .dg-st-cone .fill { fill: var(--c2, #b8460e); opacity: .14; }
-.dg-st-cone text { font: 600 13px/1 var(--sans, system-ui, sans-serif); fill: var(--ink2, #3a4250); }
+.dg-st-cone text { font: 600 13px/1 "IBM Plex Sans", var(--sans, system-ui, sans-serif); fill: var(--ink2, #3a4250); }
 .dg-st-light line, polyline.dg-st-light { stroke: var(--c2, #b8460e); stroke-width: 2; stroke-dasharray: 6 4; }
 .dg-st-boost line { stroke: var(--c3, #a37800); stroke-width: 1.8; }
 .dg-st-boost .same line { stroke-width: 1; stroke-dasharray: 2 5; opacity: .7; }
-.dg-st-boost text { font: 600 14px/1 var(--mono, ui-monospace, monospace); fill: var(--c3, #a37800); }
+.dg-st-boost text { font: 600 14px/1 "IBM Plex Mono", var(--mono, ui-monospace, monospace); fill: var(--c3, #a37800); }
 .dg-st-wl polyline, line.dg-st-wl, polyline.dg-st-wl { stroke: var(--brand, #1f5fbf); stroke-width: 3; stroke-linejoin: round; }
-.dg-st-wl text, .dg-st-ev text { font: 600 13px/1 var(--mono, ui-monospace, monospace); fill: var(--ink, #14181f); paint-order: stroke; stroke: var(--ground, #f6f7f9); stroke-width: 4px; }
+.dg-st-wl text, .dg-st-ev text { font: 600 13px/1 "IBM Plex Mono", var(--mono, ui-monospace, monospace); fill: var(--ink, #14181f); paint-order: stroke; stroke: var(--ground, #f6f7f9); stroke-width: 4px; }
 .dg-st-ev circle { fill: var(--ink, #14181f); }
 .dg-st-inside { fill: var(--alert, #b3261e); opacity: .08; }
 .dg-st-horizon { stroke: var(--alert, #b3261e); stroke-width: 2; stroke-dasharray: 8 5; }
 .dg-st-centre { stroke: var(--ink2, #3a4250); stroke-width: 3; stroke-dasharray: 2 3; }
 .dg-st-flash { stroke: var(--c2, #b8460e); stroke-width: 1.2; opacity: .7; }
-.dg-st-unit { font: 400 13px/1 var(--mono, ui-monospace, monospace); fill: var(--ink2, #3a4250); }
+.dg-st-unit { font: 400 13px/1 "IBM Plex Mono", var(--mono, ui-monospace, monospace); fill: var(--ink2, #3a4250); }
 .dg-radial text { stroke: none; }   /* tinykit: a label in a curve's colour is filled, not outlined */
 `;
 

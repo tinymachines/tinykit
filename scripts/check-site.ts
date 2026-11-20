@@ -217,6 +217,15 @@ const fd = await page.evaluate(() => { const el = document.getElementById("wb-fe
     box: (r?.querySelector<HTMLElement>(".problems")?.getClientRects().length ?? 0) > 0, chooser: (document.getElementById("wb-feynman-bad")?.shadowRoot?.querySelector<HTMLElement>(".pick")?.getClientRects().length ?? 0) > 0 }; });
 ok(fd.name === "Beta decay" && fd.lines === 5 && fd.wavy === 1 && fd.bars === 1 && fd.ok === true && fd.order === 2 && fd.loops === 0 && fd.cells === 10 && /m_W/.test(fd.amp) && /u with d/.test(fd.out) && fd.bad === 2 && !fd.box && !fd.chooser,
    `a Feynman diagram from text: "${fd.name}" drawn (${fd.lines} lines, ${fd.wavy} a wave), ${fd.order} vertices, ${fd.loops} loops, ${fd.cells} cells told to the page, amplitude "${fd.amp}"; the diagram that breaks the rules says ${fd.bad} of them; no empty box under the legal one${fd.box ? " (THERE IS ONE)" : ""}, no chooser on the single one${fd.chooser ? " (THERE IS ONE)" : ""}`);
+// kit v0.3.204 (tinykit #16): the names in IBM Plex Serif italic, its file from this site's own origin
+const fdType = await page.evaluate(async () => {
+  const lbl = document.getElementById("wb-feynman")?.shadowRoot?.querySelector("svg .lbl");
+  await document.fonts.ready;
+  const res = performance.getEntriesByType("resource").map((e) => e.name).filter((u) => /Plex.*\.woff2/.test(u));
+  return { family: lbl ? getComputedStyle(lbl).fontFamily.split(",")[0] : "", loaded: document.fonts.check('italic 15px "IBM Plex Serif"'), files: res.length, ours: res.every((u) => new URL(u).origin === location.origin) };
+});
+ok(/IBM Plex Serif/.test(fdType.family) && fdType.loaded && fdType.files > 0 && fdType.ours,
+   `the Feynman picture's names are set in ${fdType.family} italic, loaded from this site's own origin (${fdType.files} Plex files, none from another host)`);
 const scrubN = await page.evaluate(() => ((document.getElementById("wb-scrub") as unknown as { data?: unknown[] })?.data ?? []).length);
 ok(scrubN === 60, `the scrubber has the 60 real days (${scrubN})`);
 await page.evaluate(() => document.getElementById("tc-cel")?.scrollIntoView({ block: "center" })); await sleep(500);
@@ -503,6 +512,11 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     const es = { h: document.querySelector("#levels h2")?.textContent ?? "", said: lvEl.shadowRoot!.querySelector(".dg-problems li")?.textContent ?? "", lang: document.documentElement.lang };
     document.querySelector<HTMLButtonElement>('[data-lang="en"]')!.click(); await pause();
     const kept = blEl.step ?? -1;   // the words changed language and the sphere kept its step
+    // the type (tinykit #16): the picture names Plex itself, the words around it take the page's family
+    await document.fonts.ready;
+    const lr = lvEl.shadowRoot!, fam = (el: Element | null) => (el ? getComputedStyle(el).fontFamily : "");
+    const type = { name: fam(lr.querySelector(".dg-name")), tlabel: fam(lr.querySelector(".dg-tlabel")), title: fam(lr.querySelector(".dg-title")),
+      around: fam(lvEl.parentElement), num: fam(lr.querySelector(".dg-num")), sans: document.fonts.check('600 15px "IBM Plex Sans"'), mono: document.fonts.check('12px "IBM Plex Mono"') };
     // a simulator handed in: the sphere reads on it, keeps its step, and gives the same numbers as its own
     type Sim = (t: string) => unknown;
     const bs = blEl as Cell & { sim: Sim | null }, own = JSON.stringify(blEl.result);
@@ -514,7 +528,7 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     try { (bs as unknown as { sim: unknown }).sim = "engine"; } catch (e) { sim.refused = e instanceof TypeError; }
     // the step buttons take .btn's type (an invalid font shorthand once dropped it to the browser's 13.3 px, weight 400)
     const bf = getComputedStyle(blEl.shadowRoot!.querySelector('[data-go="next"]')!), btn = `${bf.fontSize} ${bf.fontWeight}`;
-    return { held, np, sim, btn, drawn: drawn.length, bad, refused, before, after, slid, phase: /phase 0\.5\b/.test(text), last, back, kept,
+    return { held, np, sim, btn, type, drawn: drawn.length, bad, refused, before, after, slid, phase: /phase 0\.5\b/.test(text), last, back, kept,
       painted: canvas?.dataset.painted === "1", es, title: document.title, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
   });
   ok(dg.held.entries === 43 && dg.held.held + dg.held.ahead === dg.held.entries && dg.held.failed.length === 0,
@@ -523,6 +537,16 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
      `extensions/diagrams: the neutron's two no-photon steps show their energy alone, on the arrows "${dg.np.arrows.join(" | ")}" and in the list "${dg.np.list.join(" | ")}"`);
   ok(dg.sim.calls > 0 && dg.sim.same && dg.sim.step === dg.kept && dg.sim.after === 0 && dg.sim.refused && dg.btn === "15px 600",
      `extensions/diagrams: <tc-bloch> reads on a simulator handed to it (${dg.sim.calls} calls, the same numbers, step ${dg.sim.step} kept), on its own again when it is taken away, and refuses one that is not a function; its step buttons are ${dg.btn}`);
+  ok(/^"?IBM Plex Sans"?,/.test(dg.type.name) && /^"?IBM Plex Mono"?,/.test(dg.type.tlabel) && /^"?IBM Plex Mono"?,/.test(dg.type.num) && dg.type.title === dg.type.around && dg.type.sans && dg.type.mono,
+     `extensions/diagrams: the picture names IBM Plex itself (a level's name ${dg.type.name.split(",")[0]}, an arrow's number ${dg.type.tlabel.split(",")[0]}, both loaded); the words around it take the page's family (${dg.type.title.split(",")[0]})`);
+  {
+    // every name a reading (and cell.js, starters.js, words.js) exports is declared in the .d.ts beside it (tinykit #16)
+    const names = (f: string) => [...readFileSync(f, "utf8").matchAll(/^export (?:const|function|class|type|interface|let) (\w+)|^export \{ ([\w, ]+) \}|^export default/gm)]
+      .flatMap((m) => m[1] ? [m[1]] : m[2] ? m[2].split(",").map((x) => x.trim()) : ["default"]);
+    const dir = new URL("../extensions/diagrams/", import.meta.url).pathname, mods = ["read/levels", "read/bloch", "read/bench", "read/orbital", "read/spacetime", "read/qubit", "cell", "starters", "words"];
+    const missing = mods.flatMap((m) => { const typed = new Set([...names(`${dir}${m}.d.ts`), ...[...readFileSync(`${dir}${m}.d.ts`, "utf8").matchAll(/export \{ default as (\w+) \}/g)].map((x) => x[1])]); return names(`${dir}${m}.js`).filter((n) => !typed.has(n)).map((n) => `${m}.${n}`); });
+    ok(missing.length === 0, `extensions/diagrams: every name the readings, cell.js, starters.js and words.js export is declared in the .d.ts beside it (${mods.length} modules)${missing.length ? `; not: ${missing.join(", ")}` : ""}`);
+  }
   ok(dg.drawn === 31 && dg.bad.length === 0 && dg.refused.length === 1 && /^Line 4: fall is a decay, and a decay goes down/.test(dg.refused[0]),
      `extensions/diagrams: all ${dg.drawn} starters of the five kinds draw legal${dg.bad.length ? ` (not: ${dg.bad.join(", ")})` : ""}; a decay that goes up is refused: "${(dg.refused[0] ?? "").slice(0, 60)}"`);
   ok(dg.phase && dg.slid && dg.before !== dg.after && dg.last > 0 && dg.back === dg.last - 1 && dg.kept === dg.back && dg.painted && /^Niveles/.test(dg.es.h) && /^Línea 4/.test(dg.es.said) && dg.es.lang === "es" && /^Diagrams/.test(dg.title) && !dg.wide,
