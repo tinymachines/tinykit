@@ -482,7 +482,7 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     const shares = () => [...bEl.shadowRoot!.querySelectorAll(".dg-list li .dg-num")].map((x) => x.textContent).join(" ");
     const before = shares(), slider = bEl.shadowRoot!.querySelector<HTMLInputElement>('input[type="range"]')!;
     slider.value = "0.5"; slider.dispatchEvent(new Event("input", { bubbles: true })); await pause();
-    const after = shares(), text = (bench.querySelector("textarea") as HTMLTextAreaElement).value;
+    const after = shares(), text = (bench.querySelector("textarea") as HTMLTextAreaElement).value, slid = slider.isConnected;
     // the sphere: the spin echo, one step back
     const bl = document.getElementById("bloch")!, blEl = bl.querySelector("tc-bloch") as Cell;
     bl.querySelector<HTMLButtonElement>('[data-starter="echo"]')?.click(); await pause();
@@ -495,7 +495,7 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
     const es = { h: document.querySelector("#levels h2")?.textContent ?? "", said: lvEl.shadowRoot!.querySelector(".dg-problems li")?.textContent ?? "", lang: document.documentElement.lang };
     document.querySelector<HTMLButtonElement>('[data-lang="en"]')!.click(); await pause();
     const kept = blEl.step ?? -1;   // the words changed language and the sphere kept its step
-    return { held, drawn: drawn.length, bad, refused, before, after, slid: slider.isConnected, phase: /phase 0\.5\b/.test(text), last, back, kept,
+    return { held, drawn: drawn.length, bad, refused, before, after, slid, phase: /phase 0\.5\b/.test(text), last, back, kept,
       painted: canvas?.dataset.painted === "1", es, title: document.title, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
   });
   ok(dg.held.entries === 42 && dg.held.held === 42 && dg.held.failed.length === 0,
