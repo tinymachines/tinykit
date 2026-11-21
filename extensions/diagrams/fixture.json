@@ -1090,6 +1090,10 @@
     "kind": "bloch",
     "title": "The mix a pulse writes",
     "ok": true,
+    "poles": [
+     "0",
+     "1"
+    ],
     "steps": [
      {
       "line": 2,
@@ -1187,6 +1191,10 @@
     "kind": "bloch",
     "title": "The two poles and the equator",
     "ok": true,
+    "poles": [
+     "0",
+     "1"
+    ],
     "steps": [
      {
       "line": 2,
@@ -1392,6 +1400,10 @@
     "kind": "bloch",
     "title": "h there and back",
     "ok": true,
+    "poles": [
+     "0",
+     "1"
+    ],
     "steps": [
      {
       "line": 2,
@@ -1489,6 +1501,10 @@
     "kind": "bloch",
     "title": "A half turn",
     "ok": true,
+    "poles": [
+     "0",
+     "1"
+    ],
     "steps": [
      {
       "line": 2,
@@ -1559,6 +1575,10 @@
     "kind": "bloch",
     "title": "A spin echo",
     "ok": true,
+    "poles": [
+     "0",
+     "1"
+    ],
     "steps": [
      {
       "line": 2,
@@ -1747,6 +1767,10 @@
     "kind": "bloch",
     "title": "The stored pulse fading",
     "ok": true,
+    "poles": [
+     "0",
+     "1"
+    ],
     "steps": [
      {
       "line": 2,
@@ -1863,6 +1887,10 @@
     "kind": "bloch",
     "title": "Two systems",
     "ok": false,
+    "poles": [
+     "0",
+     "1"
+    ],
     "steps": [
      {
       "line": 2,
@@ -1920,6 +1948,10 @@
     "kind": "bloch",
     "title": "A late start",
     "ok": false,
+    "poles": [
+     "0",
+     "1"
+    ],
     "steps": [
      {
       "line": 0,
@@ -2003,7 +2035,11 @@
    "answer": {
     "kind": "bloch",
     "title": "Two states of an atom",
-    "ok": false,
+    "ok": true,
+    "poles": [
+     "A",
+     "B"
+    ],
     "steps": [
      {
       "line": 3,
@@ -2088,13 +2124,7 @@
      }
     ],
     "remarks": [],
-    "problems": [
-     {
-      "line": 2,
-      "code": "line",
-      "text": "Line 2: poles A B is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
-     }
-    ]
+    "problems": []
    }
   },
   {
@@ -2105,6 +2135,10 @@
     "kind": "bloch",
     "title": "Names that do not read",
     "ok": false,
+    "poles": [
+     "g",
+     "e"
+    ],
     "steps": [
      {
       "line": 7,
@@ -2165,33 +2199,28 @@
     "problems": [
      {
       "line": 2,
-      "code": "line",
-      "text": "Line 2: poles A is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
+      "code": "poles",
+      "text": "Line 2: poles takes two names, the upper pole first, each up to eight letters or digits, as poles A B."
      },
      {
       "line": 3,
-      "code": "line",
-      "text": "Line 3: poles groundstate e is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
+      "code": "poles",
+      "text": "Line 3: poles takes two names, the upper pole first, each up to eight letters or digits, as poles A B."
      },
      {
       "line": 4,
-      "code": "line",
-      "text": "Line 4: poles g g is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
-     },
-     {
-      "line": 5,
-      "code": "line",
-      "text": "Line 5: poles g e is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
+      "code": "polesSame",
+      "text": "Line 4: the two poles need two names, and g is both."
      },
      {
       "line": 6,
-      "code": "line",
-      "text": "Line 6: poles x y is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
+      "code": "polesTwice",
+      "text": "Line 6: the poles are named already, on line 5."
      },
      {
       "line": 8,
-      "code": "line",
-      "text": "Line 8: poles a b is not a line the sphere reads. Write start, a single-qubit gate (x y z h s t sdg tdg, rx ry rz phase with an angle), dephase p or relax p."
+      "code": "polesLate",
+      "text": "Line 8: poles goes before start and the first gate."
      }
     ]
    }

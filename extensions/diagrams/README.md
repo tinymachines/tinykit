@@ -8,7 +8,7 @@ out, and each kind has a check of its own that says a problem in words with its 
 | Element | Draws | Works out |
 |---|---|---|
 | `<tc-levels>` | Energy levels and transitions | Each photon's energy, frequency and wavelength; a pair's two-photon difference; the dipole rules; a step not made by light (`no-photon`), its energy alone |
-| `<tc-bloch>` | One two-state system on a sphere | Amplitudes, probabilities, angles, the vector's length; `poles A B` names the two states (ahead of mathematics, below) |
+| `<tc-bloch>` | One two-state system on a sphere | Amplitudes, probabilities, angles, the vector's length; `poles A B` names the two states |
 | `<tc-bench>` | An optical bench on a grid, beams traced | One photon's amplitude on every beam, each detector's share, fringe spacing |
 | `<tc-orbital>` | Hydrogen's shapes with their nodes; two particles in a box | Node counts, most likely distance, the density on the diagonal |
 | `<tc-spacetime>` | Worldlines and light cones, flat and at a horizon | Proper times; a fall's time to the horizon and the centre |
@@ -68,7 +68,7 @@ A fenced block named after a kind (`levels`) maps to its element by name alone, 
 | `words.js`, `starters.js` | Mathematics' `dg` words in en, es and ja, and its `src/diagrams/starters.json`. |
 | `all.js` | All five elements, for a page that shows them all. |
 | `fixture.json` | Every starter's answer, and twelve other texts', taken from mathematics' API (`GET /api/v1/diagrams/<kind>?text=`). |
-| `ahead.json` | Answers changed here before mathematics' API has them, with what mathematics has to do (above). Empty when nothing is ahead; now `bloch`'s `poles`. |
+| `ahead.json` | Answers changed here before mathematics' API has them, with what mathematics has to do (above). Empty when nothing is ahead, as now. |
 | `hold.js` | Compares the readings with the fixture and `ahead.json`: numbers to a part in a billion, words exactly. |
 | `pictures.json` | The picture fixture (tinykit #17): every text in `fixture.json` as the five elements drew it before any moved onto the vector layer, in canonical form, and each canvas's pixels as a SHA-256. |
 | `pictures-ahead.json` | Pictures changed here on purpose, each change with what and why. Empty until a change needs it. |
@@ -113,11 +113,11 @@ The first change went round once, all on 20 Nov. `levels`' `no-photon` landed he
 mathematics as 35ffeef). Mathematics' API followed at dbcfde2. Taking the fixture again then dropped all three ahead
 entries, and `ahead.json` is empty: all 43 answers hold to mathematics' API.
 
-The second is ahead now. `bloch`'s `poles A B` landed here first (tinykit #17), following mathematics'
-`docs/diagrams.md` section 2 at cc8d560. Every bloch answer carries `poles`, `["0", "1"]` unless a line names them,
-and the check sets that field aside where it has that usual value (`added` with `in: null`: a field on the answer
-itself). Two texts hold the change, `poles-named` and `poles-refused`, both added to the fixture's texts. Mathematics'
-API refuses both today, as `fixture.json` records.
+The second went round too, the same day. `bloch`'s `poles A B` landed here first (f48786b, tinykit #17), following
+mathematics' `docs/diagrams.md` section 2 at cc8d560. Every bloch answer carries `poles`, `["0", "1"]` unless a line
+names them. Two texts hold it, `poles-named` and `poles-refused`. Mathematics pinned TinyKit 06f20a8 and followed in
+`api/bloch.py` at 30cb625. Taking the fixture again dropped both ahead entries, and `ahead.json` is empty: all 45
+answers hold to mathematics' API.
 
 One difference, on purpose: `readBloch(text, sim)` takes a simulator, and with none it answers on `read/qubit.js`.
 `<tc-bloch>` passes its `sim` property when a page sets one (mathematics hands it its engine's), and none otherwise.
