@@ -552,8 +552,8 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
   ok(dg.phase && dg.slid && dg.before !== dg.after && dg.last > 0 && dg.back === dg.last - 1 && dg.kept === dg.back && dg.painted && /^Niveles/.test(dg.es.h) && /^Línea 4/.test(dg.es.said) && dg.es.lang === "es" && /^Diagrams/.test(dg.title) && !dg.wide,
      `extensions/diagrams: the bench's slider writes "phase 0.5" into the text and the shares go from ${dg.before} to ${dg.after}, the slider still in hand; the sphere steps back from ${dg.last} to ${dg.back} and keeps step ${dg.kept} through a change of language; the orbital's canvas is painted; in Spanish "${dg.es.h}"; fits a phone`);
 }
-// vector/ (tinykit #17, the vector layer) and the diagrams' picture fixture: the layer's own tests pass under bun; its
-// metrics are the pinned kit's fonts' and the sheet's font files are the kit's, byte for byte; in Chrome, toNodes and
+// vector/ (tinykit #17, the vector layer) and the diagrams' picture fixture: the layer's own tests pass under bun; the
+// layer is the pinned kit's widgets/vector and the sheet's font files are the kit's, byte for byte; in Chrome, toNodes and
 // toSVG give the same picture and measure() gives Chrome's width for the Mono labels it places; every text in the
 // fixture, drawn by the page's elements, gives the pictures in pictures.json (or pictures-ahead.json, where a change
 // made on purpose lists it), and every text of a kind that has moved onto the layer gives them again from toSVG under
@@ -563,11 +563,15 @@ ok(rows.includes("shared note.txt"), `share: it is in Your files (${rows.join(";
   const t = spawnSync("bun", ["test", "./test/vector.test.ts"], { cwd: root, encoding: "utf8" });
   const passed = /(\d+) pass/.exec(`${t.stdout}${t.stderr}`)?.[1] ?? "0", failedN = /(\d+) fail/.exec(`${t.stdout}${t.stderr}`)?.[1] ?? "?";
   ok(t.status === 0 && failedN === "0", `vector: the layer's own tests pass under bun (${passed} pass, ${failedN} fail: what each item writes, the transforms, the coordinates, the measures, the placing, the raster and its PNG, the canonical form)`);
-  const mt = spawnSync("python3", ["scripts/vector-metrics.py", "--check"], { cwd: root, encoding: "utf8" });
+  // the layer is the kit's (widgets/vector, since v0.3.207): this copy is the pinned kit's byte for byte, and the kit's
+  // own check holds its metrics.js to its fonts
+  const kitVector = `${root}node_modules/@tinymachines/kit/src/widgets/vector/`, myVector = `${root}extensions/vector/`;
+  const layerFiles = ["scene.js", "scene.d.ts", "metrics.js", "metrics.d.ts", "same.js", "same.d.ts"];
+  const layerOff = layerFiles.filter((f) => !existsSync(`${kitVector}${f}`) || !readFileSync(`${myVector}${f}`).equals(readFileSync(`${kitVector}${f}`)));
   const kitFonts = `${root}node_modules/@tinymachines/kit/src/fonts/plex/`, mine = `${root}extensions/diagrams/fonts/`;
   const woff = readdirSync(mine).filter((f) => f.endsWith(".woff2")), unlike = woff.filter((f) => !readFileSync(`${mine}${f}`).equals(readFileSync(`${kitFonts}${f}`)));
-  ok(mt.status === 0 && woff.includes("IBMPlexMath-Regular.woff2") && unlike.length === 0,
-     `vector: metrics.js is the pinned kit's seven Plex faces (${mt.stdout.trim() || mt.stderr.trim()}); the sheet's ${woff.length} font files are the kit's byte for byte, Plex Math among them${unlike.length ? `; not: ${unlike.join(", ")}` : ""}`);
+  ok(layerOff.length === 0 && woff.includes("IBMPlexMath-Regular.woff2") && unlike.length === 0,
+     `vector: extensions/vector is the pinned kit's widgets/vector byte for byte (${layerFiles.join(", ")})${layerOff.length ? `; not: ${layerOff.join(", ")}` : ""}; the sheet's ${woff.length} font files are the kit's byte for byte, Plex Math among them${unlike.length ? `; not: ${unlike.join(", ")}` : ""}`);
   // the pictures, drawn by the page's elements in Chrome
   await page.goto(`${origin}/extensions/diagrams/?lang=en`, { waitUntil: "networkidle0" });
   await page.waitForSelector("html[data-ready]", { timeout: 15000 });

@@ -1,6 +1,6 @@
-// The vector layer's own tests (tinykit #17), under bun with no browser: what each item writes, the transforms, the
+// The vector layer's own tests (tinykit #17), the kit's test/vector.test.ts at v0.3.207 run on this copy, under bun with no browser: what each item writes, the transforms, the
 // coordinates, the measures from Plex's widths, the placing, the raster's pixels and its PNG, the canonical form the
-// picture fixture is held in. The check (scripts/check-site.ts) runs them, and in Chrome holds toNodes to toSVG.
+// picture fixture is held in. The kit's check runs them; TinyKit's, which keeps a copy of the layer held equal to this one, holds toNodes to toSVG in Chrome.
 import { describe, expect, test } from "bun:test";
 import { inflateSync, deflateSync } from "node:zlib";
 import { advance, attrsOf, matrixOf, measure, pathPoints, pixels, place, png, textBox, themed, toPoints, toSVG, transformOf } from "../extensions/vector/scene.js";
@@ -11,7 +11,7 @@ const near = (a: number, b: number, e = 1e-9) => expect(Math.abs(a - b)).toBeLes
 
 describe("a scene as SVG", () => {
   test("each kind writes its geometry, its class, its data and its transform", () => {
-    expect(attrsOf({ line: [1, 2, 3, 4.5], class: "a b", data: { line: 3 } })).toEqual([["class", "a b"], ["x1", "1"], ["y1", "2"], ["x2", "3"], ["y2", "4.5"], ["data-line", "3"]]);
+    expect(attrsOf({ line: [1, 2, 3, 4.5], class: "a b", data: { line: 3 } })).toEqual([["class", "a b"], ["data-line", "3"], ["x1", "1"], ["y1", "2"], ["x2", "3"], ["y2", "4.5"]]);
     expect(attrsOf({ rect: [null, null, 10, 20], r: 2 })).toEqual([["width", "10"], ["height", "20"], ["rx", "2"]]);
     expect(transformOf({ at: [5, 6], turn: -90, nudge: [0, -7] })).toBe("translate(5,6) rotate(-90) translate(0,-7)");
     expect(transformOf({ turn: 30, pivot: [1, 2], scale: [2, 3] })).toBe("rotate(30,1,2) scale(2,3)");
@@ -22,9 +22,16 @@ describe("a scene as SVG", () => {
       { defs: [{ marker: [{ path: "M0,0L10,5L0,10z" }], id: "tip", box: "0 0 10 10", ref: [9, 5], mark: [12, 12], orient: "auto" }] },
       { g: [{ text: ["n", { t: "<2>", class: "given" }, { t: "e", shift: "sub" }], x: 4, y: 20, anchor: "middle" }], class: "lv", at: [1, 1] },
     ] });
-    expect(svg).toBe('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50" class="pic" width="100" height="50" role="img" aria-label="A &amp; B">'
-      + '<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0L10,5L0,10z"></path></marker></defs>'
+    expect(svg).toBe('<svg class="pic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50" width="100" height="50" role="img" aria-label="A &amp; B">'
+      + '<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0L10,5L0,10z"/></marker></defs>'
       + '<g class="lv" transform="translate(1,1)"><text x="4" y="20" text-anchor="middle">n<tspan class="given">&lt;2&gt;</tspan><tspan baseline-shift="sub" font-size="70%">e</tspan></text></g></svg>');
+  });
+  test("a run moved by dy is a tspan with its dy, and is measured at its own size and face (the Feynman names, v0.3.207)", () => {
+    const item = { text: ["ν", { t: "e", class: "small", dy: 3.5, size: 0.7, face: "serif" as const }], x: 10, y: 20, face: "serif-italic" as const, size: 15 };
+    expect(toSVG({ w: 1, h: 1, items: [item] })).toBe('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><text x="10" y="20">ν<tspan class="small" dy="3.5">e</tspan></text></svg>');
+    const m = measure(item.text, { face: "serif-italic", size: 15 });
+    near(m.width, 15 * advance("ν", "serif-italic")!.em + 10.5 * advance("e", "serif")!.em);
+    expect(m.descent).toBeGreaterThan(measure("ν", { face: "serif-italic", size: 15 }).descent);
   });
   test("a file's sheet: its tokens put as a theme's colours, or their fallbacks; its faces first", () => {
     const css = ".a { fill: var(--ink, #111); stroke: var(--line, #ccc); font-family: \"IBM Plex Mono\", var(--mono, ui-monospace, monospace); }";

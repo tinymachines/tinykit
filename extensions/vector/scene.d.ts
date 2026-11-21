@@ -1,4 +1,4 @@
-// The types of scene.js (tinykit #17): the vector layer's scene, its three outputs, its measures and its placing.
+// The types of scene.js (tinykit #17; in the kit since v0.3.207): the vector layer's scene, its three outputs, its measures and its placing.
 
 export const SVG_NS: string;
 
@@ -6,9 +6,11 @@ export const SVG_NS: string;
 export type Pt = [number, number];
 /** a box: its top-left corner, its width and its height */
 export interface Box { x: number; y: number; w: number; h: number }
-/** A run of a label: its text, and optionally its class (a tspan), a shift into a sub- or superscript, an overline,
- *  and a face to measure it in (the item's otherwise). */
-export type Run = string | number | { t: string; class?: string; shift?: "sub" | "sup"; bar?: boolean; face?: Face };
+/** A run of a label: its text, and optionally its class (a tspan), a shift into a sub- or superscript, an overline, a
+ *  dy (the run and what follows moved down by that much), and a face and a size (a share of the item's) to measure it
+ *  in (the item's otherwise). */
+export interface RunOf { t: string; class?: string; shift?: "sub" | "sup"; bar?: boolean; dy?: number; size?: number; face?: Face }
+export type Run = string | number | RunOf;
 /** the kit's seven IBM Plex faces, by the kit's names */
 export type Face = "serif" | "serif-italic" | "sans" | "sans-600" | "mono" | "mono-600" | "math";
 
@@ -43,7 +45,7 @@ export function transformOf(item: Common): string | null;
 export function attrsOf(item: Item, kind?: string | null): [string, string][];
 export function styleOf(style: Record<string, string | number | undefined>): string;
 export function rootAttrs(scene: Scene): [string, string][];
-export function runsOf(item: { text: Run | Run[] }): { t: string; class?: string; shift?: "sub" | "sup"; bar?: boolean; face?: Face }[];
+export function runsOf(item: { text: Run | Run[] }): RunOf[];
 
 /** live SVG nodes for a scene (a raster is left out: paint() fills a canvas under the picture); ids gets each item's
  *  node by its id */

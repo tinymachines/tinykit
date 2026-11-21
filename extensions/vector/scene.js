@@ -1,11 +1,11 @@
-// The vector layer (tinykit #17): one drawing, a scene, and three ways out of it. A scene is plain JSON (numbers,
+// The vector layer (tinykit #17; in the kit since v0.3.207): one drawing, a scene, and three ways out of it. A scene is plain JSON (numbers,
 // strings, arrays, objects; nothing else), small enough to write by hand and to send. The outputs:
-//   toNodes(scene, doc)   live SVG nodes on a page (the diagram elements; later the Cel Engine), built by the DOM
+//   toNodes(scene, doc)   live SVG nodes on a page (TinyKit's diagram elements; later the Cel Engine), built by the DOM
 //   toSVG(scene, opts)    SVG as text with no DOM: a file, a server's picture, and through resvg a PNG
 //   toPoints(scene)       coordinates alone: every mark with its group transforms applied, for a caller that draws by
 //                         its own means and for a check on geometry
 // Text is measured without a browser, from IBM Plex's own advance widths (./metrics.js, made from the kit's font
-// files by scripts/vector-metrics.py), so a label sits in the same place on a page, in a file and on a server; place()
+// files by the kit's scripts/vector-metrics.py), so a label sits in the same place on a page, in a file and on a server; place()
 // moves labels off each other and off the marks by those measured boxes. A raster (a density, a picture of every
 // point) is a grid of values and a colour ramp: on a page it is painted into a canvas under the picture (paint()), in a
 // file it is a PNG inside it (png()). No DOM is touched except by toNodes and paint(). The README has the schema.
@@ -33,12 +33,14 @@ export function transformOf(item) {
   return t.length ? t.join(" ") : null;
 }
 
-/** The attributes an item is drawn with, in one order, as [name, value] pairs: every output draws from this. */
+/** The attributes an item is drawn with, in one order, as [name, value] pairs: every output draws from this. Who it is
+ *  first (id, class, data-*), then where it is (its geometry, its transform), then how it is drawn. */
 export function attrsOf(item, k = kindOf(item)) {
   const a = [];
   const put = (n, v) => { if (v !== undefined && v !== null && v !== false) a.push([n, v === true ? "" : val(v)]); };
   if (item.id != null) put("id", item.id);
   if (item.class) put("class", item.class);
+  for (const [n, v] of Object.entries(item.data ?? {})) put(`data-${n}`, v);
   if (GEOMETRY[k]) {
     const g = item[k];
     GEOMETRY[k].forEach((n, i) => { if (g[i] !== null && g[i] !== undefined) put(n, g[i]); });
@@ -58,17 +60,17 @@ export function attrsOf(item, k = kindOf(item)) {
   if (item.clipTo) put("clip-path", `url(#${item.clipTo})`);
   if (item.end) put("marker-end", `url(#${item.end})`);
   if (item.style) put("style", styleOf(item.style));
-  for (const [n, v] of Object.entries(item.data ?? {})) put(`data-${n}`, v);
   for (const [n, v] of Object.entries(item.aria ?? {})) put(n === "role" ? "role" : `aria-${n}`, v);
   return a;
 }
 /** inline style as a browser writes it back: "stroke-width: 3; opacity: 0.9;" (a number is kept unitless) */
 export const styleOf = (s) => Object.entries(s).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => `${kebab(k)}: ${val(v)};`).join(" ");
 
-/** The root's attributes: viewBox, and what the scene says of itself (class, label, size, aspect, style). */
+/** The root's attributes: its class, the viewBox, and what else the scene says of itself (label, size, aspect, style). */
 export function rootAttrs(scene) {
-  const a = [["viewBox", `0 0 ${val(scene.w)} ${val(scene.h)}`]];
+  const a = [];
   if (scene.class) a.push(["class", scene.class]);
+  a.push(["viewBox", `0 0 ${val(scene.w)} ${val(scene.h)}`]);
   if (scene.size) { a.push(["width", val(scene.w)], ["height", val(scene.h)]); }
   if (scene.aspect) a.push(["preserveAspectRatio", scene.aspect]);
   if (scene.label != null) a.push(["role", "img"], ["aria-label", scene.label]);
@@ -77,12 +79,15 @@ export function rootAttrs(scene) {
   return a;
 }
 
-/** A text item's runs: a string is one run; a run is a string or { t, class, shift: "sub" | "sup", bar }. */
+/** A text item's runs: a string is one run; a run is a string or { t, class, shift: "sub" | "sup", bar, dy, size, face }.
+ *  dy moves the run and what follows it down by that much (up when negative), as a tspan's dy; size is its size as a
+ *  share of the item's, for measuring, where its class sets it on a page (a shift is 0.7 of it). */
 export const runsOf = (item) => (Array.isArray(item.text) ? item.text : [item.text]).map((r) => (typeof r === "string" || typeof r === "number" ? { t: String(r) } : r));
 /** a run's own attributes when it is a tspan, or null when it is plain text */
 function runAttrs(r) {
   const a = [];
   if (r.class) a.push(["class", r.class]);
+  if (r.dy != null) a.push(["dy", val(r.dy)]);
   if (r.shift) a.push(["baseline-shift", r.shift === "sub" ? "sub" : "super"], ["font-size", "70%"]);
   if (r.bar) a.push(["text-decoration", "overline"]);
   return a.length ? a : null;
@@ -128,7 +133,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const escAttr = (s) => esc(s).replace(/"/g, "&quot;");
 const open = (tag, attrs) => `<${tag}${attrs.map(([n, v]) => ` ${n}="${escAttr(v)}"`).join("")}>`;
 
-/** SVG as text, with no DOM. Options:
+/** SVG as text, with no DOM; an element with nothing in it is closed in place (<path .../>). Options:
  *  - css: rules to put in a <style> inside (the kind's own drawing styles), for a picture with no page around it;
  *  - theme: { token: colour } to put in place of each var(--token, fallback) in css (a file has no page to ask); a token
  *    it does not name keeps its fallback;
@@ -142,7 +147,9 @@ const open = (tag, attrs) => `<${tag}${attrs.map(([n, v]) => ` ${n}="${escAttr(v
  *  With none of them it is the picture alone: the same elements and attributes toNodes makes. */
 export function toSVG(scene, opts = {}) {
   const style = [opts.fonts ?? "", opts.css ? themed(opts.css, opts.theme ?? {}) : ""].join("");
-  const out = [open("svg", [["xmlns", SVG_NS], ...rootAttrs(scene)])];
+  // the namespace after the class, as the kit's Feynman pictures have always been written (v0.3.207 held them byte for byte)
+  const root = rootAttrs(scene), c = scene.class ? 1 : 0;
+  const out = [open("svg", [...root.slice(0, c), ["xmlns", SVG_NS], ...root.slice(c)])];
   if (style) out.push(`<style>${style}</style>`);
   for (const it of scene.items) out.push(svgOf(it, opts));
   out.push("</svg>");
@@ -162,7 +169,7 @@ function svgOf(item, opts) {
   let inner = "";
   if (k === "text") inner = runsOf(item).map((r) => { const a = runAttrs(r); return a ? `${open("tspan", a)}${esc(r.t)}</tspan>` : esc(r.t); }).join("");
   else inner = childrenOf(item, k).map((c) => svgOf(c, opts)).join("");
-  return `${open(tag, attrs)}${inner}</${tag}>`;
+  return inner === "" ? `${open(tag, attrs).slice(0, -1)}/>` : `${open(tag, attrs)}${inner}</${tag}>`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------- points
@@ -256,9 +263,10 @@ export function measure(runs, { face = "sans", size = 16 } = {}) {
   let width = 0;
   const missing = [], from = new Set();
   let up = METRICS.faces[face].asc, down = METRICS.faces[face].desc;
+  let moved = 0;   // how far a run's dy has moved the baseline, in em, down
   for (const r0 of Array.isArray(runs) ? runs : [runs]) {
     const r = typeof r0 === "string" || typeof r0 === "number" ? { t: String(r0) } : r0;
-    const s = r.shift ? 0.7 : 1, rf = r.face ?? face;
+    const s = r.size ?? (r.shift ? 0.7 : 1), rf = r.face ?? face;
     for (const ch of r.t) {
       const a = advance(ch, rf);
       if (!a) { missing.push(ch); continue; }
@@ -267,6 +275,7 @@ export function measure(runs, { face = "sans", size = 16 } = {}) {
     }
     if (r.shift === "sup") up = Math.max(up, 0.33 + 0.7 * METRICS.faces[rf].asc);
     if (r.shift === "sub") down = Math.max(down, 0.2 + 0.7 * METRICS.faces[rf].desc);
+    if (r.dy) { moved += r.dy / size; up = Math.max(up, s * METRICS.faces[rf].asc - moved); down = Math.max(down, s * METRICS.faces[rf].desc + moved); }
   }
   return { width, ascent: up * size, descent: down * size, missing, faces: [...from] };
 }
