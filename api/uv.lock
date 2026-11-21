@@ -134,8 +134,8 @@ wheels = [
 
 [[package]]
 name = "kitapi"
-version = "0.3.208"
-source = { git = "ssh://git@github.com/tinymachines/kit.git?subdirectory=py&rev=v0.3.208#ca34b6e34b2f71678db19efaa6f006d971bfc5b0" }
+version = "0.3.209"
+source = { git = "ssh://git@github.com/tinymachines/kit.git?subdirectory=py&rev=v0.3.209#8a8edcd196940cd2d31179c7f74700c2f24a256d" }
 dependencies = [
     { name = "fastapi" },
     { name = "httpx" },
@@ -420,7 +420,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "kitapi", git = "ssh://git@github.com/tinymachines/kit.git?subdirectory=py&rev=v0.3.208" },
+    { name = "kitapi", git = "ssh://git@github.com/tinymachines/kit.git?subdirectory=py&rev=v0.3.209" },
     { name = "uvicorn", specifier = ">=0.30" },
 ]
 

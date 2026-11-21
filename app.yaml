@@ -18,3 +18,11 @@ origins:
   # ScratchKit (extensions/scratchkit) deals each ticket from a HotBits seed, and /screens shows that page small in a
   # card: the check's outside-loads step saw the ask on some runs and not others (2026-11-17), so it is said here
   - hotbits.tinymachines.ai
+# The site file's own lines (the kit's bin/nginxconf.ts, kit #15, since v0.3.209), which the live file carried by hand
+# until the template could write them: the site's own logs, certbot's challenge folder, and /data/ (the atlas and
+# the numbers scripts/data.sh writes) asked for again each visit. kit nginx writes them into deploy/; kit check
+# then fails when that copy is not the template's.
+nginx:
+  logs: true
+  acme: true
+  no_cache: [/data/]

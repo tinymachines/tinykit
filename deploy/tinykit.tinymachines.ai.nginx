@@ -1,14 +1,21 @@
-# tinykit.tinymachines.ai: the TinyKit demo (tinymachines/tinykit, on @tinymachines/kit). Static files; the shell for any
-# path without a file (the app's routes); /api/ split: sign-in to the kit's account service (:8120), the rest to TinyKit's API (:8150).
-# certbot --nginx adds the 443 server and the redirect to this file.
+# tinykit.tinymachines.ai: an app on @tinymachines/kit. Written by `kit nginx`; installed by `kit setup` as a real file in
+# sites-enabled (certbot adds the 443 lines there). Static files, index.html for the app's routes, no-cache on the
+# files that name a version, a year on the hashed assets, gzip on the text.
 server {
+    listen 80;
+    listen [::]:80;
     server_name tinykit.tinymachines.ai;
-    access_log /var/log/nginx/tinykit.tinymachines.ai.access.log;
-    error_log  /var/log/nginx/tinykit.tinymachines.ai.error.log;
     root /var/www/tinykit.tinymachines.ai;
+    index index.html;
+    # the site's own logs (app.yaml nginx.logs)
+    access_log /var/log/nginx/tinykit.tinymachines.ai.access.log;
+    error_log /var/log/nginx/tinykit.tinymachines.ai.error.log;
 
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    # certbot's renewals ask for a file under here on port 80 (app.yaml nginx.acme)
+    location /.well-known/acme-challenge/ { root /var/www/html; }
 
     # compressed on the way out: the script, the styles and the API's JSON are a third to a seventh of their size
     # gzipped, which is most of a phone's wait. Not the account service's answers (gzip off there: they carry
@@ -21,13 +28,10 @@ server {
     gzip_min_length 1024;
     gzip_types text/css text/plain text/javascript application/javascript application/json application/manifest+json image/svg+xml;
 
-    location /.well-known/acme-challenge/ { root /var/www/html; }
-
-    # sign-in, the account, Your files and notifications: the kit's shared account service (kit-accounts, :8120); its
-    # own Host names the site. Exact (a regex location wins over the prefix one below); the rewrite strips /api.
-    # The paths are the kit's ACCOUNT_PATHS (bin/kit.ts), as `kit nginx` writes them.
+    # sign-in, the account and Your files: the kit's account service, shared by every app on the kit (kit-accounts,
+    # accounts.tinymachines.ai); its own Host names the site. The match is exact (a regex location wins over the
+    # prefix one below), and the rewrite strips /api, as the trailing slash does on a host without an API of its own.
     location ~ ^/api/v1/(auth(/|$)|me$|me/(prefs|passkeys|sessions|files|uploads|push)(/|$)|push/) {
-        gzip                    off;    # its answers hold sign-in secrets (see gzip above)
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass              http://127.0.0.1:8120;
         proxy_http_version      1.1;
@@ -35,11 +39,11 @@ server {
         proxy_set_header        X-Real-IP $remote_addr;
         proxy_set_header        X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header        X-Forwarded-Proto $scheme;
-        proxy_read_timeout      30s;
-        client_max_body_size    2m;     # a file goes up in 1 MiB pieces (the kit's server/accounts/files.py)
+        client_max_body_size    2m;     # a file goes up in 1 MiB pieces (server/accounts/files.py)
+        gzip                    off;    # its answers hold sign-in secrets (see gzip above)
     }
-    # the rest of /api/: TinyKit's own API (deploy/tinykit-api.service, FastAPI on kitapi, :8150), the path kept, so
-    # its routes are /api/v1/... and its docs /api/docs, as under kit check
+    # the rest of /api/: the app's own service (deploy/tinykit-api.service, FastAPI on loopback). The path is kept, so
+    # its routes are /api/v1/... and its docs /api/docs, the same on the host as under kit check.
     location /api/ {
         proxy_pass              http://127.0.0.1:8150;
         proxy_http_version      1.1;
@@ -50,14 +54,19 @@ server {
         proxy_read_timeout      30s;
     }
 
-    # (no types{} block at server level: it would replace the whole mime table)
-    location = /index.html { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    # a location with an add_header of its own loses the server's (nginx adds headers from one level only), so the two
+    # above are said again wherever Cache-Control is
+    # the page's policy (bin/csp.ts, kit issue 74): what it may load from, report only. From app.yaml's origins:
+    # `kit csp --install` rewrites this line in the live file when they change
+    location = /index.html { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; add_header Content-Security-Policy-Report-Only "default-src 'self' data: blob: https://cdn.tinymachines.ai https://accounts.tinymachines.ai https://boot.tinymachines.ai https://hotbits.tinymachines.ai wss://cdn.tinymachines.ai wss://accounts.tinymachines.ai wss://boot.tinymachines.ai wss://hotbits.tinymachines.ai; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.tinymachines.ai; style-src 'self' 'unsafe-inline' https://cdn.tinymachines.ai; font-src 'self' data: https://cdn.tinymachines.ai; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; report-uri /api/v1/auth/csp" always; }
     location = /sw.js { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    # the mime table of this box has no webmanifest, so the type is named here (location level: a types block at server level would replace the whole table)
     location = /manifest.webmanifest { types { application/manifest+json webmanifest; } add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    # any other page served as a file of its own (public/: a game, a guide) is asked for again each visit, as
+    # index.html is, so a new build of it shows at once (v0.3.187; pixeldodge's game at /play/index.html)
+    location ~ \.html$ { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    # asked for again each visit, as index.html is (app.yaml nginx.no_cache)
     location /data/ { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
-    location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; try_files $uri =404; }
     location / { try_files $uri $uri/ /index.html; }
-
-    listen 80;
-    listen [::]:80;
 }
