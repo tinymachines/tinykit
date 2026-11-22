@@ -100,7 +100,7 @@ export default function Home() {
         <pre className="code">cd ~/projects/kit && ./scripts/new-app.sh myapp ~/projects/myapp https://myapp.example.com</pre>
       </section>
 
-      <p className="src">{t("home.src.before", { name })} <a href="https://sysforge.ai/#tinykit">SysForge</a>{t("home.src.after", { name })} <code>@tinymachines/kit</code> {t("home.src.kit")} {list?.kit ? <>{t("home.src.tag", { tag: list.kit })}</> : null} {t("home.src.data")}</p>
+      <p className="src">{t("home.src.before", { name })} <a href="https://sysforge.ai/#tinykit" translate="no">SysForge</a>{t("home.src.after", { name })} <code>@tinymachines/kit</code> {t("home.src.kit")} {list?.kit ? <>{t("home.src.tag", { tag: list.kit })}</> : null} {t("home.src.data")}</p>
     </article>
   );
 }

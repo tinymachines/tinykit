@@ -33,6 +33,8 @@ back() {
 }
 die() { echo "deploy-sharing-3: $*" >&2; back; exit 1; }
 step() { printf '\n== %s\n' "$*"; }
+# a header check can land during nginx's reload (mathematics' run, 2026-11-21): two more tries, two seconds apart
+curl() { command curl --retry 2 --retry-all-errors --retry-delay 2 "$@"; }
 [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "give the kit tag, e.g. v0.3.209"
 
 step "the tree is clean"

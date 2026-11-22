@@ -26,6 +26,22 @@ process.on("exit", () => { browser.process()?.kill(); });
 const ctx = await browser.createBrowserContext();
 const page: Page = await ctx.newPage();
 const errors: string[] = [];
+
+// the sharing engine's chunk 4 (kit v0.3.210): the copy files are written out beside /seo.json, which names them, and
+// each holds every English key (app.yaml copy: strict), so the engine reads a page's words in each language
+{
+  const seo = await fetch(`${origin}/seo.json`).then((r) => r.json()).catch(() => null) as { copy?: Record<string, string> } | null;
+  const named = Object.entries(seo?.copy ?? {});
+  ok(["en", "es", "ja", "en-plain"].every((l) => seo?.copy?.[l] === `/copy/${l}.json`), `/seo.json names the copy files (${named.map(([l]) => l).join(", ") || "none"})`);
+  const got: Record<string, Record<string, unknown>> = {};
+  for (const [l, path] of named) {
+    const c = await fetch(`${origin}${path}`).then((r) => r.json()).catch(() => null) as { lang?: string; words?: Record<string, unknown> } | null;
+    got[l] = c?.words ?? {};
+    ok(c?.lang === l && Object.keys(got[l]!).length > 0, `${path} is served: ${Object.keys(got[l]!).length} words in ${l}`);
+  }
+  const en = Object.keys(got.en ?? {});
+  ok(en.length > 0 && ["es", "ja"].every((l) => en.every((k) => k in (got[l] ?? {}))), `es and ja hold all ${en.length} English keys, the home page's and the config's own (app.pages./.title: "${String(got.es?.["app.pages./.title"] ?? "")}")`);
+}
 let offline = false;
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => { const t = m.text(); if (m.type() === "error" && !offline && !/ERR_INTERNET_DISCONNECTED/.test(m.text()) && !/401|Not signed in/.test(t)) errors.push(t); });

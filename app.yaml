@@ -26,3 +26,6 @@ nginx:
   logs: true
   acme: true
   no_cache: [/data/]
+# Every page's words are in src/copy (the sharing engine's chunk 4, kit v0.3.210): kit check fails on a word written
+# into a page, and on Spanish or Japanese lacking an English key. The build writes them out as /copy/<lang>.json.
+copy: strict

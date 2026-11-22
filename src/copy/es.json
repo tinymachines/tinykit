@@ -254,6 +254,11 @@
         "description": "Los widgets interactivos del kit, cada uno un solo archivo de JavaScript sin framework: ticker, selector de días, perilla, mantener para confirmar, brújula, nivel de burbuja, giroscopio y acelerómetro. Pruébalos; cada uno dice lo que leyó.",
         "kicker": "los componentes web"
       },
+      "/zoo/melt": {
+        "title": "MeltKit",
+        "description": "El derretido y el anillo tie-dye de Grateful Pi: un reproductor derretido y con anillo, un escritorio que lo ajusta en vivo, dónde caen de verdad las pulsaciones, y los ajustes para copiar en una app.",
+        "kicker": "derretido y tie-dye"
+      },
       "/screens": {
         "title": "Pantallas",
         "description": "Las seis familias del kit y las tres extensiones de esta demo, cada una a pantalla completa: algunas piezas de cada familia en vivo, desliza o usa las flechas para pasar de una a otra, y una puerta al zoológico o a la extensión.",
@@ -341,6 +346,10 @@
           "/zoo/widgets": {
             "title": "Prueba los widgets",
             "hint": "Los componentes web: perilla, mantener, brújula y más."
+          },
+          "/zoo/melt": {
+            "title": "MeltKit",
+            "hint": "El derretido y el anillo tie-dye, ajustados en vivo."
           },
           "/screens": {
             "title": "Pantallas",
