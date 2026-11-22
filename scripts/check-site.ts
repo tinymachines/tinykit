@@ -94,6 +94,18 @@ ok((await page.title()) === `Not here · ${APP.name}`, `an unknown address says 
   ok(/kit-melt/.test(a0.filter) && a0.desk === "none" && a0.live > 0 && a0.live !== a1.live && a0.ring && a0.angle !== a1.angle && a0.h >= 44,
      `MeltKit: /zoo/melt melts its player (${a0.filter}, ${a0.live} then ${a1.live} px), not its desk (${a0.desk}); the ring turns (${a0.angle} then ${a1.angle}), buttons at least ${a0.h.toFixed(0)}px`);
 }
+// kit #97 (v0.3.213): the action button on this site's Buttons page. The kit's own check measures every state; here,
+// that the specimen is on /zoo/buttons: five in a row, each a 44px box, named, the docked row, and one in each theme row
+{
+  await page.goto(`${origin}/zoo/buttons`, { waitUntil: "networkidle0" });
+  const ab = await page.evaluate(() => {
+    const row = [...document.querySelectorAll<HTMLElement>('[data-k="bt-action-row"] .action-btn')];
+    return { n: row.length, named: row.every((b) => !!b.getAttribute("aria-label")), box: row.map((b) => { const r = b.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}`; }),
+      dock: document.querySelectorAll('[data-k="bt-action-dock"] .action-btn').length, themes: document.querySelectorAll('[data-k="bt-theme-action"]').length };
+  });
+  ok(ab.n === 5 && ab.named && ab.box.every((b) => b === "44x44") && ab.dock > 0 && ab.themes > 0,
+     `the action button (kit #97) on /zoo/buttons: ${ab.n} named, ${[...new Set(ab.box)].join(", ")}; ${ab.dock} docked; in ${ab.themes} theme rows`);
+}
 // kit #82: the full-screen app pad, for the home screen. /pad loaded directly, no header or footer, true black, every
 // app in fleet.json with no scroll, and the pad's own manifest (start and scope /pad) and iOS name "Apps"
 {
