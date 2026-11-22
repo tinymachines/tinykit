@@ -47,8 +47,13 @@ repo (`tinymachines/kit`, `~/projects/kit`); this app is its showcase and the re
   `/etc/nginx/sites-enabled/tinykit.tinymachines.ai.nginx` (a real file, certbot-managed; the template is
   `deploy/tinykit.tinymachines.ai.nginx`, which has no 443 lines). Keep nginx backups in `/etc/nginx/backups/`, never in
   `sites-enabled` (nginx reads every file there).
-- `/api/` is split by hand in the live nginx file (never `kit setup --nginx`: the live file has its own `/data/`
-  and log lines the kit's template lacks). Sign-in, the account, Your files and notifications (the kit's
+- The live nginx file is the kit's template (since 2026-11-21, kit v0.3.209). The host's own lines (its own logs,
+  certbot's challenge folder, `/data/` sent no-cache) are in `app.yaml`'s `nginx` section, and `kit nginx` writes them
+  into `deploy/`; `kit check` fails when that copy is not the template's. The live file changes only through the deploy
+  script (`scripts/deploy-sharing-3.sh`: backups, `kit setup --nginx`, `kit nginx --diff --strict`, `kit live`), never
+  by hand. Backup of the hand-kept file it replaced:
+  `/etc/nginx/backups/tinykit.tinymachines.ai.nginx.pre-sharing-3-20261122T002553Z`.
+- `/api/` is split by the template. Sign-in, the account, Your files and notifications (the kit's
   ACCOUNT_PATHS) go to the kit's shared account service (`kit-accounts` on `127.0.0.1:8120`, accounts.tinymachines.ai),
   `/api` stripped; its code is the kit's (`~/projects/kit/server`, `docs/accounts.md`). The rest of `/api/` goes to
   TinyKit's own API, `tinykit-api.service` on `127.0.0.1:8150` (`api/`, kitapi), path kept. The name was the old
