@@ -42,6 +42,24 @@ const errors: string[] = [];
   const en = Object.keys(got.en ?? {});
   ok(en.length > 0 && ["es", "ja"].every((l) => en.every((k) => k in (got[l] ?? {}))), `es and ja hold all ${en.length} English keys, the home page's and the config's own (app.pages./.title: "${String(got.es?.["app.pages./.title"] ?? "")}")`);
 }
+// the copy files are asked for again each visit, as index.html is (Brad, 2026-11-21): app.yaml's nginx no_cache names
+// /copy/, so the site file kit nginx writes from it says so; against the live site, the header itself
+{
+  const host = new URL(APP.site).host;
+  const conf = readFileSync(new URL(`../deploy/${host}.nginx`, import.meta.url), "utf8");
+  ok(/location \/copy\/ \{ add_header Cache-Control "no-cache" always;/.test(conf), `deploy/${host}.nginx sends /copy/ no-cache`);
+  if (origin === APP.site.replace(/\/$/, "")) {
+    const cc = await fetch(`${origin}/copy/es.json`, { method: "HEAD" }).then((r) => r.headers.get("cache-control") ?? "none").catch(() => "nothing");
+    ok(cc === "no-cache", `the live /copy/es.json is sent Cache-Control: ${cc}`);
+  }
+}
+// each page's data (kit v0.3.211, the sharing engine's chunk 5): /seo.json carries the reads the page table declares,
+// for the engine; kit check's own step holds them to what each page asks for
+{
+  const seo = await fetch(`${origin}/seo.json`).then((r) => r.json()).catch(() => null) as { pages?: { path: string; reads?: string[] }[] } | null;
+  const reads = Object.fromEntries((seo?.pages ?? []).filter((p) => p.reads).map((p) => [p.path, p.reads!]));
+  ok(reads["/"]?.[0] === "/data/apps.json" && reads["/zoo"]?.includes("/data/activity.json") === true, `/seo.json names each page's reads (${Object.keys(reads).length} pages read data: ${Object.keys(reads).join(", ")})`);
+}
 let offline = false;
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => { const t = m.text(); if (m.type() === "error" && !offline && !/ERR_INTERNET_DISCONNECTED/.test(m.text()) && !/401|Not signed in/.test(t)) errors.push(t); });

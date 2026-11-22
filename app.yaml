@@ -25,7 +25,11 @@ origins:
 nginx:
   logs: true
   acme: true
-  no_cache: [/data/]
+  no_cache: [/data/, /copy/]   # /copy/: the copy files, rewritten each deploy at the same names (Brad, 2026-11-21)
 # Every page's words are in src/copy (the sharing engine's chunk 4, kit v0.3.210): kit check fails on a word written
 # into a page, and on Spanish or Japanese lacking an English key. The build writes them out as /copy/<lang>.json.
 copy: strict
+# Each page's data and its default state are declared in the page table (src/app.config.ts reads; the sharing
+# engine's chunk 5, kit v0.3.211): kit check and kit live open every page at its default state and fail on a read not
+# declared or never asked for, and on a page that does not render.
+data: strict
