@@ -42,15 +42,17 @@ const errors: string[] = [];
   const en = Object.keys(got.en ?? {});
   ok(en.length > 0 && ["es", "ja"].every((l) => en.every((k) => k in (got[l] ?? {}))), `es and ja hold all ${en.length} English keys, the home page's and the config's own (app.pages./.title: "${String(got.es?.["app.pages./.title"] ?? "")}")`);
 }
-// the copy files are asked for again each visit, as index.html is (Brad, 2026-11-21): app.yaml's nginx no_cache names
-// /copy/, so the site file kit nginx writes from it says so; against the live site, the header itself
+// what the kit writes into every build at the same names each deploy is asked for again each visit, as index.html is
+// (Brad, 2026-11-21; the kit's template since v0.3.212): the copy files, the page table, the app pad's list. The site
+// file kit nginx writes says so; against the live site, the headers themselves
 {
   const host = new URL(APP.site).host;
   const conf = readFileSync(new URL(`../deploy/${host}.nginx`, import.meta.url), "utf8");
-  ok(/location \/copy\/ \{ add_header Cache-Control "no-cache" always;/.test(conf), `deploy/${host}.nginx sends /copy/ no-cache`);
+  const lines = ["location /copy/", "location = /seo.json", "location = /fleet.json"];
+  ok(lines.every((l) => conf.includes(`${l} { add_header Cache-Control "no-cache" always;`)), `deploy/${host}.nginx sends /copy/, /seo.json and /fleet.json no-cache`);
   if (origin === APP.site.replace(/\/$/, "")) {
-    const cc = await fetch(`${origin}/copy/es.json`, { method: "HEAD" }).then((r) => r.headers.get("cache-control") ?? "none").catch(() => "nothing");
-    ok(cc === "no-cache", `the live /copy/es.json is sent Cache-Control: ${cc}`);
+    const got = await Promise.all(["/copy/es.json", "/seo.json", "/fleet.json"].map((u) => fetch(`${origin}${u}`, { method: "HEAD" }).then((r) => `${u} ${r.headers.get("cache-control") ?? "none"}`).catch(() => `${u} nothing`)));
+    ok(got.every((g) => g.endsWith(" no-cache")), `the live site sends them Cache-Control: ${got.join(", ")}`);
   }
 }
 // each page's data (kit v0.3.211, the sharing engine's chunk 5): /seo.json carries the reads the page table declares,

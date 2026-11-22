@@ -62,12 +62,16 @@ server {
     location = /sw.js { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
     # the mime table of this box has no webmanifest, so the type is named here (location level: a types block at server level would replace the whole table)
     location = /manifest.webmanifest { types { application/manifest+json webmanifest; } add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    # what the kit writes into every build at the same names each deploy (v0.3.212, the sharing engine's chunk 6): the
+    # page table and each page's data, the app pad's list, the copy files; asked for again each visit
+    location = /seo.json { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    location = /fleet.json { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    location /copy/ { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
     # any other page served as a file of its own (public/: a game, a guide) is asked for again each visit, as
     # index.html is, so a new build of it shows at once (v0.3.187; pixeldodge's game at /play/index.html)
     location ~ \.html$ { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
     # asked for again each visit, as index.html is (app.yaml nginx.no_cache)
     location /data/ { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
-    location /copy/ { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
     location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; try_files $uri =404; }
     location / { try_files $uri $uri/ /index.html; }
 }
