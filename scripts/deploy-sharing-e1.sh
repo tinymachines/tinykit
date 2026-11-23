@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The sharing engine's E1, TinyKit's deploy (the kit's docs/sharing-engine.md): TinyKit on the kit tag with the router
-# for vignette links (kit v0.3.216, lib/vignette.ts; Brad's go of 2026-11-22): at /vignette/<id> the shell asks the
+# for vignette links (kit v0.3.216, lib/vignette.ts, with v0.3.217's fix to the check's vignette step; Brad's go of
+# 2026-11-22): at /vignette/<id> the shell asks the
 # engine in kit-cdn which page the link stands for and opens it as shared, the address bar keeping the link's address.
 # kit check and kit live open every TinyKit page by a vignette link, the engine's answer played by the check. Until
 # kit-cdn's own part runs (on Brad's word) the engine has no vignettes, so a real link says it was never made here;
@@ -14,11 +15,11 @@
 # it is only read (kit nginx --diff --strict, which since v0.3.214 also fails on a location the template would lose).
 # It ends with the headers and kit live.
 # --dry-run stops before the first live change, having checked everything above it.
-#   scripts/deploy-sharing-e1.sh [--dry-run] [v0.3.216]
+#   scripts/deploy-sharing-e1.sh [--dry-run] [v0.3.217]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DRY=""; [[ "${1:-}" == --dry-run ]] && { DRY=1; shift; }
-TAG="${1:-v0.3.216}"
+TAG="${1:-v0.3.217}"
 HOST=tinykit.tinymachines.ai
 SITE="https://$HOST"
 ROOT="/var/www/$HOST"
@@ -32,7 +33,7 @@ die() { echo "deploy-sharing-e1: $*" >&2; back; exit 1; }
 step() { printf '\n== %s\n' "$*"; }
 # a header check can land during nginx's reload (mathematics' run, 2026-11-21): two more tries, two seconds apart
 curl() { command curl --retry 2 --retry-all-errors --retry-delay 2 "$@"; }
-[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "give the kit tag, e.g. v0.3.216"
+[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "give the kit tag, e.g. v0.3.217"
 
 step "the tree is clean"
 [[ -z "$(git status --porcelain)" ]] || { git status --short >&2; die "uncommitted changes here"; }
