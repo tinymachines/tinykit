@@ -291,7 +291,58 @@ ok(/^3[12] days/.test(await text("#wb-dial-out")), `the dial steps with the arro
 // 630. A link-preview crawler that follows the short link is shown the page's own name and blurb with that picture
 // (the large panel); a person is sent on to the page. And the page's own head names the app's large card, by its
 // whole address, so a pasted plain link opens large too.
-{
+// Kit v0.3.218 (the sharing engine's E2): Share sends one vignette's links on TinyKit's own domain, /vignette/<id> with
+// each channel's tag, and the engine is sent the page's address and the language and nothing else. The check answers
+// that one ask itself, in Chrome (a Fetch pattern of its own, as the kit's vignette step does, so nothing else on the
+// page is held), so no check makes a vignette on the live engine; its picture is the live card, which is only read.
+// The old short links must still work, so the check asks for Home's own (the same slugs every time: nothing is made)
+// and reads the copy link as a crawler and as a person. On a kit before v0.3.218 the panel's short link is checked as
+// it was.
+const KIT_VERSION = (JSON.parse(readFileSync("node_modules/@tinymachines/kit/package.json", "utf8")) as { version: string }).version;
+const atLeast = (v: string, w: string) => { const a = v.split(".").map(Number), b = w.split(".").map(Number); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i]! > b[i]!; return true; };
+/** a link preview of a short link: the large card, and a person sent on to the page */
+const previewOfShort = async (link: string) => {
+  const bot = await fetch(link, { headers: { "user-agent": "facebookexternalhit/1.1 Facebot Twitterbot/1.0" }, redirect: "manual" });
+  const html = await bot.text(), meta = (p: string) => html.match(new RegExp(`<meta (?:property|name)="${p}" content="([^"]*)"`))?.[1] ?? "";
+  const pic = meta("og:image") ? await fetch(meta("og:image")) : null, bytes = pic ? new Uint8Array(await pic.arrayBuffer()) : new Uint8Array();
+  // a PNG says its size in its first chunk: bytes 16 to 23
+  const dv = new DataView(bytes.buffer), size = bytes.length > 24 && bytes[1] === 0x50 ? `${dv.getUint32(16)} by ${dv.getUint32(20)}` : "not a PNG";
+  const person = await fetch(link, { headers: { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1" }, redirect: "manual" });
+  ok(bot.status === 200 && meta("twitter:card") === "summary_large_image" && meta("og:title") === APP.name && meta("og:description").length > 40 && meta("og:image") === `${link}.png` && size === "1200 by 630"
+     && person.status === 307 && person.headers.get("location") === `${APP.site}/`,
+     `a link preview of the short link ${link.replace("https://cdn.tinymachines.ai", "")} is a large card: "${meta("og:title")}", "${meta("og:description").slice(0, 50)}...", a picture ${size}; a person is sent on to ${person.headers.get("location")} (${person.status})`);
+};
+if (atLeast(KIT_VERSION, "0.3.218")) {
+  const ID = "kcshare01", TAGS: Record<string, string> = { link: "", copy: "/c", qr: "/q", native: "/n", messages: "/m", email: "/e", social: "/s" };
+  const card = `https://cdn.tinymachines.ai/api/v1/card?url=${encodeURIComponent(`${APP.site}/`)}`;
+  const sent: string[] = [];
+  const cdp = await page.createCDPSession();
+  cdp.on("Fetch.requestPaused", (e: { requestId: string; request: { url: string; method: string; postData?: string } }) => {
+    if (e.request.method === "OPTIONS") { void cdp.send("Fetch.fulfillRequest", { requestId: e.requestId, responseCode: 204, responseHeaders: [{ name: "access-control-allow-origin", value: origin }, { name: "access-control-allow-methods", value: "POST" }, { name: "access-control-allow-headers", value: "content-type" }] }).catch(() => {}); return; }
+    if (e.request.method !== "POST") { void cdp.send("Fetch.continueRequest", { requestId: e.requestId }).catch(() => {}); return; }
+    sent.push(e.request.postData ?? "");
+    const body = { id: ID, link: `${APP.site}/vignette/${ID}`, links: Object.fromEntries(Object.entries(TAGS).map(([c, t]) => [c, `${APP.site}/vignette/${ID}${t}`])), title: APP.name, blurb: "", app: APP.name, picture: card };
+    void cdp.send("Fetch.fulfillRequest", { requestId: e.requestId, responseCode: 201, responseHeaders: [{ name: "content-type", value: "application/json" }, { name: "access-control-allow-origin", value: origin }],
+      body: Buffer.from(JSON.stringify(body)).toString("base64") }).catch(() => {});
+  });
+  await cdp.send("Fetch.enable", { patterns: [{ urlPattern: "https://cdn.tinymachines.ai/api/v1/vignettes", requestStage: "Request" }] });
+  await page.goto(`${origin}/`, { waitUntil: "networkidle0" }); await sleep(300);
+  await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main button")].find((b) => b.classList.contains("share-open"))?.click());
+  await page.waitForFunction(() => { const d = document.querySelector<HTMLElement>("dialog.share-panel[open]"); return !!d && d.dataset.short !== "asking" && !!d.querySelector<HTMLImageElement>("img.share-card")?.src.startsWith("blob:"); }, { timeout: 10_000 }).catch(() => null);
+  const sh = await page.evaluate(async () => { const d = document.querySelector<HTMLElement>("dialog.share-panel[open]"), img = d?.querySelector<HTMLImageElement>("img.share-card"); await img?.decode().catch(() => null);
+    return { short: d?.dataset.short ?? "", vignette: d?.dataset.vignette ?? "", link: d?.querySelector<HTMLInputElement>(".share-url input")?.value ?? "", sms: decodeURIComponent(d?.querySelector<HTMLAnchorElement>('a[data-place="sms"]')?.href ?? ""), w: img?.naturalWidth ?? 0, h: img?.naturalHeight ?? 0 }; });
+  await page.keyboard.press("Escape"); await sleep(150);
+  await cdp.send("Fetch.disable").catch(() => {}); await cdp.detach().catch(() => {});
+  ok(sh.short === "yes" && sh.vignette === ID && sh.link === `${APP.site}/vignette/${ID}` && sh.sms.includes(`${APP.site}/vignette/${ID}/m`) && sh.w === 1200 && sh.h === 630,
+     `the share panel sends one vignette's links on TinyKit's own domain (${sh.link || "NONE"}, Messages ${sh.sms.includes(`/vignette/${ID}/m`) ? "/m" : "NOT TAGGED"}) and shows the page's card, ${sh.w} by ${sh.h}`);
+  ok(sent.length === 1 && sent[0] === JSON.stringify({ url: `${APP.site}/`, lang: "en" }), `Share sends the engine only the page's address and the language, once: ${sent.join(" | ") || "NOTHING"}`);
+  const r = await fetch("https://cdn.tinymachines.ai/api/v1/share", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url: `${APP.site}/`, lang: "en", channels: ["copy"] }) });
+  const copy = r.ok ? ((await r.json()) as { links?: { copy?: string } }).links?.copy ?? "" : "";
+  ok(/^https:\/\/cdn\.tinymachines\.ai\/s\/[a-z0-9]{6,8}$/.test(copy), `the old short links are still made for an app on an older kit (Home's copy link: ${copy || `NONE, ${r.status}`})`);
+  if (copy) await previewOfShort(copy);
+  const head = readFileSync("dist/index.html", "utf8"), og = head.match(/<meta property="og:image" content="([^"]*)"/)?.[1] ?? "";
+  ok(og === card && /og:image:width" content="1200"/.test(head) && /name="twitter:image"/.test(head), `the page's own head names the app's large card by its whole address: ${og || "NONE"}`);
+} else {
   await page.goto(`${origin}/`, { waitUntil: "networkidle0" }); await sleep(300);
   await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main button")].find((b) => b.classList.contains("share-open"))?.click());
   await page.waitForFunction(() => { const d = document.querySelector<HTMLElement>("dialog.share-panel[open]"); return !!d && d.dataset.short !== "asking" && !!d.querySelector<HTMLImageElement>("img.share-card")?.src.startsWith("blob:"); }, { timeout: 10_000 }).catch(() => null);
@@ -299,17 +350,7 @@ ok(/^3[12] days/.test(await text("#wb-dial-out")), `the dial steps with the arro
     return { short: d?.dataset.short ?? "", link: d?.querySelector<HTMLInputElement>(".share-url input")?.value ?? "", w: img?.naturalWidth ?? 0, h: img?.naturalHeight ?? 0 }; });
   await page.keyboard.press("Escape"); await sleep(150);
   ok(sh.short === "yes" && /^https:\/\/cdn\.tinymachines\.ai\/s\/[a-z0-9]{6,8}$/.test(sh.link) && sh.w === 1200 && sh.h === 630, `the share panel sends a short link (${sh.link || "NONE"}) and shows the page's card, ${sh.w} by ${sh.h}`);
-  if (sh.link.startsWith("https://cdn.tinymachines.ai/s/")) {
-    const bot = await fetch(sh.link, { headers: { "user-agent": "facebookexternalhit/1.1 Facebot Twitterbot/1.0" }, redirect: "manual" });
-    const html = await bot.text(), meta = (p: string) => html.match(new RegExp(`<meta (?:property|name)="${p}" content="([^"]*)"`))?.[1] ?? "";
-    const pic = meta("og:image") ? await fetch(meta("og:image")) : null, bytes = pic ? new Uint8Array(await pic.arrayBuffer()) : new Uint8Array();
-    // a PNG says its size in its first chunk: bytes 16 to 23
-    const dv = new DataView(bytes.buffer), size = bytes.length > 24 && bytes[1] === 0x50 ? `${dv.getUint32(16)} by ${dv.getUint32(20)}` : "not a PNG";
-    const person = await fetch(sh.link, { headers: { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1" }, redirect: "manual" });
-    ok(bot.status === 200 && meta("twitter:card") === "summary_large_image" && meta("og:title") === APP.name && meta("og:description").length > 40 && meta("og:image") === `${sh.link}.png` && size === "1200 by 630"
-       && person.status === 307 && person.headers.get("location") === `${APP.site}/`,
-       `a link preview of that short link is a large card: "${meta("og:title")}", "${meta("og:description").slice(0, 50)}...", a picture ${size}; a person is sent on to ${person.headers.get("location")} (${person.status})`);
-  }
+  if (sh.link.startsWith("https://cdn.tinymachines.ai/s/")) await previewOfShort(sh.link);
   const head = readFileSync("dist/index.html", "utf8"), og = head.match(/<meta property="og:image" content="([^"]*)"/)?.[1] ?? "";
   ok(og === `https://cdn.tinymachines.ai/api/v1/card?url=${encodeURIComponent(`${APP.site}/`)}` && /og:image:width" content="1200"/.test(head) && /name="twitter:image"/.test(head),
      `the page's own head names the app's large card by its whole address: ${og || "NONE"}`);
