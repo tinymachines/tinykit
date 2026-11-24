@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 # The sharing engine's E2, TinyKit's deploy (the kit's docs/sharing-engine.md): TinyKit on the kit tag with one-tap
-# Share by vignette and the template's /vignette/ rule (kit v0.3.218, Brad's go of 2026-11-23), its live NGINX file
+# Share by vignette and the template's /vignette/ rule (kit v0.3.218, Brad's go of 2026-11-23; v0.3.219, one tap on
+# Share copies the vignette's link, Brad's word of 2026-11-24), its live NGINX file
 # brought to that template. Run it after the kit's scripts/deploy-sharing-e2.sh --live has put the box's agent list in
 # (/etc/nginx/conf.d/kit-agents.conf) and turned kit-cdn's previews on: this file's new lines read $kit_agent, which
 # nginx -t refuses without the list. It stops at the first error.
 #
-#   scripts/deploy-sharing-e2.sh --dry-run [v0.3.218]   changes nothing; checks what it can, says whether the box's two
+#   scripts/deploy-sharing-e2.sh --dry-run [v0.3.219]   changes nothing; checks what it can, says whether the box's two
 #                                                       parts are in, and prints the live NGINX file's exact diff
-#   scripts/deploy-sharing-e2.sh [v0.3.218]             the real run, on Brad's word only
+#   scripts/deploy-sharing-e2.sh [v0.3.219]             the real run, on Brad's word only
 #
 # The real run, in order:
 #   1. the pin: kit pin <tag>, kit nginx (the repo's copy of the site file, from the new template), scripts/commit.sh on
 #      those files alone (kit check on that commit, the push only on ALL OK). Nothing live yet.
 #   2. the site: its folder copied to ~/.local/state/kit-deploys/<host>/<stamp>, then kit deploy (the build, the copy,
-#      the API restarted and healthy, the live sw.js against the build). Share now makes vignettes.
+#      the API restarted and healthy, the live sw.js against the build). Share now makes vignettes (one tap copies the link).
 #   3. NGINX: the live file copied to /etc/nginx/backups/, then kit setup --nginx (the template in, nginx -t, certbot
 #      puts the certificate back, the old file back by itself if nginx or certbot refuse; only then the reload), then
 #      kit nginx --diff --strict.
@@ -22,11 +23,11 @@
 #      a crawler and as a person, taken down, read as gone, its picture deleted), so none is left up.
 #   5. kit live.
 # A failure after step 2 or 3 puts back what changed by itself: the NGINX file (and a reload on it), and the site's
-# folder. The pin commit stays pushed; TinyKit's API keeps the new kitapi, whose code is v0.3.217's.
+# folder. The pin commit stays pushed; TinyKit's API keeps the new kitapi, whose code is v0.3.217's (v0.3.219 changes only its version).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DRY=""; [[ "${1:-}" == --dry-run ]] && { DRY=1; shift; }
-TAG="${1:-v0.3.218}"
+TAG="${1:-v0.3.219}"
 HOST=tinykit.tinymachines.ai
 SITE="https://$HOST"
 ROOT="/var/www/$HOST"
@@ -59,7 +60,7 @@ step() { printf '\n== %s\n' "$*"; }
 curl() { command curl --retry 2 --retry-all-errors --retry-delay 2 "$@"; }
 # a status and kit-cdn's mark (x-kit-engine) as "200 preview"; this box's curl (7.81) cannot print a header with -w
 answer() { command curl -s -o /dev/null -D - "$@" | tr -d '\r' | awk 'NR==1{c=$2} tolower($1)=="x-kit-engine:"{e=$2} END{print c, e}'; }
-[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "give the kit tag, e.g. v0.3.218"
+[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "give the kit tag, e.g. v0.3.219"
 
 step "the tree is clean"
 [[ -z "$(git status --porcelain)" ]] || { git status --short >&2; die "uncommitted changes here"; }

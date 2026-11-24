@@ -297,7 +297,8 @@ ok(/^3[12] days/.test(await text("#wb-dial-out")), `the dial steps with the arro
 // page is held), so no check makes a vignette on the live engine; its picture is the live card, which is only read.
 // The old short links must still work, so the check asks for Home's own (the same slugs every time: nothing is made)
 // and reads the copy link as a crawler and as a person. On a kit before v0.3.218 the panel's short link is checked as
-// it was.
+// it was. Kit v0.3.219 (E2, Brad: "it should be like magic"): one tap on Share copies the vignette's Copy link with no
+// panel in between, and More ways to share opens the panel on the same vignette, asking nothing more.
 const KIT_VERSION = (JSON.parse(readFileSync("node_modules/@tinymachines/kit/package.json", "utf8")) as { version: string }).version;
 const atLeast = (v: string, w: string) => { const a = v.split(".").map(Number), b = w.split(".").map(Number); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i]! > b[i]!; return true; };
 /** a link preview of a short link: the large card, and a person sent on to the page */
@@ -326,16 +327,28 @@ if (atLeast(KIT_VERSION, "0.3.218")) {
       body: Buffer.from(JSON.stringify(body)).toString("base64") }).catch(() => {});
   });
   await cdp.send("Fetch.enable", { patterns: [{ urlPattern: "https://cdn.tinymachines.ai/api/v1/vignettes", requestStage: "Request" }] });
+  const oneTap = atLeast(KIT_VERSION, "0.3.219");
   await page.goto(`${origin}/`, { waitUntil: "networkidle0" }); await sleep(300);
-  await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main button")].find((b) => b.classList.contains("share-open"))?.click());
-  await page.waitForFunction(() => { const d = document.querySelector<HTMLElement>("dialog.share-panel[open]"); return !!d && d.dataset.short !== "asking" && !!d.querySelector<HTMLImageElement>("img.share-card")?.src.startsWith("blob:"); }, { timeout: 10_000 }).catch(() => null);
+  if (oneTap) {
+    await ctx.overridePermissions(origin, ["clipboard-read", "clipboard-write", "clipboard-sanitized-write"]);
+    await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main button")].find((b) => b.classList.contains("share-open"))?.click());
+    await page.waitForFunction(() => !!document.querySelector("main .share-one-said")?.textContent, { timeout: 15_000 }).catch(() => null);
+    const tap = await page.evaluate(async () => ({ said: document.querySelector("main .share-one-said")?.textContent ?? "", more: document.querySelector("main .share-more-ways")?.textContent ?? "",
+      panel: !!document.querySelector("dialog.share-panel[open]"), board: await navigator.clipboard.readText().catch((e: Error) => `refused: ${e.message}`) }));
+    ok(tap.said === "Link copied" && tap.more === "More ways to share" && !tap.panel && tap.board === `${APP.site}/vignette/${ID}/c`,
+       `one tap on Share copies the vignette's Copy link (${tap.board}), says "${tap.said}", opens no panel, and offers "${tap.more || "NOTHING"}"`);
+    await page.evaluate(() => document.querySelector<HTMLElement>("main .share-more-ways")?.click());
+  } else {
+    await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main button")].find((b) => b.classList.contains("share-open"))?.click());
+  }
+  await page.waitForFunction(() => { const d = document.querySelector<HTMLElement>("dialog.share-panel[open]"); return !!d && d.dataset.short === "yes" && !!d.querySelector<HTMLImageElement>("img.share-card")?.src.startsWith("blob:"); }, { timeout: 10_000 }).catch(() => null);
   const sh = await page.evaluate(async () => { const d = document.querySelector<HTMLElement>("dialog.share-panel[open]"), img = d?.querySelector<HTMLImageElement>("img.share-card"); await img?.decode().catch(() => null);
     return { short: d?.dataset.short ?? "", vignette: d?.dataset.vignette ?? "", link: d?.querySelector<HTMLInputElement>(".share-url input")?.value ?? "", sms: decodeURIComponent(d?.querySelector<HTMLAnchorElement>('a[data-place="sms"]')?.href ?? ""), w: img?.naturalWidth ?? 0, h: img?.naturalHeight ?? 0 }; });
   await page.keyboard.press("Escape"); await sleep(150);
   await cdp.send("Fetch.disable").catch(() => {}); await cdp.detach().catch(() => {});
   ok(sh.short === "yes" && sh.vignette === ID && sh.link === `${APP.site}/vignette/${ID}` && sh.sms.includes(`${APP.site}/vignette/${ID}/m`) && sh.w === 1200 && sh.h === 630,
      `the share panel sends one vignette's links on TinyKit's own domain (${sh.link || "NONE"}, Messages ${sh.sms.includes(`/vignette/${ID}/m`) ? "/m" : "NOT TAGGED"}) and shows the page's card, ${sh.w} by ${sh.h}`);
-  ok(sent.length === 1 && sent[0] === JSON.stringify({ url: `${APP.site}/`, lang: "en" }), `Share sends the engine only the page's address and the language, once: ${sent.join(" | ") || "NOTHING"}`);
+  ok(sent.length === 1 && sent[0] === JSON.stringify({ url: `${APP.site}/`, lang: "en" }), `Share sends the engine only the page's address and the language, once${oneTap ? " (the tap; More ways to share asks nothing more)" : ""}: ${sent.join(" | ") || "NOTHING"}`);
   const r = await fetch("https://cdn.tinymachines.ai/api/v1/share", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url: `${APP.site}/`, lang: "en", channels: ["copy"] }) });
   const copy = r.ok ? ((await r.json()) as { links?: { copy?: string } }).links?.copy ?? "" : "";
   ok(/^https:\/\/cdn\.tinymachines\.ai\/s\/[a-z0-9]{6,8}$/.test(copy), `the old short links are still made for an app on an older kit (Home's copy link: ${copy || `NONE, ${r.status}`})`);
