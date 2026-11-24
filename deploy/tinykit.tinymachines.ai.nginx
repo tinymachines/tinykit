@@ -73,5 +73,25 @@ server {
     # asked for again each visit, as index.html is (app.yaml nginx.no_cache)
     location /data/ { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
     location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; try_files $uri =404; }
+    # a vignette link, /vignette/<id> (v0.3.218, the sharing engine's E2): a person gets the app, as at any page; a
+    # link-preview crawler on the box's agent list (/etc/nginx/conf.d/kit-agents.conf sets $kit_agent) gets the
+    # vignette's own card from kit-cdn at the same address, and the app as well if kit-cdn does not answer
+    location ^~ /vignette/ {
+        error_page 418 = @kit_preview;
+        recursive_error_pages on;   # so @kit_preview's own error page (kit-cdn away) is taken too
+        if ($kit_agent = preview) { return 418; }
+        try_files $uri $uri/ /index.html;
+    }
+    location @kit_preview {
+        proxy_pass              http://127.0.0.1:8135;
+        proxy_http_version      1.1;
+        proxy_set_header        Host $host;
+        proxy_set_header        X-Real-IP $remote_addr;
+        proxy_set_header        X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header        X-Forwarded-Proto $scheme;
+        proxy_read_timeout      10s;
+        error_page 502 504 = @kit_app;
+    }
+    location @kit_app { try_files $uri $uri/ /index.html; }
     location / { try_files $uri $uri/ /index.html; }
 }
