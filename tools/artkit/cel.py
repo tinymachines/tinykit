@@ -16,6 +16,9 @@ A character spec (cels/<name>.json) has one entry a rig. A rig is a cut (the sam
   eye     {id, parent, at, r}: drawn as geometry (a cream disc and an ink pupil), so `blink` can squash it.
   poses   [{from, id, frames: {name: {rotate, sx, sy}}}]: copies of a part turned and squashed about its pivot,
           one node a frame (the engine's mask cycles them).
+  copies  [{from, rename: {id: id}, shift: [dx, dy], parent, z}]: a part and the parts under it drawn a second
+          time, renamed and moved (canvas units): the far leg of a picture that shows only the near one. Every
+          part copied is in `rename`; `parent` and `z` place the copy's top part (no parent: on the root).
   width   canvas units the drawing is fitted across; `scale` at the top turns units into screen px.
 
 Everything else in the character file (links, cels, paths, states, masks, initial) is behaviour, kept in the spec or
@@ -130,6 +133,15 @@ def rig(spec_name, rname, r):
                   f'scale({t.get("sx", 1)} {t.get("sy", 1)}) translate({-px:.0f} {-py:.0f})')
             nodes[pose["id"].format(frame=frame)] = dict(body=f'<g transform="{tf}">{src["body"]}</g>', pivot=src["pivot"],
                                                          parent=src["parent"], z=src["z"] + t.get("dz", 0))
+
+    for cp in r.get("copies", []):
+        ren, (mx, my) = cp["rename"], cp.get("shift", [0, 0])
+        for old, new in ren.items():
+            src, top = nodes[old], old == cp["from"]
+            nodes[new] = dict(body=f'<g transform="translate({mx} {my})">{src["body"]}</g>',
+                              pivot=(src["pivot"][0] + mx, src["pivot"][1] + my),
+                              parent=cp.get("parent") if top else ren.get(src["parent"], src["parent"]),
+                              z=cp.get("z", src["z"]) if top else src["z"])
 
     def emit(nid):
         n = nodes[nid]
