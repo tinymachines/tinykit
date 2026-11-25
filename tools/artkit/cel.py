@@ -6,7 +6,13 @@ A character spec (cels/<name>.json) has one entry a rig. A rig is a cut (the sam
 
   parts   [{id, poly, pivot, parent, z}]: page px. Every pixel of the drawing goes to the first part whose polygon
           holds it (list order is priority; the last part, with no poly, takes the rest). Then each part grows
-          `underlap` px (default 3) under its neighbours, so a joint that turns never opens a gap.
+          `underlap` px (default 3) under its neighbours, so a joint that turns never opens a gap. A part with
+          `skip` takes its pixels and is not drawn (the head, where another layer draws it).
+  layers  {name: {erase, ...}}: copies of the page, for what one picture cannot show. A leg that turns shows what
+          is under it, and in one picture nothing is: so the body is cut from a copy where the leg is painted out.
+          A layer is the rig's cut with its own `erase` marks added and any knob changed (not page, rect, rotate or
+          flip: every copy is the same place). A part names its copy (`layer`); the parts of one copy share its
+          pixels as above, and what none of them takes is left out. All the copies are fitted to one canvas.
   eye     {id, parent, at, r}: drawn as geometry (a cream disc and an ink pupil), so `blink` can squash it.
   poses   [{from, id, frames: {name: {rotate, sx, sy}}}]: copies of a part turned and squashed about its pivot,
           one node a frame (the engine's mask cycles them).
@@ -44,22 +50,38 @@ def rig(spec_name, rname, r):
     c["name"] = f"cel-{spec_name}-{rname}"
     if c.get("rotate"):
         raise SystemExit("a rig cannot be rotated (its pivots are page px); turn it in the engine instead")
-    crop, paper, focus = K.stage_cut(c)
-    labels = K.stage_separate(c, crop, paper)
-    lab_, holes = K.stage_simplify(c, labels, focus)
-    H, W = lab_.shape
-    sil = lab_ > 0
-
-    # which part each pixel belongs to
-    owner = np.full((H, W), -1, np.int32)
     parts = r["parts"]
+
+    # the copies of the page the parts are cut from: the rig's own (None) and each named layer
+    cuts = {None: c}
+    for lname, over in r.get("layers", {}).items():
+        bad = [k for k in over if k in ("page", "rect", "rotate", "flip") or k not in (*K.DEFAULTS, "protos")]
+        if bad:
+            raise SystemExit(f"layer {lname} of rig {rname} cannot set {', '.join(bad)}")
+        cuts[lname] = {**c, **over, "erase": c["erase"] + over.get("erase", []), "name": f'{c["name"]}-{lname}'}
+    lost = [p["id"] for p in parts if p.get("layer") not in cuts]
+    if lost:
+        raise SystemExit(f"rig {rname}: {', '.join(lost)} name a layer the rig has not got")
+    maps = {}
+    for lname, cl in cuts.items():
+        if any(p.get("layer") == lname for p in parts):
+            crop, paper, focus = K.stage_cut(cl)
+            maps[lname] = K.stage_simplify(cl, K.stage_separate(cl, crop, paper), focus)    # (labels, holes)
+    H, W = next(iter(maps.values()))[0].shape
+    sil = np.zeros((H, W), bool)                # every copy's drawing together: what the canvas is fitted to
+    for lab_, _ in maps.values():
+        sil |= lab_ > 0
+
+    # which part each pixel of its copy belongs to
+    owner = {lname: np.full((H, W), -1, np.int32) for lname in maps}
     for i, p in enumerate(parts):
         m = np.zeros((H, W), np.uint8)
         if p.get("poly"):
             cv2.fillPoly(m, [np.array(page_to_lab(c, p["poly"], (H, W)), np.int32)], 1)
         else:
             m[:] = 1
-        owner[(owner < 0) & (m > 0) & sil] = i
+        own = owner[p.get("layer")]
+        own[(own < 0) & (m > 0) & (maps[p.get("layer")][0] > 0)] = i
 
     # the canvas: the whole drawing fitted across `width` units
     Wc = r.get("width", 600)
@@ -74,13 +96,16 @@ def rig(spec_name, rname, r):
     nodes = {}
     stats = {}
     for i, p in enumerate(parts):
-        own = owner == i
+        if p.get("skip"):
+            continue
+        cl, (lab_, holes) = cuts[p.get("layer")], maps[p.get("layer")]
+        own = owner[p.get("layer")] == i
         u = p.get("underlap", UNDERLAP)
         k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * u * K.UP + 1,) * 2)
-        grown = (cv2.dilate(own.astype(np.uint8), k) > 0) & sil
+        grown = (cv2.dilate(own.astype(np.uint8), k) > 0) & (lab_ > 0)
         lab_p = np.where(grown, lab_, 0)
-        layers = K.stage_trace(c, lab_p, holes & grown)
-        fitted, st = K.fit_layers(c, layers, s, dx, dy)
+        traced = K.stage_trace(cl, lab_p, holes & grown)
+        fitted, st = K.fit_layers(cl, traced, s, dx, dy)
         for kk, v in st.items():
             stats[kk] = stats.get(kk, 0) + v
         body = "".join(f'<path fill="{K.PAL["colors"][name]["day"]}" fill-rule="evenodd" d="{write.path(cs)}"/>'
