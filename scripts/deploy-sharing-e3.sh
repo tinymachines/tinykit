@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The sharing engine's E3, TinyKit's deploy (the kit's docs/sharing-engine.md): TinyKit as the first app whose share
 # pictures are drawn from its own card template (sharing/card.svg; home's agent section is sharing/home.html), whose
-# pages declare their words for the agent page (src/words.ts), and whose live NGINX file gains the
+# pages' words for the agent page are the ones kit check sees them show (kit v0.3.222), and whose live NGINX file gains the
 # template's search rule, so a search or AI crawler at one of its pages gets the agent page from kit-cdn. The pin to
 # the kit tag and those files are already one checked, pushed commit (kit check ALL OK on it). Run it after the kit's
 # scripts/deploy-sharing-e3.sh --live has started kit-render and turned kit-cdn's templates and agent pages on. It
@@ -27,7 +27,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DRY=""; [[ "${1:-}" == --dry-run ]] && { DRY=1; shift; }
-TAG="${1:-v0.3.220}"
+TAG="${1:-v0.3.222}"
 HOST=tinykit.tinymachines.ai
 SITE="https://$HOST"
 ROOT="/var/www/$HOST"
@@ -164,17 +164,19 @@ for lg in en es; do
 import json, re, sys, urllib.request
 html, site, lang = open(sys.argv[1]).read(), sys.argv[2], sys.argv[3]
 seo = json.load(urllib.request.urlopen(f"{site}/seo.json"))
-page = next(p for p in seo["pages"] if p["path"] == "/zoo")
+# since kit v0.3.222 the words are the ones kit check saw the page show, published as /words.json in their order
+keys = json.load(urllib.request.urlopen(site + seo["words"]))["pages"]["/zoo"]
 words = {}
 for lg in ["en"] + ([lang] if lang != "en" else []):
     words.update(json.load(urllib.request.urlopen(site + seo["copy"][lg]))["words"])
-want = [v for k, v in words.items() if any(k.startswith(p) for p in page["words"]) and isinstance(v, str) and v.strip() and not re.search(r"\{[a-zA-Z_]\w*\}", v)]
+want = [words[k] for k in keys if isinstance(words.get(k), str) and words[k].strip() and not re.search(r"\{[a-zA-Z_]\w*\}", words[k])]
+assert len(want) > 100, len(want)
 from html import unescape
 main = re.search(r"<main>(.*)</main>", html, re.S)[1]
 got = [unescape(x) for x in re.findall(r"<(?:h2|p)>(?:<small>)?(.*?)(?:</small>)?</(?:h2|p)>", main)]
 assert got[:len(want)] == want, (len(got), len(want), got[:3], want[:3])
 assert f'<html lang="{lang}">' in html and "<script" not in html
-print(f"  /zoo ({lang}): {len(want)} words, the copy files' in order; no script")
+print(f"  /zoo ({lang}): {len(want)} words, the ones kit check saw it show, from the copy files in its order; no script")
 PY
 done
 
