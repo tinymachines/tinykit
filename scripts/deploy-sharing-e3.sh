@@ -92,8 +92,9 @@ fi
 
 if [[ -n "$DRY" ]]; then
   step "what the live site will change: the build's /sharing/ and copy files against what is served now"
+  # the status and the type: today a missing file is answered by the app's shell (200 text/html), which is not the file
   for f in sharing/*; do
-    S=$(command curl -s -o /dev/null -w '%{http_code}' "$SITE/$f"); echo "  /$f: now $S, after the deploy 200"
+    S=$(command curl -s -o /dev/null -w '%{http_code} %{content_type}' "$SITE/$f"); echo "  /$f: now $S; after the deploy 200 with its own type"
   done
   step "what a search crawler gets now at a page (the app's shell, until this deploy)"
   S=$(answer -A "$SEARCH_UA" "$SITE/zoo"); echo "  $SITE/zoo as Googlebot: '$S' (after: '200 agent')"
@@ -135,7 +136,7 @@ echo "copied to $BACKUPS/$STAMP"
 ARMED=1
 trap 'echo "deploy-sharing-e3: stopped" >&2; put_back' ERR
 bun run deploy
-S=$(command curl -s -o /dev/null -w '%{http_code}' "$SITE/sharing/card.svg"); [[ "$S" == 200 ]] || die "/sharing/card.svg answered $S after the deploy"
+S=$(command curl -s -o /dev/null -w '%{http_code} %{content_type}' "$SITE/sharing/card.svg"); [[ "$S" == "200 image/svg+xml" ]] || die "/sharing/card.svg answered '$S' after the deploy, not the file"
 
 step "2. NGINX: the live file copied, kit setup --nginx (nginx -t, certbot, the old file back on a refusal, the reload), then --strict"
 NGX="/etc/nginx/backups/$HOST.nginx.pre-sharing-e3-$STAMP"
