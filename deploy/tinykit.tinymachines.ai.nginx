@@ -67,6 +67,8 @@ server {
     location = /seo.json { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
     location = /fleet.json { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
     location /copy/ { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
+    # the app's card templates and agent sections (v0.3.220, the sharing engine's E3), which kit-cdn fills
+    location /sharing/ { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
     # any other page served as a file of its own (public/: a game, a guide) is asked for again each visit, as
     # index.html is, so a new build of it shows at once (v0.3.187; pixeldodge's game at /play/index.html)
     location ~ \.html$ { add_header Cache-Control "no-cache" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; }
@@ -75,11 +77,23 @@ server {
     location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable" always; add_header X-Content-Type-Options nosniff always; add_header Referrer-Policy strict-origin-when-cross-origin always; try_files $uri =404; }
     # a vignette link, /vignette/<id> (v0.3.218, the sharing engine's E2): a person gets the app, as at any page; a
     # link-preview crawler on the box's agent list (/etc/nginx/conf.d/kit-agents.conf sets $kit_agent) gets the
-    # vignette's own card from kit-cdn at the same address, and the app as well if kit-cdn does not answer
+    # vignette's own card from kit-cdn at the same address, and the app as well if kit-cdn does not answer; a search
+    # crawler gets the vignette's agent page (v0.3.220, E3)
     location ^~ /vignette/ {
         error_page 418 = @kit_preview;
+        error_page 419 = @kit_search;
         recursive_error_pages on;   # so @kit_preview's own error page (kit-cdn away) is taken too
         if ($kit_agent = preview) { return 418; }
+        if ($kit_agent = search) { return 419; }
+        try_files $uri $uri/ /index.html;
+    }
+    # the pages of the table a search engine may list (v0.3.220, the sharing engine's E3): a search or AI crawler on
+    # the box's agent list gets the page's agent page from kit-cdn (its words from the copy files, its default data,
+    # its links), at the same address; a person, and any other agent, gets the app
+    location ~ "^/(?:app|developers|look|mesh|scan|screens|sensors|start|theme|zoo|zoo/buttons|zoo/melt|zoo/widgets)?$" {
+        error_page 419 = @kit_search;
+        recursive_error_pages on;
+        if ($kit_agent = search) { return 419; }
         try_files $uri $uri/ /index.html;
     }
     location @kit_preview {
@@ -91,6 +105,20 @@ server {
         proxy_set_header        X-Forwarded-Proto $scheme;
         proxy_read_timeout      10s;
         error_page 502 504 = @kit_app;
+    }
+    # the agent page (E3), asked of kit-cdn as /_kit/agent<address>: kit-cdn answers 404 for an address it has no
+    # page for, or with its agent pages off (KC_AGENT_PAGES), and the crawler then gets the app, as when it is away
+    location @kit_search {
+        rewrite ^ /_kit/agent$uri break;
+        proxy_pass              http://127.0.0.1:8135;
+        proxy_http_version      1.1;
+        proxy_set_header        Host $host;
+        proxy_set_header        X-Real-IP $remote_addr;
+        proxy_set_header        X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header        X-Forwarded-Proto $scheme;
+        proxy_read_timeout      10s;
+        proxy_intercept_errors  on;
+        error_page 404 502 504 = @kit_app;
     }
     location @kit_app { try_files $uri $uri/ /index.html; }
     location / { try_files $uri $uri/ /index.html; }

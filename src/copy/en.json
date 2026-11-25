@@ -222,5 +222,6 @@
   },
   "notHere": {
     "zoo": "The widget zoo"
-  }
+  },
+  "card": { "tagline": "Every piece of the kit, working.", "kit": "The kit's tag today:", "apps": "The first app on the kit:" }
 }

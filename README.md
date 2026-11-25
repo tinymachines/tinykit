@@ -109,6 +109,10 @@ src/app.config.ts     who the app is: pages, Menu doors, shortcuts (plain data; 
 src/App.tsx           the router between the kit's header and footer
 src/pages/            Home, Zoo, Widgets, Start, NotHere (the kit's own pages are imported from the kit)
 src/activity.ts       reads public/data/activity.json and apps.json
+src/words.ts          each page's words for its agent page, the copy keys it shows (the kit's sharing engine, E3);
+                      `KIT_WORDS=1 bun run check` writes what each page shows to out/words.json to make it from
+sharing/              the share card's template (card.svg) and Home's agent section (home.html), which the build
+                      publishes at /sharing/ and kit-cdn fills from TinyKit's own words, pages and theme
 apps/                 one manifest per app on the kit (scripts/apps.ts keeps them), and a link to each app's repo;
                       an app's own app.yaml wins over its file here
 api/                  TinyKit's own API: app.py (kitapi's create_app), test_app.py; uv
