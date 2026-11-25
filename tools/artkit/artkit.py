@@ -6,6 +6,12 @@
     uv run artkit.py cel oriole           # a Cel Engine character from cels/oriole.json (cel.py)
     uv run artkit.py install AMY_IO       # copy out/svg into amy-io/public/art and mark src/art.json
 
+Somebody else's pictures, with nothing changed here: --palette FILE (their colours; the file's folder is their
+project, with cuts/, cels/ and what is written beside it), --pages DIR (where their pages are, whatever the palette
+says) and --out DIR (write out/ and prints/ there instead), before or after the command:
+
+    uv run artkit.py --palette ~/island/palette.json cel iguana
+
 One cut a picture, cuts/<name>.json (the name is the picture's in amy-io's src/art.json). The stages, each a
 function below, each writing a preview into out/preview/<name>/ so a bad result can be traced to its stage:
 
@@ -32,7 +38,9 @@ import fit
 import write
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE                  # the project: where the palette is, and what its `pages` and `art` are relative to
 CUTS = HERE / "cuts"
+CELS = HERE / "cels"
 OUT = HERE / "out"
 PRINTS = HERE / "prints"     # the SVGs as they ship (out/ is scratch, ignored)
 PAL = json.loads((HERE / "palette.json").read_text())
@@ -62,6 +70,24 @@ DEFAULTS = {
 
 
 # ---------------------------------------------------------------- helpers
+def use(palette=None, pages=None, out=None):
+    """Work on somebody else's pictures (--palette, --pages, --out). A palette brings its folder with it: cuts/ and
+    cels/ are read there, its `pages` and `art` are relative to it, and out/ and prints/ are written there unless
+    `out` names another folder."""
+    global PAL, ROOT, CUTS, CELS, OUT, PRINTS
+    if palette:
+        f = Path(palette).expanduser().resolve()
+        if not f.exists():
+            raise SystemExit(f"no palette at {f}")
+        PAL, ROOT = json.loads(f.read_text()), f.parent
+        CUTS, CELS, OUT, PRINTS = ROOT / "cuts", ROOT / "cels", ROOT / "out", ROOT / "prints"
+    if pages:
+        PAL["pages"] = str(Path(pages).expanduser().resolve())
+    if out:
+        d = Path(out).expanduser().resolve()
+        OUT, PRINTS = d / "out", d / "prints"
+
+
 def hex2rgb(h):
     h = h.lstrip("#")
     return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
@@ -74,7 +100,7 @@ def lab(rgb):
 
 def art_list():
     p = Path(PAL["art"]).expanduser()
-    p = p if p.is_absolute() else (HERE / p).resolve()
+    p = p if p.is_absolute() else (ROOT / p).resolve()
     return json.loads(p.read_text()) if p.exists() else {}
 
 
@@ -92,7 +118,7 @@ def load_cut(name):
 def page_path(page):
     src = Path(PAL["pages"]).expanduser()
     if not src.is_absolute():
-        src = (HERE / src).resolve()
+        src = (ROOT / src).resolve()
     hits = sorted(src.glob(f"{page}-*.jpg"))
     if not hits:
         raise SystemExit(f"no board page {page} in {src}")
@@ -480,6 +506,7 @@ def grid(page, x, y, w, h, step=20):
         cv2.line(sub, (0, (gy - y) * 2), (w * 2, (gy - y) * 2), (255, 0, 255) if major else (230, 170, 230), 1)
         cv2.putText(sub, str(gy), (2, (gy - y) * 2 - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.33, (200, 0, 200), 1)
     out = OUT / f"grid-{page}-{x}-{y}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)      # cv2.imwrite writes nothing, and says nothing, with no folder
     cv2.imwrite(str(out), sub)
     print(out)
 
@@ -520,7 +547,7 @@ def sheet():
 <div class="row">{fig(cut, "1 the cut")}{fig(flat, "3 flat colours")}{fig(f"prints/{name}.svg", f"day, {info['bytes']:,} B", "day")}{fig(f"prints/{name}-night.svg", f"night, {info['night_bytes']:,} B", "night")}</div>
 <p class="meta">{info["size"][0]}&times;{info["size"][1]} &middot; {", ".join(info["colors"])} &middot; IoU {info.get("iou", "-")} &middot; {info["segments"]} &middot; {info["source"]}</p></section>''')
     cels = []
-    for f in sorted((HERE / "cels").glob("*.json")):
+    for f in sorted(CELS.glob("*.json")):
         name = f.stem
         figs = []
         for p in sorted((OUT / "preview").glob(f"cel-{name}-*")):
@@ -581,9 +608,18 @@ def install(amy):
 
 def main():
     args = sys.argv[1:]
+    opts = {}
+    for flag in ("--palette", "--pages", "--out"):      # anywhere on the line, each with its value
+        if flag in args:
+            i = args.index(flag)
+            if i + 1 >= len(args):
+                raise SystemExit(f"{flag} needs a value")
+            opts[flag[2:]] = args[i + 1]
+            del args[i:i + 2]
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
         return
+    use(**opts)
     cmd, rest = args[0], args[1:]
     if cmd == "build":
         names = rest or sorted(f.stem for f in CUTS.glob("*.json"))
@@ -592,7 +628,7 @@ def main():
             raise SystemExit(f"{len(bad)} over the {BUDGET} B budget")
     elif cmd == "cel":
         import cel
-        for n in rest or sorted(f.stem for f in (HERE / "cels").glob("*.json")):
+        for n in rest or sorted(f.stem for f in CELS.glob("*.json")):
             print(n)
             cel.pack(n)
     elif cmd == "grid":
@@ -606,4 +642,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # run as a script this file is `__main__`, and cel.py's `import artkit` would load a second copy with its own
+    # palette and folders; so the one named `artkit` does the work, and the options reach everything
+    import artkit
+    artkit.main()

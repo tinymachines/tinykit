@@ -16,15 +16,12 @@ Everything else in the character file (links, cels, paths, states, masks, initia
 read from `behaviour` (another .cel.json), and copied through untouched.
 """
 import json
-from pathlib import Path
-
 import cv2
 import numpy as np
 
 import artkit as K
 import write
 
-HERE = Path(__file__).resolve().parent
 UNDERLAP = 3      # page px
 
 
@@ -124,10 +121,10 @@ def rig(spec_name, rname, r):
 
 
 def pack(name):
-    spec = json.loads((HERE / "cels" / f"{name}.json").read_text())
+    spec = json.loads((K.CELS / f"{name}.json").read_text())
     beh = {}
     if spec.get("behaviour"):
-        beh = json.loads((HERE / spec["behaviour"]).read_text())
+        beh = json.loads((K.ROOT / spec["behaviour"]).read_text())
     out = {k: beh[k] for k in ("name", "version", "author", "scale", "radius", "facing", "edgeWidth", "links", "cels",
                                 "paths", "states", "masks", "initial") if k in beh}
     out.update({k: v for k, v in spec.items() if k not in ("rigs", "behaviour", "out", "preview")})
@@ -139,7 +136,8 @@ def pack(name):
         out["rigs"][rname] = got
         sizes[rname] = size
         print(f"  rig {rname:7s} {size[0]}x{size[1]} units, {len(got['svg']):6d} chars, {stats}")
-    dest = (HERE / spec.get("out", f"prints/{name}.cel.json")).resolve()
+    # `out` in a spec is beside the spec's project, or under --out's folder when one was given
+    dest = (K.PRINTS.parent / spec.get("out", f"prints/{name}.cel.json")).resolve()
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     print(f"wrote {dest} ({dest.stat().st_size:,} B)")
