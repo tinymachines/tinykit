@@ -22,6 +22,28 @@ uv run artkit.py install ~/projects/amy-io  # copy into public/art/, mark src/ar
 
 The board pages and `src/art.json` are read from an amy-io checkout beside this one (`palette.json`: `pages`, `art`).
 
+### Somebody else's pictures
+
+Nothing here has to change for another project to use it. A project is a folder with its own `palette.json`
+(its colours as drawn and as printed, where its pages are, and `pageScale` if its pages are large), its `cuts/`
+and its `cels/`; what is built goes in `out/` and `prints/` beside them.
+
+```bash
+uv run artkit.py --palette ~/island/palette.json cel iguana    # reads ~/island/cels/iguana.json
+uv run artkit.py --palette ~/island/palette.json --pages ~/pictures --out /tmp/try build iguana
+```
+
+| Option | Meaning |
+|---|---|
+| `--palette FILE` | That file's colours. Its folder is the project: `cuts/`, `cels/`, `out/` and `prints/` are beside it, and its `pages` and `art` are relative to it |
+| `--pages DIR` | Where the pages are, whatever the palette says |
+| `--out DIR` | Write `out/` and `prints/` under `DIR` (and a character's file, when its `out` is relative) |
+
+A page is `NN-name.jpg` or `NN-name.png`, or any file by its own name. A PNG with alpha (a generated picture, cut
+out already) is laid on the palette's ground, which is then the paper exactly. `pageScale` in the palette shrinks
+every page before anything else (0.5 for a 1216 px picture): the knobs are in px of a drawing a few hundred px
+wide, and a cut's numbers are px of the page as shrunk. `sheet` and `install` are amy-io's and stay as they are.
+
 ## The stages
 
 Each writes a preview into `out/preview/<name>/` (and `review.png`, the stages side by side), so a bad result can be
@@ -80,6 +102,13 @@ first part whose polygon holds it (the last part, with no polygon, takes the res
 reach further (10 to 16), since the wing lifts off them. An `eye` is drawn as geometry so `blink` can squash it,
 and `poses` makes copies of a part turned about its pivot, one node a frame, for the engine's mask cycle (the three
 wing beats). Pivots and the feet line go through the same transform as the paths, and `flip` mirrors them all.
+
+A leg that turns shows what is under it, and in one picture nothing is. `layers` are named copies of the rig's
+cut, each with its own `erase` marks added (the legs painted out and the belly line drawn through, for the body),
+and a part names the copy it is cut from (`layer`). The parts of a copy share its pixels in list order, what none
+of them takes is left out, and a part with `skip` takes its pixels and is not drawn. Every copy is fitted to one
+canvas, so the layers come out as one rig. `copies` draws a part and the parts under it a second time, renamed and
+moved: the far leg of a picture that shows only the near one.
 
 Behaviour (links, cels, paths, states, masks, initial) is data the spec carries or reads from `behaviour`, and is
 copied through as it is. The oriole's ground rig is Amy on the pen (page 07), its flight rig the small flying bird
