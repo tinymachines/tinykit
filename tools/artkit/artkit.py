@@ -119,10 +119,35 @@ def page_path(page):
     src = Path(PAL["pages"]).expanduser()
     if not src.is_absolute():
         src = (ROOT / src).resolve()
-    hits = sorted(src.glob(f"{page}-*.jpg"))
+    hits = sorted(src.glob(f"{page}-*.jpg")) or sorted(src.glob(f"{page}-*.png"))
+    if not hits and (src / page).is_file():             # or the file by its own name
+        hits = [src / page]
     if not hits:
         raise SystemExit(f"no board page {page} in {src}")
     return hits[0]
+
+
+def read_page(page):
+    """A page as RGB, and its paper when the page says what that is. A PNG with alpha (a generated picture, cut out
+    already) is laid on the palette's ground, so the ground is the paper exactly and nothing has to be guessed from
+    the page's edges. `pageScale` in the palette shrinks every page first: the knobs (`detail`, `speck`, a part's
+    `underlap`) are in px of a drawing a few hundred px wide, and every number in a cut is in px of the page as
+    shrunk."""
+    f = page_path(page)
+    img = cv2.imread(str(f), cv2.IMREAD_UNCHANGED if f.suffix.lower() == ".png" else cv2.IMREAD_COLOR)
+    if img.dtype != np.uint8:
+        img = (img / 257).astype(np.uint8)
+    paper = None
+    if img.ndim == 2:
+        img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
+    elif img.shape[2] == 4:
+        paper = hex2rgb(PAL["ground"]["day"])
+        a = img[..., 3:].astype(np.float32) / 255
+        img = (img[..., :3] * a + paper[::-1] * (1 - a)).round().astype(np.uint8)
+    k = PAL.get("pageScale", 1)
+    if k != 1:
+        img = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    return cv2.cvtColor(img, cv2.COLOR_BGR2RGB), paper
 
 
 def deliver_size(c):
@@ -140,9 +165,10 @@ def save(img, name, stage):
 # ---------------------------------------------------------------- 1 cut
 def stage_cut(c):
     """The crop, with the erase marks painted in, and the focus as a mask that turns and flips with it."""
-    page = cv2.cvtColor(cv2.imread(str(page_path(c["page"]))), cv2.COLOR_BGR2RGB)
-    paper = np.median(np.concatenate([page[:12].reshape(-1, 3), page[-12:].reshape(-1, 3),
-                                      page[:, :12].reshape(-1, 3), page[:, -12:].reshape(-1, 3)]), 0)
+    page, paper = read_page(c["page"])
+    if paper is None:
+        paper = np.median(np.concatenate([page[:12].reshape(-1, 3), page[-12:].reshape(-1, 3),
+                                          page[:, :12].reshape(-1, 3), page[:, -12:].reshape(-1, 3)]), 0)
     page = page.copy()
     for e in c["erase"]:
         paint(page, e, paper, c)
@@ -492,7 +518,7 @@ def review(name):
 
 def grid(page, x, y, w, h, step=20):
     """out/grid-<page>-<x>-<y>.png: a region of a board page, doubled, with page coordinates every `step` px."""
-    img = cv2.imread(str(page_path(page)))
+    img = cv2.cvtColor(read_page(page)[0], cv2.COLOR_RGB2BGR)
     H, W = img.shape[:2]
     x, y = max(0, x), max(0, y)
     w, h = min(w, W - x), min(h, H - y)
