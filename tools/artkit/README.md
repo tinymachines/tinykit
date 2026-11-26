@@ -42,7 +42,9 @@ uv run artkit.py --palette ~/island/palette.json --pages ~/pictures --out /tmp/t
 A page is `NN-name.jpg` or `NN-name.png`, or any file by its own name. A PNG with alpha (a generated picture, cut
 out already) is laid on the palette's ground, which is then the paper exactly. `pageScale` in the palette shrinks
 every page before anything else (0.5 for a 1216 px picture): the knobs are in px of a drawing a few hundred px
-wide, and a cut's numbers are px of the page as shrunk. `sheet` and `install` are amy-io's and stay as they are.
+wide, and a cut's numbers are px of the page as shrunk. A palette needs no colour called `cream`: the paper's
+colour (previews, the day render, a rig's eye) is its ground when it has none (`test_palette.py`:
+`uv run --with pytest pytest -q test_palette.py`). `sheet` and `install` are amy-io's and stay as they are.
 
 ## The stages
 

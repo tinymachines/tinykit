@@ -88,6 +88,12 @@ def use(palette=None, pages=None, out=None):
         OUT, PRINTS = d / "out", d / "prints"
 
 
+def paper_day():
+    """The paper's colour by day: the palette's `cream` when it has one (amy-io's), else its ground. A palette need
+    not have a colour called cream (sprites' lamp, 2026-11-25: its first build stopped on KeyError 'cream')."""
+    return PAL["colors"].get("cream", PAL["ground"])["day"]
+
+
 def hex2rgb(h):
     h = h.lstrip("#")
     return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
@@ -311,7 +317,7 @@ def stage_simplify(c, labels, focus):
                                          ("left", lab_[:, :UP * 2]), ("right", lab_[:, -UP * 2:])) if (v > 0).mean() > 0.02]
     # preview
     rgb = np.zeros((H, W, 3), np.uint8)
-    rgb[:] = hex2rgb(PAL["colors"]["cream"]["day"])
+    rgb[:] = hex2rgb(paper_day())
     for i, nm in enumerate(c["colors"], 1):
         rgb[lab_ == i] = hex2rgb(PAL["colors"][nm]["day"])
     if c["holes"] != "clear":
@@ -473,7 +479,7 @@ def build(name):
     (PRINTS).mkdir(parents=True, exist_ok=True)
     (PRINTS / f"{name}.svg").write_text(day)
     (PRINTS / f"{name}-night.svg").write_text(night)
-    d_img = render(day, W, PAL["colors"]["cream"]["day"])
+    d_img = render(day, W, paper_day())
     n_img = render(night, W, PAL["ground"]["night"])
     save(d_img, name, "6-day")
     save(n_img, name, "6-night")

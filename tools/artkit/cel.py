@@ -13,7 +13,7 @@ A character spec (cels/<name>.json) has one entry a rig. A rig is a cut (the sam
           A layer is the rig's cut with its own `erase` marks added and any knob changed (not page, rect, rotate or
           flip: every copy is the same place). A part names its copy (`layer`); the parts of one copy share its
           pixels as above, and what none of them takes is left out. All the copies are fitted to one canvas.
-  eye     {id, parent, at, r}: drawn as geometry (a cream disc and an ink pupil), so `blink` can squash it.
+  eye     {id, parent, at, r}: drawn as geometry (a disc the paper's colour and an ink pupil), so `blink` can squash it.
   poses   [{from, id, frames: {name: {rotate, sx, sy}}}]: copies of a part turned and squashed about its pivot,
           one node a frame (the engine's mask cycles them).
   copies  [{from, rename: {id: id}, shift: [dx, dy], parent, z}]: a part and the parts under it drawn a second
@@ -121,7 +121,7 @@ def rig(spec_name, rname, r):
         cx, cy = to_canvas(page_to_lab(c, [e["at"]], (H, W))[0])
         rr = e["r"] * K.UP * s
         ink = K.PAL["colors"]["ink"]["day"]
-        nodes[e["id"]] = dict(body=f'<circle cx="{round(cx)}" cy="{round(cy)}" r="{round(rr)}" fill="{K.PAL["colors"]["cream"]["day"]}"/>'
+        nodes[e["id"]] = dict(body=f'<circle cx="{round(cx)}" cy="{round(cy)}" r="{round(rr)}" fill="{K.paper_day()}"/>'
                                    f'<circle cx="{round(cx + rr * 0.15)}" cy="{round(cy)}" r="{max(1, round(rr * 0.5))}" fill="{ink}"/>',
                               pivot=(cx, cy), parent=e.get("parent"), z=e.get("z", 99))
 
