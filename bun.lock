@@ -5,11 +5,12 @@
     "": {
       "name": "tinykit",
       "dependencies": {
-        "@tinymachines/kit": "git+ssh://git@github.com/tinymachines/kit.git#v0.3.226",
+        "@tinymachines/kit": "git+ssh://git@github.com/tinymachines/kit.git#v0.3.251",
         "maplibre-gl": "6.16.0",
         "marked": "^18.1.1",
         "react": "^19.1.0",
         "react-dom": "^19.1.0",
+        "temml": "0.14.0",
         "zustand": "^5.0.0",
       },
       "devDependencies": {
@@ -431,7 +432,7 @@
 
     "@tailwindcss/postcss": ["@tailwindcss/postcss@4.3.3", "", { "dependencies": { "@alloc/quick-lru": "^5.2.0", "@tailwindcss/node": "4.3.3", "@tailwindcss/oxide": "4.3.3", "postcss": "^8.5.16", "tailwindcss": "4.3.3" } }, "sha512-JTSZZGQi1AyKirbLN3azmjVzef92tcX7h+iSqPdaeStyFpGpDlKvvpxeOE8njhbUanbRwr3z8DyzhICWnMtQeg=="],
 
-    "@tinymachines/kit": ["@tinymachines/kit@git+ssh://git@github.com/tinymachines/kit.git#cfe581c282686b1ca55659941139fe90729eb580", { "peerDependencies": { "maplibre-gl": "^6.4.0", "marked": "^18.1.1", "react": "^19.1.0", "react-dom": "^19.1.0", "zustand": "^5.0.0" }, "optionalPeers": ["maplibre-gl", "marked"], "bin": { "kit": "./bin/kit.ts" } }, "cfe581c282686b1ca55659941139fe90729eb580"],
+    "@tinymachines/kit": ["@tinymachines/kit@git+ssh://git@github.com/tinymachines/kit.git#975cec16b41ed18fe6751e37b0aca555e56a951c", { "peerDependencies": { "maplibre-gl": "^6.4.0", "marked": "^18.1.1", "react": "^19.1.0", "react-dom": "^19.1.0", "temml": "^0.14.0", "zustand": "^5.0.0" }, "optionalPeers": ["maplibre-gl", "marked", "temml"], "bin": { "kit": "./bin/kit.ts" } }, "975cec16b41ed18fe6751e37b0aca555e56a951c"],
 
     "@trickfilm400/rollup-plugin-off-main-thread": ["@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1", "", { "dependencies": { "ejs": "^3.1.10", "json5": "^2.2.3", "magic-string": "^0.30.21", "string.prototype.matchall": "^4.0.12" } }, "sha512-/67zpWDBLV+oYAEL682s1ktXL0HgqX76f6gaVGkGnVZlBbm1zd0v4Bz8MFF2GGhoX9rvfq3KSQHubFHwa6w6/Q=="],
 
@@ -1028,6 +1029,8 @@
     "tailwindcss": ["tailwindcss@4.3.3", "", {}, "sha512-gOhV3P7ufE62QDGg1zVaTgCR+EtPv92k2nIhVcVKcLmxT1sUBsQGhnZj175j+MqRt4zLF7ic+sCYjfhxMxj7YQ=="],
 
     "tapable": ["tapable@2.3.3", "", {}, "sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A=="],
+
+    "temml": ["temml@0.14.0", "", {}, "sha512-tz1LW/5IZpThK8c7ZpdTSH/n56eAj+ThirLieErtKxYC3EKCIiB4sKdRUehAgH+fQmvIKqMfP3gqTLBdLpy9zw=="],
 
     "temp-dir": ["temp-dir@2.0.0", "", {}, "sha512-aoBAniQmmwtcKp/7BzsH8Cxzv8OL736p7v1ihGb5e9DJ9kTwGWHrQrVB5+lfVDzfGrdRzXch+ig7LHaY1JTOrg=="],
 

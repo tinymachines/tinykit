@@ -26,7 +26,7 @@ server {
     gzip_proxied any;
     gzip_comp_level 5;
     gzip_min_length 1024;
-    gzip_types text/css text/plain text/javascript application/javascript application/json application/manifest+json image/svg+xml;
+    gzip_types text/css text/plain text/javascript application/javascript application/json application/manifest+json image/svg+xml application/wasm;
 
     # sign-in, the account and Your files: the kit's account service, shared by every app on the kit (kit-accounts,
     # accounts.tinymachines.ai); its own Host names the site. The match is exact (a regex location wins over the
@@ -87,13 +87,15 @@ server {
         if ($kit_agent = search) { return 419; }
         try_files $uri $uri/ /index.html;
     }
-    # the pages of the table a search engine may list (v0.3.220, the sharing engine's E3): a search or AI crawler on
-    # the box's agent list gets the page's agent page from kit-cdn (its words from the copy files, its default data,
-    # its links), at the same address; a person, and any other agent, gets the app
-    location ~ "^/(?:app|developers|look|mesh|scan|screens|sensors|start|theme|zoo|zoo/buttons|zoo/melt|zoo/widgets)?$" {
+    # the pages of the table (v0.3.220, the sharing engine's E3; since v0.3.235 every one, and a pattern's address): a
+    # search or AI crawler on the box's agent list gets the page's agent page from kit-cdn (its words from the copy
+    # files, its default data, its links), at the same address, and so does a link-preview crawler (v0.3.234), whose
+    # card and title are then the page's own, not the shell's; a person, and any other agent, gets the app
+    location ~ "^/(?:(?:account|app|developers|files|look|mesh|pad|scan|screens|sensors|share|start|theme|zoo|zoo/buttons|zoo/melt|zoo/widgets)/?)?$" {
         error_page 419 = @kit_search;
         recursive_error_pages on;
         if ($kit_agent = search) { return 419; }
+        if ($kit_agent = preview) { return 419; }
         try_files $uri $uri/ /index.html;
     }
     location @kit_preview {
