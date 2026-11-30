@@ -3,6 +3,7 @@
 // commits a day in the kit and its apps, from their git logs at build time (public/data/activity.json, scripts/data.sh).
 import ZooPage, { type ZooData } from "@tinymachines/kit/pages/ZooPage";
 import { Markdown } from "@tinymachines/kit/components/Markdown";
+import { MarkdownEditor } from "@tinymachines/kit/components/MarkdownEditor";
 import { StreetMap } from "@tinymachines/kit/components/StreetMap";
 import { Notebook } from "@tinymachines/kit/components/Notebook";
 import WidgetBenchPage from "@tinymachines/kit/pages/WidgetBenchPage";
@@ -29,7 +30,7 @@ function zooData(a: Activity | null): ZooData | null {
 export default function Zoo() {
   useCopy();   // zooData's words follow the reader's language
   // the demo shows every piece: the two specimens on the kit's optional peers (marked, maplibre-gl) are installed here
-  return <ZooPage data={zooData(useActivity())} extras={{ Markdown, StreetMap, Notebook }} />;
+  return <ZooPage data={zooData(useActivity())} extras={{ Markdown, MarkdownEditor, StreetMap, Notebook }} />;
 }
 
 export function Widgets() {

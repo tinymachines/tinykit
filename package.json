@@ -8,13 +8,13 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "lint": "eslint . --max-warnings 0",
-    "check": "kit check",
+    "check": "kit check --local-accounts",
     "deploy": "kit deploy",
     "live": "kit live",
     "serve": "kit serve"
   },
   "dependencies": {
-    "@tinymachines/kit": "git+ssh://git@github.com/tinymachines/kit.git#v0.3.251",
+    "@tinymachines/kit": "git+ssh://git@github.com/tinymachines/kit.git#v0.3.258",
     "maplibre-gl": "6.16.0",
     "marked": "^18.1.1",
     "react": "^19.1.0",

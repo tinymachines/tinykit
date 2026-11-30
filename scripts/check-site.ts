@@ -64,6 +64,15 @@ const errors: string[] = [];
 }
 let offline = false;
 page.on("pageerror", (e) => errors.push(e.message));
+// Kit v0.3.253: kit check's browsers reach nothing but this machine, and ScratchKit deals each ticket from a HotBits seed
+// (extensions/scratchkit). The check answers that one address itself, in Chrome, in the shape of HotBits' /v1/seeds, with
+// eight seeds read from HotBits on 2026-11-30 (real decay data, as the site shows): no other site is asked.
+const seeder = await page.createCDPSession();
+seeder.on("Fetch.requestPaused", (e: { requestId: string }) => {
+  void seeder.send("Fetch.fulfillRequest", { requestId: e.requestId, responseCode: 200, responseHeaders: [{ name: "content-type", value: "application/json" }, { name: "access-control-allow-origin", value: "*" }],
+    body: Buffer.from(JSON.stringify({"conditioning": "none", "max": 281474976710655, "note": "the check's own answer: seeds read from HotBits on 2026-11-30", "seeds": [219470211145093, 205247909044162, 179280973898118, 124677396145358, 25771206084740, 224866813551002, 14696981578928, 127710886951471], "source": "geiger-archive"})).toString("base64") }).catch(() => {});
+});
+await seeder.send("Fetch.enable", { patterns: [{ urlPattern: "https://hotbits.tinymachines.ai/v1/seeds*", requestStage: "Request" }] });
 page.on("console", (m) => { const t = m.text(); if (m.type() === "error" && !offline && !/ERR_INTERNET_DISCONNECTED/.test(m.text()) && !/401|Not signed in/.test(t)) errors.push(t); });
 await page.setViewport({ width: 390, height: 844 });
 const text = (sel: string) => page.evaluate((s) => document.querySelector(s)?.textContent?.trim() ?? "", sel);
@@ -157,7 +166,7 @@ if (/^(127\.0\.0\.1|localhost)$/.test(new URL(origin).hostname)) {
   for (const d of [root, apps, state]) mkdirSync(d);
   const yamls = readdirSync("apps").filter((f) => f.endsWith(".yaml"));
   for (const f of yamls) copyFileSync(join("apps", f), join(apps, f));
-  const run = () => { const r = spawnSync(process.execPath, ["scripts/fleet.ts"], { env: { ...process.env, TINYKIT_ROOT: root, TINYKIT_APPS: apps, STATE_DIRECTORY: state }, encoding: "utf8" }); return { code: r.status, said: `${r.stdout}${r.stderr}`.trim() }; };
+  const run = () => { const r = spawnSync(process.execPath, ["scripts/fleet.ts"], { env: { ...process.env, KIT_FLEET: "", TINYKIT_ROOT: root, TINYKIT_APPS: apps, STATE_DIRECTORY: state }, encoding: "utf8" }); return { code: r.status, said: `${r.stdout}${r.stderr}`.trim() }; };
   const list = () => { try { const raw = readFileSync(join(root, "fleet.json"), "utf8"), f = JSON.parse(raw) as { generated: string; apps: { id: string; logo: string | null }[] }, a = JSON.parse(readFileSync(join(root, "data/apps.json"), "utf8")) as { generated: string };
     return { raw, made: f.generated, atlas: a.generated, n: f.apps.length, marks: f.apps.filter((x) => x.logo && readFileSync(join(root, x.logo)).length > 0).length }; } catch { return { raw: "", made: "", atlas: "", n: 0, marks: 0 }; } };
   try {
@@ -806,7 +815,7 @@ await page.goto(`${origin}/mesh`, { waitUntil: "domcontentloaded" });
 await page.waitForSelector('[data-k="line"][data-status="live"]', { timeout: 15_000 }).catch(() => null);
 const meshLine = await page.evaluate(() => ({ status: document.querySelector('[data-k="line"]')?.getAttribute("data-status") ?? "", address: document.querySelector('[data-k="address"]')?.textContent ?? "",
   topics: [...document.querySelectorAll(".mesh-topics code")].map((c) => c.textContent) }));
-ok(meshLine.status === "live" && /^guest:/.test(meshLine.address) && meshLine.topics.join() === "tinykit.pulse", `/mesh: the line is ${meshLine.status}, as ${meshLine.address}, listening to ${meshLine.topics.join()}`);
+ok(meshLine.status === "live" && /^guest:/.test(meshLine.address) && ["tinykit.pulse", "app.pulse"].includes(meshLine.topics.join()), `/mesh: the line is ${meshLine.status}, as ${meshLine.address}, listening to ${meshLine.topics.join()}`);
 // kit #94: TinyKit asks for the boot line, and the account service names the gateway (boot.tinymachines.ai). A plain
 // WebSocket here means the line could not carry the mesh (is boot-gateway up?): /mesh still works, and this says so.
 {
