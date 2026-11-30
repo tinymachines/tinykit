@@ -90,7 +90,10 @@ ok((await page.title()) === `Not here · ${APP.name}`, `an unknown address says 
       angle: b ? getComputedStyle(b).getPropertyValue("--td-angle").trim() : "", ring: b ? /conic-gradient/.test(getComputedStyle(b).backgroundImage) : false,
       h: Math.min(...[...(st?.querySelectorAll("button") ?? [])].map((x) => x.getBoundingClientRect().height)) };
   });
-  const a0 = await mk(); await sleep(400); const a1 = await mk();
+  // the strength breathes (a sine) and is shown to a tenth: two looks either side of its peak can read the same, so it is
+  // looked at again, for up to 3 s, until it has moved
+  const a0 = await mk(); let a1 = a0;
+  for (let i = 0; i < 8 && (a1.live === a0.live || a1.angle === a0.angle); i++) { await sleep(i ? 350 : 400); a1 = await mk(); }
   ok(/kit-melt/.test(a0.filter) && a0.desk === "none" && a0.live > 0 && a0.live !== a1.live && a0.ring && a0.angle !== a1.angle && a0.h >= 44,
      `MeltKit: /zoo/melt melts its player (${a0.filter}, ${a0.live} then ${a1.live} px), not its desk (${a0.desk}); the ring turns (${a0.angle} then ${a1.angle}), buttons at least ${a0.h.toFixed(0)}px`);
 }
