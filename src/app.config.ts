@@ -27,8 +27,6 @@ export const APP: AppConfig = {
   // the mesh rides the boot line (kit #94, kit v0.3.196): one session above streamed HTTPS and a WebSocket, so a socket
   // that dies costs /mesh nothing. The gateway is boot.tinymachines.ai (app.yaml origins); the plain WebSocket where it is not.
   mesh: { line: "boot" },
-  // boot first is on unless an app says why not (kit v0.3.251, docs/boot-first.md); app.yaml's boot: says the same
-  boot: { off: "rollout: pinned first" },
   logo: "/logo.svg",
   logoDark: "/logo-dark.svg",
   protocol: "web+tinykit",

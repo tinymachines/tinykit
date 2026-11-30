@@ -33,5 +33,3 @@ copy: strict
 # engine's chunk 5, kit v0.3.211): kit check and kit live open every page at its default state and fail on a read not
 # declared or never asked for, and on a page that does not render.
 data: strict
-# Boot first off for this one deploy (tinymachines/boot issue 2, the canary): the pin first, then the flip.
-boot: { off: "rollout: pinned first" }
