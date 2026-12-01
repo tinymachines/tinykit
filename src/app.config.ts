@@ -28,6 +28,9 @@ export const APP: AppConfig = {
   // that dies costs /mesh nothing. The gateway is boot.tinymachines.ai (app.yaml origins); the plain WebSocket where it is not.
   // only the mesh page rides the line (kit v0.3.252): on every other page the spark opens none
   mesh: { line: "boot", paths: ["/mesh"] },
+  // the boot drawer (kit v0.3.262; Brad, 2026-12-01): a small tab at the bottom of every page that opens a read-only
+  // drawer saying how the page started. For everyone; it changes nothing
+  bootDrawer: true,
   logo: "/logo.svg",
   logoDark: "/logo-dark.svg",
   protocol: "web+tinykit",
