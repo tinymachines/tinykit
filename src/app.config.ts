@@ -18,8 +18,6 @@ const build = typeof __APP_VERSION__ === "string" ? { version: __APP_VERSION__, 
 const NAME = "TinyKit";
 
 export const APP: AppConfig = {
-  // boot first is on unless an app says why not (kit v0.3.251); app.yaml's boot: says the same
-  boot: { off: "waits for its wave of the rollout" },
   name: NAME,
   tagline: "the app kit every tinymachines app is built on, shown working",
   site: "https://tinykit.tinymachines.ai",
@@ -28,7 +26,8 @@ export const APP: AppConfig = {
   yourFiles: "/files",
   // the mesh rides the boot line (kit #94, kit v0.3.196): one session above streamed HTTPS and a WebSocket, so a socket
   // that dies costs /mesh nothing. The gateway is boot.tinymachines.ai (app.yaml origins); the plain WebSocket where it is not.
-  mesh: { line: "boot" },
+  // only the mesh page rides the line (kit v0.3.252): on every other page the spark opens none
+  mesh: { line: "boot", paths: ["/mesh"] },
   logo: "/logo.svg",
   logoDark: "/logo-dark.svg",
   protocol: "web+tinykit",

@@ -33,6 +33,3 @@ copy: strict
 # engine's chunk 5, kit v0.3.211): kit check and kit live open every page at its default state and fail on a read not
 # declared or never asked for, and on a page that does not render.
 data: strict
-# Boot first off (kit v0.3.251 has it on by default): this app joins the boot rollout in its own wave
-# (tinymachines/boot issue 2).
-boot: { off: "waits for its wave of the rollout" }
