@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
+  <!-- traffic: a door with three knocks on it, in the kit's ink blue -->
+  <rect x="4" y="4" width="56" height="56" rx="10" fill="#112658"/>
+  <rect x="24" y="16" width="24" height="36" rx="3" fill="#ffffff"/>
+  <rect x="24" y="16" width="24" height="36" rx="3" fill="none" stroke="#112658" stroke-width="2"/>
+  <circle cx="43" cy="35" r="2.2" fill="#112658"/>
+  <path d="M12 23h7M10 31h9M12 39h7" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

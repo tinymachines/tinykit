@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 236" width="420" height="236" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Apex: a proposed light theme</title>
+<rect width="420" height="236" fill="#DDE0EE"/>
+<text x="16" y="24" font-size="12" font-weight="700" letter-spacing="1" fill="#1535AC">APEX: A PROPOSED LIGHT THEME</text>
+<rect x="12" y="34" width="396" height="104" rx="6" fill="#F8F9FC" stroke="#A8B0CC"/>
+<text x="26" y="62" font-size="20" font-weight="600" fill="#0C101F">A page's name</text>
+<text x="26" y="84" font-size="14" fill="#191F33">Body text on a panel, with <tspan fill="#1535AC" text-decoration="underline">a link</tspan> in it.</text>
+<text x="26" y="104" font-size="13" fill="#4B526C">Quiet text: a date, a count, a note.</text>
+<rect x="26" y="112" width="74" height="18" rx="3" fill="#FDE491"/><text x="33" y="125" font-size="12" fill="#0C101F">highlight</text>
+<rect x="288" y="100" width="100" height="30" rx="4" fill="#0C101F"/><text x="338" y="120" font-size="13" font-weight="600" text-anchor="middle" fill="#F8F9FC">A button</text>
+<rect x="0" y="146" width="420" height="34" fill="#0D1120"/><text x="16" y="168" font-size="13" fill="#F0F2F7">The footer</text><text x="404" y="168" font-size="12" text-anchor="end" fill="#C1C4D2">v1.0 · kit</text>
+<rect x="0" y="180" width="70" height="56" fill="#DDE0EE"/><text x="6" y="200" font-size="11" font-weight="600" fill="#111111">page</text><text x="6" y="218" font-size="11" fill="#111111" font-family="IBM Plex Mono, Menlo, monospace">#DDE0EE</text>
+<rect x="70" y="180" width="70" height="56" fill="#F8F9FC"/><text x="76" y="200" font-size="11" font-weight="600" fill="#111111">panel</text><text x="76" y="218" font-size="11" fill="#111111" font-family="IBM Plex Mono, Menlo, monospace">#F8F9FC</text>
+<rect x="140" y="180" width="70" height="56" fill="#0C101F"/><text x="146" y="200" font-size="11" font-weight="600" fill="#FFFFFF">words</text><text x="146" y="218" font-size="11" fill="#FFFFFF" font-family="IBM Plex Mono, Menlo, monospace">#0C101F</text>
+<rect x="210" y="180" width="70" height="56" fill="#1535AC"/><text x="216" y="200" font-size="11" font-weight="600" fill="#FFFFFF">accent</text><text x="216" y="218" font-size="11" fill="#FFFFFF" font-family="IBM Plex Mono, Menlo, monospace">#1535AC</text>
+<rect x="280" y="180" width="70" height="56" fill="#FDE491"/><text x="286" y="200" font-size="11" font-weight="600" fill="#111111">highlight</text><text x="286" y="218" font-size="11" fill="#111111" font-family="IBM Plex Mono, Menlo, monospace">#FDE491</text>
+<rect x="350" y="180" width="70" height="56" fill="#0D1120"/><text x="356" y="200" font-size="11" font-weight="600" fill="#FFFFFF">footer</text><text x="356" y="218" font-size="11" fill="#FFFFFF" font-family="IBM Plex Mono, Menlo, monospace">#0D1120</text>
+</svg>

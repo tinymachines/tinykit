@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="1024" height="1024" shape-rendering="crispEdges">
+<!-- the mark: an eight-by-eight sprite, the size of one NES tile, in the kit's blue with two yellow pixels -->
+<path fill="#112658" d="M2 1h1v1h-1zM5 1h1v1h-1zM2 2h4v1h-4zM1 3h6v1h-6zM0 4h8v1h-8zM0 5h1v1h-1zM2 5h4v1h-4zM7 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM3 7h2v1h-2z"/>
+<path fill="#F9C310" d="M2 3h1v1h-1zM5 3h1v1h-1z"/>
+</svg>

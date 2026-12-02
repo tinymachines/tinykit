@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 236" width="420" height="236" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Traffic: Doorway, the theme a new reader sees</title>
+<rect width="420" height="236" fill="#e7e4de"/>
+<text x="16" y="24" font-size="12" font-weight="700" letter-spacing="1" fill="#8a2f1c">TRAFFIC: DOORWAY, THE THEME A NEW READER SEES</text>
+<rect x="12" y="34" width="396" height="104" rx="6" fill="#faf8f4" stroke="#cdc8be"/>
+<text x="26" y="62" font-size="20" font-weight="600" fill="#1d1a16">A page's name</text>
+<text x="26" y="84" font-size="14" fill="#332e28">Body text on a panel, with <tspan fill="#8a2f1c" text-decoration="underline">a link</tspan> in it.</text>
+<text x="26" y="104" font-size="13" fill="#5e5850">Quiet text: a date, a count, a note.</text>
+<rect x="26" y="112" width="74" height="18" rx="3" fill="#f3dcd4"/><text x="33" y="125" font-size="12" fill="#1d1a16">highlight</text>
+<rect x="288" y="100" width="100" height="30" rx="4" fill="#1d1a16"/><text x="338" y="120" font-size="13" font-weight="600" text-anchor="middle" fill="#faf8f4">A button</text>
+<rect x="0" y="146" width="420" height="34" fill="#2a1f1a"/><text x="16" y="168" font-size="13" fill="#f3eee8">The footer</text><text x="404" y="168" font-size="12" text-anchor="end" fill="#b3aaa0">v1.0 · kit</text>
+<rect x="0" y="180" width="70" height="56" fill="#e7e4de"/><text x="6" y="200" font-size="11" font-weight="600" fill="#111111">page</text><text x="6" y="218" font-size="11" fill="#111111" font-family="IBM Plex Mono, Menlo, monospace">#E7E4DE</text>
+<rect x="70" y="180" width="70" height="56" fill="#faf8f4"/><text x="76" y="200" font-size="11" font-weight="600" fill="#111111">panel</text><text x="76" y="218" font-size="11" fill="#111111" font-family="IBM Plex Mono, Menlo, monospace">#FAF8F4</text>
+<rect x="140" y="180" width="70" height="56" fill="#1d1a16"/><text x="146" y="200" font-size="11" font-weight="600" fill="#FFFFFF">words</text><text x="146" y="218" font-size="11" fill="#FFFFFF" font-family="IBM Plex Mono, Menlo, monospace">#1D1A16</text>
+<rect x="210" y="180" width="70" height="56" fill="#8a2f1c"/><text x="216" y="200" font-size="11" font-weight="600" fill="#FFFFFF">accent</text><text x="216" y="218" font-size="11" fill="#FFFFFF" font-family="IBM Plex Mono, Menlo, monospace">#8A2F1C</text>
+<rect x="280" y="180" width="70" height="56" fill="#f3dcd4"/><text x="286" y="200" font-size="11" font-weight="600" fill="#111111">highlight</text><text x="286" y="218" font-size="11" fill="#111111" font-family="IBM Plex Mono, Menlo, monospace">#F3DCD4</text>
+<rect x="350" y="180" width="70" height="56" fill="#2a1f1a"/><text x="356" y="200" font-size="11" font-weight="600" fill="#FFFFFF">footer</text><text x="356" y="218" font-size="11" fill="#FFFFFF" font-family="IBM Plex Mono, Menlo, monospace">#2A1F1A</text>
+</svg>

@@ -1,0 +1,7 @@
+id: popcorn
+name: Popcorn
+site: https://popcorn.tinymachines.ai
+path: ~/projects/tinymachines/popcorn/app
+what: Bare-metal inference.
+show: true
+order: 124

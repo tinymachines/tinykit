@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 236" width="420" height="236" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Fuzz: Sunburst, its light theme today</title>
+<rect width="420" height="236" fill="#ece4d2"/>
+<text x="16" y="24" font-size="12" font-weight="700" letter-spacing="1" fill="#7a5200">FUZZ: SUNBURST, ITS LIGHT THEME TODAY</text>
+<rect x="12" y="34" width="396" height="104" rx="6" fill="#faf6ec" stroke="#d4c9ad"/>
+<text x="26" y="62" font-size="20" font-weight="600" fill="#1d1a12">A page's name</text>
+<text x="26" y="84" font-size="14" fill="#332e20">Body text on a panel, with <tspan fill="#7a5200" text-decoration="underline">a link</tspan> in it.</text>
+<text x="26" y="104" font-size="13" fill="#5f5847">Quiet text: a date, a count, a note.</text>
+<rect x="26" y="112" width="74" height="18" rx="3" fill="#f3e3b8"/><text x="33" y="125" font-size="12" fill="#1d1a12">highlight</text>
+<rect x="288" y="100" width="100" height="30" rx="4" fill="#1d1a12"/><text x="338" y="120" font-size="13" font-weight="600" text-anchor="middle" fill="#faf6ec">A button</text>
+<rect x="0" y="146" width="420" height="34" fill="#1d1a12"/><text x="16" y="168" font-size="13" fill="#f6efdf">The footer</text><text x="404" y="168" font-size="12" text-anchor="end" fill="#b8ad95">v1.0 · kit</text>
+<rect x="0" y="180" width="70" height="56" fill="#ece4d2"/><text x="6" y="200" font-size="11" font-weight="600" fill="#111111">page</text><text x="6" y="218" font-size="11" fill="#111111" font-family="IBM Plex Mono, Menlo, monospace">#ECE4D2</text>
+<rect x="70" y="180" width="70" height="56" fill="#faf6ec"/><text x="76" y="200" font-size="11" font-weight="600" fill="#111111">panel</text><text x="76" y="218" font-size="11" fill="#111111" font-family="IBM Plex Mono, Menlo, monospace">#FAF6EC</text>
+<rect x="140" y="180" width="70" height="56" fill="#1d1a12"/><text x="146" y="200" font-size="11" font-weight="600" fill="#FFFFFF">words</text><text x="146" y="218" font-size="11" fill="#FFFFFF" font-family="IBM Plex Mono, Menlo, monospace">#1D1A12</text>
+<rect x="210" y="180" width="70" height="56" fill="#7a5200"/><text x="216" y="200" font-size="11" font-weight="600" fill="#FFFFFF">accent</text><text x="216" y="218" font-size="11" fill="#FFFFFF" font-family="IBM Plex Mono, Menlo, monospace">#7A5200</text>
+<rect x="280" y="180" width="70" height="56" fill="#f3e3b8"/><text x="286" y="200" font-size="11" font-weight="600" fill="#111111">highlight</text><text x="286" y="218" font-size="11" fill="#111111" font-family="IBM Plex Mono, Menlo, monospace">#F3E3B8</text>
+<rect x="350" y="180" width="70" height="56" fill="#1d1a12"/><text x="356" y="200" font-size="11" font-weight="600" fill="#FFFFFF">footer</text><text x="356" y="218" font-size="11" fill="#FFFFFF" font-family="IBM Plex Mono, Menlo, monospace">#1D1A12</text>
+</svg>

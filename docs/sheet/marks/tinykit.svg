@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<!-- TinyKit: nine tiles, the kit's pieces; five lit -->
+<rect width="128" height="128" rx="24" fill="#112658"/>
+<rect x="22" y="22" width="24" height="24" rx="5" fill="#eef1f4" opacity="1"/>
+<rect x="52" y="22" width="24" height="24" rx="5" fill="#eef1f4" opacity="0.35"/>
+<rect x="82" y="22" width="24" height="24" rx="5" fill="#eef1f4" opacity="1"/>
+<rect x="22" y="52" width="24" height="24" rx="5" fill="#eef1f4" opacity="0.35"/>
+<rect x="52" y="52" width="24" height="24" rx="5" fill="#eef1f4" opacity="1"/>
+<rect x="82" y="52" width="24" height="24" rx="5" fill="#eef1f4" opacity="0.35"/>
+<rect x="22" y="82" width="24" height="24" rx="5" fill="#eef1f4" opacity="1"/>
+<rect x="52" y="82" width="24" height="24" rx="5" fill="#eef1f4" opacity="0.35"/>
+<rect x="82" y="82" width="24" height="24" rx="5" fill="#eef1f4" opacity="1"/>
+</svg>
