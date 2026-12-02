@@ -1,0 +1,7 @@
+id: walnut
+name: walnut
+site: https://walnut.tinymachines.ai
+path: ~/projects/tinymachines/walnut/site
+what: "Every model, rule set, store and tag set we have, held true by its check."
+show: true
+order: 114

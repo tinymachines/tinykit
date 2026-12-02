@@ -1,0 +1,7 @@
+id: impera
+name: IMPERA
+site: https://impera.ai
+path: ~/projects/impera/app
+what: Command. Control. A fleet of agents under one hand on the helm..
+show: true
+order: 104
