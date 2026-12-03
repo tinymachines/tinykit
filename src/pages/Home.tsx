@@ -48,18 +48,22 @@ export default function Home() {
 
       <section className="panel tk-sec">
         <h2>{t("home.get.title")}</h2>
+        {/* A link that ends its entry is a target of its own (the kit's link rule, a.standalone; kit v0.3.268 fails a
+            short one): at a phone's width "Point it at one." wrapped onto a line to itself, 20 px tall, and which of
+            the five does so turns on the words and the language. Each stands on its own line under its text
+            (styles/tinykit.css). A link with words after it is in a sentence, and is as it was. */}
         <dl className="kv">
           <dt>{t("home.get.look.term")}</dt><dd>{t("home.get.look.text")} <a href="/zoo" onClick={onLink}>{t("home.get.look.link")}</a> {t("home.get.look.after")}</dd>
           <dt>{t("home.get.frame.term")}</dt><dd>{t("home.get.frame.text")}</dd>
-          <dt>{t("home.get.themes.term")}</dt><dd>{t("home.get.themes.text", { n: BUILT_IN.length })} <a href="/theme" onClick={onLink}>{t("home.get.themes.link")}</a></dd>
+          <dt>{t("home.get.themes.term")}</dt><dd>{t("home.get.themes.text", { n: BUILT_IN.length })} <a className="standalone" href="/theme" onClick={onLink}>{t("home.get.themes.link")}</a></dd>
           <dt>{t("home.get.install.term")}</dt><dd>{t("home.get.install.text")} <a href="/app" onClick={onLink}>{t("home.get.install.link")}</a> {t("home.get.install.after")}</dd>
           <dt>{t("home.get.sharing.term")}</dt><dd>{t("home.get.sharing.text")}</dd>
           <dt>{t("home.get.signin.term")}</dt><dd>{t("home.get.signin.text")} <a href="/account" onClick={onLink}>{t("home.get.signin.link")}</a>{t("home.get.signin.after")}</dd>
-          <dt>{t("home.get.lookAround.term")}</dt><dd>{t("home.get.lookAround.text")} <a href="/look" onClick={onLink}>{t("home.get.lookAround.link")}</a></dd>
-          <dt>{t("home.get.scan.term")}</dt><dd>{t("home.get.scan.text")} <a href="/scan" onClick={onLink}>{t("home.get.scan.link")}</a></dd>
-          <dt>{t("home.get.speech.term")}</dt><dd>{t("home.get.speech.text")} <a href="/zoo#read-aloud" onClick={onLink}>{t("home.get.speech.link")}</a></dd>
+          <dt>{t("home.get.lookAround.term")}</dt><dd>{t("home.get.lookAround.text")} <a className="standalone" href="/look" onClick={onLink}>{t("home.get.lookAround.link")}</a></dd>
+          <dt>{t("home.get.scan.term")}</dt><dd>{t("home.get.scan.text")} <a className="standalone" href="/scan" onClick={onLink}>{t("home.get.scan.link")}</a></dd>
+          <dt>{t("home.get.speech.term")}</dt><dd>{t("home.get.speech.text")} <a className="standalone" href="/zoo#read-aloud" onClick={onLink}>{t("home.get.speech.link")}</a></dd>
           <dt>{t("home.get.notifications.term")}</dt><dd>{t("home.get.notifications.text")} <a href="/account#notifications" onClick={onLink}>{t("home.get.notifications.link")}</a>{t("home.get.notifications.after")}</dd>
-          <dt>{t("home.get.files.term")}</dt><dd>{t("home.get.files.text")} <a href="/files" onClick={onLink}>{t("home.get.files.link")}</a></dd>
+          <dt>{t("home.get.files.term")}</dt><dd>{t("home.get.files.text")} <a className="standalone" href="/files" onClick={onLink}>{t("home.get.files.link")}</a></dd>
           <dt>{t("home.get.widgets.term")}</dt><dd>{t("home.get.widgets.text")} <a href="/sensors" onClick={onLink}>{t("home.get.widgets.sensors")}</a>{t("home.get.widgets.between")} <a href="/zoo/widgets" onClick={onLink}>{t("home.get.widgets.bench")}</a>{t("home.get.widgets.after")}</dd>
         </dl>
       </section>

@@ -7,8 +7,9 @@ server {
     server_name tinykit.tinymachines.ai;
     root /var/www/tinykit.tinymachines.ai;
     index index.html;
-    # the site's own logs (app.yaml nginx.logs)
-    access_log /var/log/nginx/tinykit.tinymachines.ai.access.log;
+    # the site's own logs (app.yaml nginx.logs), the access log in the box's traffic format: the combined line, then
+    # the host, the agent list's verdict, kit-cdn's mark and the upstream's status (v0.3.268)
+    access_log /var/log/nginx/tinykit.tinymachines.ai.access.log traffic;
     error_log /var/log/nginx/tinykit.tinymachines.ai.error.log;
 
     add_header X-Content-Type-Options nosniff always;
